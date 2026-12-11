@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- qnx-sdc bedside monitor MDIB. Research and demo use only. Not for clinical use.
+     Structure follows sdc11073's tutorial mdib.xml (MIT). Codes are IEEE 11073-10101 nomenclature
+     (decimal context-free codes); the comment after each gives the reference id. -->
+<msg:GetMdibResponse
+	xmlns:msg="http://standards.ieee.org/downloads/11073/11073-10207-2017/message"
+	xmlns:pm="http://standards.ieee.org/downloads/11073/11073-10207-2017/participant"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	SequenceId="urn:oid:1">
+	<msg:Mdib SequenceId="urn:oid:1">
+		<pm:MdDescription>
+			<pm:Mds Handle="mds0" SafetyClassification="MedA">
+				<pm:Type Code="69650"> <!-- demo code -->
+					<pm:ConceptDescription Lang="en-US">QNX bedside monitor (demo)</pm:ConceptDescription>
+				</pm:Type>
+				<pm:AlertSystem Handle="asy.mds0" SafetyClassification="MedA" SelfCheckPeriod="PT5S">
+					<pm:AlertCondition Handle="ac.tachy" xsi:type="pm:AlertConditionDescriptor"
+						SafetyClassification="MedA" Kind="Phy" Priority="Me">
+						<pm:Type Code="196652"> <!-- heart rate high (demo code) -->
+							<pm:ConceptDescription Lang="en-US">Tachycardia: HR above 120/min for 2 s</pm:ConceptDescription>
+						</pm:Type>
+						<pm:Source>hr</pm:Source>
+					</pm:AlertCondition>
+					<pm:AlertSignal Handle="as.tachy.aud" ConditionSignaled="ac.tachy" Manifestation="Aud"
+						Latching="false" SafetyClassification="MedA"/>
+				</pm:AlertSystem>
+				<pm:SystemContext Handle="SC.mds0">
+					<pm:PatientContext Handle="PC.mds0"/>
+					<pm:LocationContext Handle="LC.mds0"/>
+				</pm:SystemContext>
+				<pm:Vmd Handle="vmd0" SafetyClassification="MedA">
+					<pm:Type Code="130536">
+						<pm:ConceptDescription Lang="en-US">vital signs</pm:ConceptDescription>
+					</pm:Type>
+					<pm:Channel Handle="ch.vitals" SafetyClassification="MedA">
+						<pm:Type Code="130537">
+							<pm:ConceptDescription Lang="en-US">vital signs</pm:ConceptDescription>
+						</pm:Type>
+						<pm:Metric Handle="hr" xsi:type="pm:NumericMetricDescriptor" SafetyClassification="MedA"
+							MetricCategory="Msrmt" MetricAvailability="Cont" Resolution="1">
+							<pm:Type Code="147842"> <!-- MDC_ECG_HEART_RATE -->
+								<pm:ConceptDescription Lang="en-US">Heart rate</pm:ConceptDescription>
+							</pm:Type>
+							<pm:Unit Code="264864"> <!-- MDC_DIM_BEAT_PER_MIN -->
+								<pm:ConceptDescription Lang="en-US">/min</pm:ConceptDescription>
+							</pm:Unit>
+							<pm:TechnicalRange Lower="0" Upper="300" StepWidth="1"/>
+						</pm:Metric>
+						<pm:Metric Handle="spo2" xsi:type="pm:NumericMetricDescriptor" SafetyClassification="MedA"
+							MetricCategory="Msrmt" MetricAvailability="Cont" Resolution="1">
+							<pm:Type Code="150456"> <!-- MDC_PULS_OXIM_SAT_O2 -->
+								<pm:ConceptDescription Lang="en-US">SpO2</pm:ConceptDescription>
+							</pm:Type>
+							<pm:Unit Code="262688"> <!-- MDC_DIM_PERCENT -->
+								<pm:ConceptDescription Lang="en-US">%</pm:ConceptDescription>
+							</pm:Unit>
+							<pm:TechnicalRange Lower="0" Upper="100" StepWidth="1"/>
+						</pm:Metric>
+						<pm:Metric Handle="nibp.sys" xsi:type="pm:NumericMetricDescriptor" SafetyClassification="MedA"
+							MetricCategory="Msrmt" MetricAvailability="Intr" Resolution="1">
+							<pm:Type Code="150021"> <!-- MDC_PRESS_BLD_NONINV_SYS -->
+								<pm:ConceptDescription Lang="en-US">NIBP systolic</pm:ConceptDescription>
+							</pm:Type>
+							<pm:Unit Code="266016"> <!-- MDC_DIM_MMHG -->
+								<pm:ConceptDescription Lang="en-US">mmHg</pm:ConceptDescription>
+							</pm:Unit>
+						</pm:Metric>
+						<pm:Metric Handle="nibp.dia" xsi:type="pm:NumericMetricDescriptor" SafetyClassification="MedA"
+							MetricCategory="Msrmt" MetricAvailability="Intr" Resolution="1">
+							<pm:Type Code="150022"> <!-- MDC_PRESS_BLD_NONINV_DIA -->
+								<pm:ConceptDescription Lang="en-US">NIBP diastolic</pm:ConceptDescription>
+							</pm:Type>
+							<pm:Unit Code="266016">
+								<pm:ConceptDescription Lang="en-US">mmHg</pm:ConceptDescription>
+							</pm:Unit>
+						</pm:Metric>
+						<pm:Metric Handle="nibp.map" xsi:type="pm:NumericMetricDescriptor" SafetyClassification="MedA"
+							MetricCategory="Msrmt" MetricAvailability="Intr" Resolution="1">
+							<pm:Type Code="150023"> <!-- MDC_PRESS_BLD_NONINV_MEAN -->
+								<pm:ConceptDescription Lang="en-US">NIBP mean</pm:ConceptDescription>
+							</pm:Type>
+							<pm:Unit Code="266016">
+								<pm:ConceptDescription Lang="en-US">mmHg</pm:ConceptDescription>
+							</pm:Unit>
+						</pm:Metric>
+					</pm:Channel>
+				</pm:Vmd>
+			</pm:Mds>
+		</pm:MdDescription>
+	</msg:Mdib>
+</msg:GetMdibResponse>
