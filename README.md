@@ -92,6 +92,16 @@ To build them here, we apply three small local fixes, all documented in `build-c
 
 We skip their `check()` steps, because their test dependencies are in further unmerged PRs. If these PRs change or merge, `build-chain.sh` warns when a pinned commit no longer matches.
 
+## License compliance
+
+- **Our code** is GPL-3.0-or-later (`LICENSE`). Every file carries an SPDX header, or is covered by `REUSE.toml`, and `reuse lint` passes (REUSE 3.3). Files adapted from sdc11073 stay MIT, with Dräger's notice at the top. Our patches keep their upstream's licence: MIT for ifaddr, PSF-2.0 for CPython. The full list, with what we copy, adapt, patch or only depend on, is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- **GPL-3.0 compatibility:** every library our code imports is under a GPL-3.0-compatible licence: MIT, BSD-3-Clause, X11, ZPL-2.0, ElementTree, Apache-2.0 or PSF-2.0.
+- **chrony (GPL-2.0-or-later) and BusyBox (GPL-2.0-only)** are only installed or used on the QNX guest, from QNX's own package repo or image. We don't distribute them, and our code doesn't link them.
+- **@angterence's pull requests** are referenced and pinned by commit in `ports/aports/build-chain.sh`, not copied into this repo.
+- **QNX:** a non-commercial project, built under the QNX Everywhere licence (QNX SDP 8.0 and the 8.0.5 Quick Start image). **This repo contains no QNX SDP files, images or binaries.** We verified this on 2026-12-11 by scanning the tree and all 57 blobs in the git history: no ELF files, no `.ifs`, `.vmdk` or other image files, and no SDP headers or licence keys. Only paths are mentioned in docs and scripts.
+
+**Trademarks.** QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG & Co. KGaA. IEEE 11073 is a standard of the IEEE. This project is not affiliated with or endorsed by them.
+
 ## Credits and licences
 
 - [Dräger sdc11073](https://github.com/Draegerwerk/sdc11073) (MIT): the SDC stack on both ends. `demo/smoke/` is adapted from its tutorial, and `mdib.xml` is the tutorial's file; `demo/bedside/mdib.xml` follows its structure.
@@ -99,4 +109,4 @@ We skip their `check()` steps, because their test dependencies are in further un
 - [chrony](https://chrony-project.org/) (GPL-2.0), from the QNX 8.0.5 package repo, keeps the guest clock right.
 - [lxml](https://lxml.de/) (BSD-3-Clause), [libxml2](https://gitlab.gnome.org/GNOME/libxml2) (MIT), [libxslt](https://gitlab.gnome.org/GNOME/libxslt) (X11), [ifaddr](https://github.com/ifaddr/ifaddr) (MIT), [aiohttp](https://github.com/aio-libs/aiohttp) (Apache-2.0).
 - [qnx-ports/aports](https://github.com/qnx-ports/aports): APKBUILD conventions, and the packages above.
-- This repository: GPL-3.0 (`LICENSE`).
+- This repository: GPL-3.0-or-later (`LICENSE`); third-party details in `THIRD_PARTY_NOTICES.md`.

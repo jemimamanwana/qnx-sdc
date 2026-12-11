@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Prepare the QNX 8.0.5 Quick Start (QSTI) QEMU image as a native aports build host.
 # Run from WSL after `sudo bash scripts/net-up.sh` (the guest needs DHCP + NAT).
 #   scripts/qnx-buildhost-setup.sh [guest-ip]

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Summarise a fault-test.sh run: what happened on QNX and on WSL after each kill -9 of the gateway.
 
 Research and demo use only. Not for clinical use.

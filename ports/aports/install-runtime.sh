@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Runs ON the QNX 8.0.5 target after build-chain.sh. Installs the SDC runtime:
 #  - python3-lxml (ours) + the aiohttp chain (@angterence's unmerged PRs) from ~/packages via apk
 #  - ifaddr master + our QNX patch (ports/ifaddr), into a venv: no QNX package exists yet

@@ -1,3 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-FileCopyrightText: 2026 Draeger
+# SPDX-License-Identifier: GPL-3.0-or-later AND MIT
+#
+# The SdcProvider setup follows sdc11073's tutorial/provider/provider.py
+# (MIT, Copyright (c) 2026 Draeger; see THIRD_PARTY_NOTICES.md).
 """qnx-sdc SDC gateway: publishes the RT core's vitals and alarm as an IEEE 11073 SDC provider.
 
 Research and demo use only. Not for clinical use.

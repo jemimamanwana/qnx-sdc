@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Fault-isolation test, run from WSL. Research and demo use only. Not for clinical use.
 #
 # 1. deploy + build on QNX, start the RT core (tachycardia from t=20 s) and the supervised gateway,

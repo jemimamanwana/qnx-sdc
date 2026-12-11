@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Keep the QNX guest clock right (run in WSL after each boot of the Quick Start image).
 #
 # The guest boots ~800 s off and its clock rate is off by up to ~5000 ppm under QEMU/KVM, which is

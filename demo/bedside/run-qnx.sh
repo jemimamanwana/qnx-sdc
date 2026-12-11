@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Start the bedside monitor on QNX: RT core + supervised SDC gateway, as separate processes.
 # Research and demo use only. Not for clinical use.
 #

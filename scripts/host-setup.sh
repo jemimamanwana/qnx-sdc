@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 # One-time host setup for qnx-sdc on WSL2 Ubuntu 24.04. Needs sudo.
 #   sudo bash scripts/host-setup.sh
 #

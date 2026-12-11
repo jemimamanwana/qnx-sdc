@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Creates the isolated L2 bridge between WSL and the QNX QEMU guest. Needs sudo.
 # Not persistent: rerun after every WSL restart (`wsl --shutdown` or reboot).
 #   sudo bash scripts/net-up.sh
