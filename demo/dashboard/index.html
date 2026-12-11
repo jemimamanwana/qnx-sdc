@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OR-Link Bedside Monitor: SDC consumer view</title>
+<style>
+  :root{
+    --bg:#05070a; --panel:#0b0f14; --line:#1a222c; --dim:#5b6b7c; --text:#d7e0ea;
+    --ecg:#39ff7a; --spo2:#36d1ff; --nibp:#ffffff; --warn:#ffd23f; --alarm:#ff2d3d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;}
+  .wrap{display:grid;grid-template-rows:auto auto 1fr auto;height:100vh;gap:8px;padding:10px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border:1px solid var(--line);background:var(--panel);padding:8px 14px;border-radius:6px}
+  .title{font-weight:700;letter-spacing:.08em}
+  .title small{color:var(--dim);font-weight:400;letter-spacing:0;margin-left:10px}
+  .status{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--dim);flex-wrap:wrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--dim)}
+  .ok .dot{background:var(--ecg);box-shadow:0 0 8px var(--ecg)}
+  .bad .dot{background:var(--alarm);box-shadow:0 0 8px var(--alarm)}
+  .wait .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+  .ok{color:var(--ecg)} .bad{color:var(--alarm)} .wait{color:var(--warn)}
+
+  #alarm{display:none;text-align:center;font-weight:800;font-size:28px;letter-spacing:.12em;
+    padding:10px;border-radius:6px;background:var(--alarm);color:#fff;animation:flash 1s steps(2) infinite}
+  #alarm.on{display:block}
+  #alarm small{display:block;font-size:13px;letter-spacing:.04em;font-weight:600;opacity:.9}
+  @keyframes flash{50%{background:#5a0008;color:#ffb3b9}}
+  #linkbanner{display:none;text-align:center;font-weight:700;padding:8px;border-radius:6px;
+    border:1px dashed var(--warn);color:var(--warn);font-size:15px}
+  #linkbanner.on{display:block}
+
+  main{display:grid;grid-template-columns:1fr 300px;gap:8px;min-height:0}
+  .waves{display:grid;grid-template-rows:1.4fr 1fr;gap:8px;min-height:0}
+  .wave{position:relative;border:1px solid var(--line);background:var(--panel);border-radius:6px;overflow:hidden;min-height:0}
+  .wave canvas{width:100%;height:100%;display:block}
+  .wave .lbl{position:absolute;left:10px;top:6px;font-size:13px;font-weight:700}
+  .nums{display:grid;grid-template-rows:1fr 1fr 1fr;gap:8px;min-height:0}
+  .num{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:8px 14px;position:relative;
+    display:flex;flex-direction:column;justify-content:center;transition:background .2s}
+  .num .name{font-size:13px;font-weight:700}
+  .num .unit{font-size:12px;color:var(--dim);position:absolute;right:12px;top:8px}
+  .num .val{font-size:72px;font-weight:800;line-height:1;text-align:right}
+  .num .lim{font-size:11px;color:var(--dim);position:absolute;left:14px;bottom:8px}
+  .num.hr{color:var(--ecg)} .num.spo2{color:var(--spo2)} .num.nibp{color:var(--nibp)}
+  .num.nibp .val{font-size:52px}
+  .num.nibp .map{font-size:20px;color:var(--dim);text-align:right}
+  .num.alarming{background:#2a0508;border-color:var(--alarm)}
+  .num.alarming .val{color:var(--alarm);animation:flash2 1s steps(2) infinite}
+  @keyframes flash2{50%{opacity:.35}}
+  .stale .val{opacity:.35}
+
+  footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+    font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:6px}
+  button{font:inherit;font-size:12px;background:#121922;color:var(--text);border:1px solid var(--line);
+    border-radius:4px;padding:5px 10px;cursor:pointer}
+  button:hover{border-color:var(--dim)}
+  .disclaimer{color:#8a96a3}
+  @media (max-width:900px){main{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto}.num .val{font-size:48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">OR-LINK · BED 01<small id="devname">IEEE 11073 SDC consumer</small></div>
+    <div class="status">
+      <span id="st-source" class="wait"><span class="dot"></span><span>SOURCE: DUMMY</span></span>
+      <span id="st-link" class="wait"><span class="dot"></span><span>SDC LINK: -</span></span>
+      <span id="st-clock">--:--:--</span>
+    </div>
+  </header>
+
+  <div>
+    <div id="alarm">⚠ ALARM: TACHYCARDIA<small id="alarmtext">HR above limit</small></div>
+    <div id="linkbanner">SDC LINK LOST: last values frozen. Bedside alarm keeps running on the QNX device. Reconnecting… <span id="lostfor"></span></div>
+  </div>
+
+  <main>
+    <div class="waves">
+      <div class="wave"><span class="lbl" style="color:var(--ecg)">ECG II</span><canvas id="ecg"></canvas></div>
+      <div class="wave"><span class="lbl" style="color:var(--spo2)">PLETH</span><canvas id="pleth"></canvas></div>
+    </div>
+    <div class="nums">
+      <div class="num hr" id="box-hr"><span class="name">HR</span><span class="unit">bpm</span><div class="val" id="hr">--</div><span class="lim">50 – 120</span></div>
+      <div class="num spo2" id="box-spo2"><span class="name">SpO₂</span><span class="unit">%</span><div class="val" id="spo2">--</div><span class="lim">90 – 100</span></div>
+      <div class="num nibp" id="box-nibp"><span class="name">NIBP</span><span class="unit">mmHg</span><div class="val" id="nibp">--/--</div><div class="map" id="map">(--)</div><span class="lim" id="nibptime">-</span></div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="disclaimer">Research and demo use only. Not for clinical use.</span>
+    <span>
+      <button id="btn-tachy" title="Dummy mode only">Trigger tachycardia (dummy)</button>
+      <button id="btn-drop" title="Dummy mode only">Simulate link loss (dummy)</button>
+      <button id="btn-sound">Alarm sound: off</button>
+    </span>
+    <span id="stats">reports: 0</span>
+  </footer>
+</div>
+
+<script>
+/*
+ * Data feed contract (JSON over WebSocket, one object per message). Open with ?ws=ws://host:port
+ *   {"type":"device","name":"QNX bedside monitor","epr":"urn:uuid:...","os":"QNX 8.0.5"}
+ *   {"type":"link","state":"connected"|"lost"|"reconnecting"}
+ *   {"type":"metrics","t":1765460000000,"hr":72,"spo2":98,"nibp_sys":120,"nibp_dia":80,"nibp_map":93}
+ *        (any subset of the fields is fine)
+ *   {"type":"alarm","id":"tachy","state":"on"|"off","text":"HR 138 > 120 for 2 s"}
+ *   {"type":"waveform","name":"ecg"|"pleth","rate":250,"samples":[...]}   (optional; normalized ~-1..1)
+ * Without real waveforms, ECG and pleth are drawn from the current HR.
+ * Without ?ws=, the page runs on built-in dummy data.
+ */
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const WS_URL = params.get('ws');
+
+const state = {
+  hr:null, spo2:null, sys:null, dia:null, map:null, nibpT:null,
+  alarm:false, alarmText:'', link:'-', lastReport:0, reports:0, lostSince:null,
+  sound:false, realEcg:[], realPleth:[]
+};
+
+/* ---------- rendering of numbers & status ---------- */
+function setStatus(el, cls, text){ el.className = cls; el.lastElementChild.textContent = text; }
+function render(){
+  $('hr').textContent   = state.hr   ?? '--';
+  $('spo2').textContent = state.spo2 ?? '--';
+  $('nibp').textContent = (state.sys ?? '--') + '/' + (state.dia ?? '--');
+  $('map').textContent  = '(' + (state.map ?? '--') + ')';
+  $('nibptime').textContent = state.nibpT ? 'measured ' + new Date(state.nibpT).toLocaleTimeString() : '-';
+  $('box-hr').classList.toggle('alarming', state.alarm);
+  $('alarm').classList.toggle('on', state.alarm);
+  $('alarmtext').textContent = state.alarmText || 'HR above limit';
+  const lost = state.link === 'lost' || state.link === 'reconnecting';
+  $('linkbanner').classList.toggle('on', lost);
+  document.querySelectorAll('.num').forEach(n => n.classList.toggle('stale', lost));
+  setStatus($('st-link'), state.link === 'connected' ? 'ok' : lost ? 'bad' : 'wait',
+            'SDC LINK: ' + state.link.toUpperCase());
+  $('stats').textContent = 'reports: ' + state.reports +
+    (state.lastReport ? ' · last ' + ((Date.now()-state.lastReport)/1000).toFixed(1) + ' s ago' : '');
+}
+setInterval(() => {
+  $('st-clock').textContent = new Date().toLocaleTimeString();
+  if (state.lostSince) $('lostfor').textContent = '(' + ((Date.now()-state.lostSince)/1000).toFixed(1) + ' s)';
+  render();
+}, 200);
+
+/* ---------- message handling (shared by dummy + real feed) ---------- */
+function handle(m){
+  switch(m.type){
+    case 'device':
+      $('devname').textContent = (m.name || 'SDC provider') + (m.os ? ' · ' + m.os : '') ; break;
+    case 'link':
+      state.link = m.state;
+      state.lostSince = (m.state === 'connected') ? null : (state.lostSince || Date.now());
+      break;
+    case 'metrics':
+      if (m.hr != null) state.hr = Math.round(m.hr);
+      if (m.spo2 != null) state.spo2 = Math.round(m.spo2);
+      if (m.nibp_sys != null){ state.sys = Math.round(m.nibp_sys); state.nibpT = m.t || Date.now(); }
+      if (m.nibp_dia != null) state.dia = Math.round(m.nibp_dia);
+      if (m.nibp_map != null) state.map = Math.round(m.nibp_map);
+      state.reports++; state.lastReport = Date.now();
+      if (state.link !== 'connected'){ state.link = 'connected'; state.lostSince = null; }
+      break;
+    case 'alarm':
+      const on = m.state === 'on';
+      if (on && !state.alarm) beep.start();
+      if (!on) beep.stop();
+      state.alarm = on; state.alarmText = m.text || ''; break;
+    case 'waveform':
+      const buf = m.name === 'pleth' ? state.realPleth : state.realEcg;
+      for (const s of m.samples) buf.push(s);
+      if (buf.length > 4000) buf.splice(0, buf.length - 4000);
+      break;
+  }
+}
+
+/* ---------- real feed ---------- */
+if (WS_URL){
+  setStatus($('st-source'), 'ok', 'SOURCE: ' + WS_URL);
+  $('btn-tachy').disabled = $('btn-drop').disabled = true;
+  let delay = 500;
+  const connect = () => {
+    const ws = new WebSocket(WS_URL);
+    ws.onopen = () => { delay = 500; };
+    ws.onmessage = ev => { try { handle(JSON.parse(ev.data)); } catch(e){ console.warn('bad msg', ev.data); } };
+    ws.onclose = () => { handle({type:'link', state:'reconnecting'});
+                         setTimeout(connect, delay); delay = Math.min(delay*2, 5000); };
+  };
+  connect();
+} else {
+  /* ---------- dummy generator ---------- */
+  setStatus($('st-source'), 'wait', 'SOURCE: DUMMY DATA');
+  handle({type:'device', name:'Dummy bedside monitor', os:'no QNX connected'});
+  handle({type:'link', state:'connected'});
+  let hr = 74, target = 74, spo2 = 98, linkDown = false, above = 0;
+  const tick = () => {
+    if (linkDown) return;
+    hr += (target - hr) * 0.25 + (Math.random() - 0.5) * 1.5;
+    spo2 = Math.max(92, Math.min(100, spo2 + (Math.random() - 0.5) * 0.6));
+    handle({type:'metrics', t:Date.now(), hr, spo2});
+    above = hr > 120 ? above + 1 : 0;
+    if (above >= 2 && !state.alarm) handle({type:'alarm', id:'tachy', state:'on', text:`HR ${Math.round(hr)} > 120 for 2 s`});
+    if (hr <= 115 && state.alarm)    handle({type:'alarm', id:'tachy', state:'off'});
+  };
+  setInterval(tick, 1000);
+  const nibp = () => { if (linkDown) return; const s = 118 + Math.random()*8, d = 76 + Math.random()*6;
+    handle({type:'metrics', t:Date.now(), nibp_sys:s, nibp_dia:d, nibp_map:(s+2*d)/3}); };
+  nibp(); setInterval(nibp, 15000);
+  $('btn-tachy').onclick = () => {
+    target = target > 100 ? 74 : 138;
+    $('btn-tachy').textContent = target > 100 ? 'End tachycardia (dummy)' : 'Trigger tachycardia (dummy)';
+  };
+  $('btn-drop').onclick = () => {
+    linkDown = true; handle({type:'link', state:'lost'});
+    setTimeout(() => { linkDown = false; handle({type:'link', state:'connected'}); }, 3500);
+  };
+}
+
+/* ---------- alarm sound (off until the user enables it) ---------- */
+const beep = (() => {
+  let ctx, timer;
+  const one = () => {
+    if (!state.sound || !ctx) return;
+    [0, 0.22, 0.44].forEach(dt => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.type = 'square'; g.gain.value = 0.04;
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + dt); o.stop(ctx.currentTime + dt + 0.14);
+    });
+  };
+  return {
+    enable(){ ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); },
+    start(){ clearInterval(timer); one(); timer = setInterval(() => state.alarm && one(), 2000); },
+    stop(){ clearInterval(timer); }
+  };
+})();
+$('btn-sound').onclick = () => {
+  state.sound = !state.sound; if (state.sound) beep.enable();
+  $('btn-sound').textContent = 'Alarm sound: ' + (state.sound ? 'on' : 'off');
+  if (state.sound && state.alarm) beep.start();
+};
+
+/* ---------- waveform drawing (sweep with erase gap, like a real monitor) ---------- */
+function ecgShape(p){            // p: phase 0..1 within one beat
+  const g = (mu, s, a) => a * Math.exp(-((p - mu) ** 2) / (2 * s * s));
+  return g(0.18,0.025,0.12) + g(0.355,0.008,-0.12) + g(0.38,0.010,1.0) + g(0.405,0.010,-0.25) + g(0.62,0.045,0.28);
+}
+function plethShape(p){
+  const g = (mu, s, a) => a * Math.exp(-((p - mu) ** 2) / (2 * s * s));
+  return g(0.30,0.09,1.0) + g(0.55,0.07,0.35) - 0.15;
+}
+function sweep(canvas, color, sampler, gain){
+  const ctx = canvas.getContext('2d');
+  let x = 0, lastY = null, phase = 0;
+  const resize = () => { canvas.width = canvas.clientWidth * devicePixelRatio;
+                         canvas.height = canvas.clientHeight * devicePixelRatio;
+                         ctx.fillStyle = '#0b0f14'; ctx.fillRect(0,0,canvas.width,canvas.height); x = 0; lastY = null; };
+  addEventListener('resize', resize); resize();
+  const speed = 2.2 * devicePixelRatio;   // px per frame
+  return () => {
+    const W = canvas.width, H = canvas.height, mid = H * 0.58;
+    const hr = state.hr || 70;
+    const lost = state.link === 'lost' || state.link === 'reconnecting';
+    for (let i = 0; i < 2; i++){
+      phase += (hr / 60) / 60 / 2;        // beats per frame-substep at ~60 fps
+      if (phase >= 1) phase -= 1;
+      const v = lost ? 0 : sampler(phase);
+      const y = mid - v * H * gain;
+      ctx.fillStyle = '#0b0f14'; ctx.fillRect(x, 0, 18 * devicePixelRatio, H);   // erase gap
+      ctx.strokeStyle = lost ? '#3a4652' : color; ctx.lineWidth = 2 * devicePixelRatio;
+      if (lastY !== null){ ctx.beginPath(); ctx.moveTo(x - speed/2, lastY); ctx.lineTo(x, y); ctx.stroke(); }
+      lastY = y; x += speed / 2;
+      if (x >= W){ x = 0; lastY = null; }
+    }
+  };
+}
+const fromBuf = (buf, fallback) => p => buf.length ? buf.shift() : fallback(p);
+const drawEcg   = sweep($('ecg'),   getComputedStyle(document.documentElement).getPropertyValue('--ecg').trim(),  fromBuf(state.realEcg, ecgShape), 0.42);
+const drawPleth = sweep($('pleth'), getComputedStyle(document.documentElement).getPropertyValue('--spo2').trim(), fromBuf(state.realPleth, plethShape), 0.35);
+(function loop(){ drawEcg(); drawPleth(); requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>
