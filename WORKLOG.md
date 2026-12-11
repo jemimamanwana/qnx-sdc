@@ -86,3 +86,15 @@ Note: the minimal guest has no default route; senders must set `IP_MULTICAST_IF`
 
 ### Native build host: QNX Quick Start image (already in the SDP)
 `~/qnx800/images/qemu/qemu` (unpacked, 50 GB sparse disk) was built from `br-release-805r1` (QNX 8.0.5) and contains `abuild`, `apk`, `gcc`, `llvm22`/clang, `cmake`, `git`, `python3.14`, `pip`. That's the aports maintainers' environment. It uses DHCP and needs internet, so `net-up.sh` now adds NAT (MASQUERADE out the WSL uplink) and dnsmasq DHCP/DNS on br-qnx (.100–.150). **Needs `sudo bash scripts/net-up.sh` again.**
+
+### Native build host up (QNX 8.0.5 Quick Start)
+- `scripts/run-quickstart.sh` boots a sparse copy (`~/qnx-sdc/target/quickstart`, 48 GB apparent / 4.9 GB real) on br-qnx; DHCP gave 192.168.77.114. `uname`: `QNX qnxqemu 8.0.0 2026/06/05`, Python 3.14.0, QNX clang 22.1.8, abuild 3.16.0_p2, apk repos `repo.oss.qnx.com/8.0.5/{core,extra}`.
+- Login `qnxuser`/`qnxuser` (QNX docs), in groups `abuild` and `sudo`. `scripts/qnx-buildhost-setup.sh` installs our SSH key, abuild key, aports checkout.
+- All lxml makedepends are in the 8.0.5 repo: cython 3.2.4, libxml2-dev 2.15.3 (libxml2.13-dev 2.13.9 also exists), libxslt-dev 1.1.45, python3-dev 3.14.0, gpep517, setuptools, wheel.
+
+**Snags on the image (candidates to report to qnx-ports):**
+1. No `getopt` command and no package providing it → `abuild-keygen` and `abuild-sign` fail (`getopt: cannot execute`). No `date` command either → `abuild` fails at `_starttime=$(date -u +%s)`. Workaround: busybox (installed) has both applets: `ln -s /usr/bin/busybox ~/bin/{date,getopt}`. busybox getopt output matches util-linux.
+2. Non-login ssh PATH is `/proc/boot:/system/bin` (no `/usr/bin`); `~/work/build-env.sh` fixes PATH for builds.
+3. **QNX Python 3.14 `sysconfig CCSHARED` is `''`** (Linux: `-fPIC`). setuptools therefore compiles C extensions without `-fPIC` and the link of `etree.cpython-314.so` fails: `relocation R_X86_64_PC32 against symbol ... can not be used when making a shared object; recompile with -fPIC`. This is why `extra/cython` adds `-fPIC` to CPPFLAGS. Fix in our APKBUILD: `CPPFLAGS="$CPPFLAGS -D_QNX_SOURCE -fPIC"`. Root-cause fix belongs in the python3 aport.
+
+> **QNX note:** `abuild -r` = build the APKBUILD in the current dir, installing makedepends with `apk` first (via setuid `abuild-sudo`, allowed for the `abuild` group) and removing them afterwards. Built packages land in `~/packages/<repo>/<arch>/`, signed with the key from `~/.abuild/abuild.conf`.
