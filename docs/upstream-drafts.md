@@ -249,3 +249,80 @@ Thanks for packaging yarl! When I built it on QNX 8.0.5 x86_64, abuild stopped w
 
 - qnx-ports/aports#977: *python3: sysconfig CCSHARED is empty on QNX 8.0.5, so C extensions build without -fPIC*. Reproduction, the lxml link error, the workaround, and a suggested fix. Item 4 above would fix it.
 - qnx-ports/aports#978: *Quick Start 8.0.5: abuild-keygen/abuild-sign/abuild need getopt and date, which the image lacks*. The failing lines (`abuild-keygen:157`, `abuild-sign:76`, `abuild:1941`), the busybox-symlink workaround, and suggested fixes.
+
+---
+
+## 6. CPython: `CCSHARED` for QNX (prepared 2026-12-11, NOT posted: Jemima signs the PSF CLA first)
+
+The suggestion came from the qnx-ports maintainers' review of #981 (an AI-assisted comment on their behalf): "CPython's `configure.ac` lists QNX for `LDSHARED` but not for `CCSHARED`. If you'd like to send that one-line change (`Linux*|GNU*|QNX*)`), we'd welcome it." No CPython maintainer has commented yet. CPython's devguide wants an issue for a non-trivial change, so this is an issue plus a PR.
+
+Prepared locally: `_src/cpython-main`, branch `qnx-ccshared`, commit `078c5df` on main `a6245a8`. Exported as `ports/cpython/0001-gh-NNNNNN-Set-CCSHARED-to-fPIC-on-QNX.patch`. It changes:
+- `configure.ac` line 4024: `Linux*|GNU*) CCSHARED="-fPIC";;` → `Linux*|GNU*|QNX*) CCSHARED="-fPIC";;`
+- `configure` line 14920: the same line. This was edited by hand, because Docker isn't available in WSL here, so `make regen-configure` couldn't run. For this change the generated line is identical plain shell.
+- `Misc/NEWS.d/next/Build/2026-12-11-17-15-55.gh-issue-NNNNNN.Xb6Rcu.rst`: the NEWS entry. The filename format is the one `blurb` uses.
+
+**Tested:** the same one-line change applied to Python 3.14.0's `configure`, run on QNX 8.0.5 with the qnx-ports recipe's arguments but *without* `CCSHARED=`, gives `checking CCSHARED... -fPIC` and `CCSHARED= -fPIC` in the Makefile. Stock 3.14.0 gives `''`.
+
+**Before posting (in this order):**
+1. Jemima signs the PSF CLA (https://www.python.org/psf/contrib/contrib-form/; the CLA bot links it on the first PR).
+2. File the issue below and note its number.
+3. Replace `NNNNNN` in the commit message and the NEWS filename. Run `make regen-configure`; this needs Docker or Podman, e.g. Docker Desktop's WSL integration switched on. Confirm the `configure` diff is still exactly the one line.
+4. Fork python/cpython, push the branch, and open the PR below.
+
+### 6a. Issue → python/cpython (bug report form)
+
+**Title:** `configure: CCSHARED is empty on QNX, so C extensions are built without -fPIC`
+
+```markdown
+# Bug report
+
+### Bug description:
+
+`configure.ac` already treats QNX like Linux when it sets `LDSHARED` (`Linux*|GNU*|QNX*|VxWorks*|Haiku*)`),
+but the `CCSHARED` case a few lines later has no QNX entry, so `CCSHARED` stays empty on QNX:
+
+    $ python3 -c "import sysconfig; print(repr(sysconfig.get_config_var('CCSHARED')))"
+    ''
+
+Extensions built through sysconfig (setuptools' `customize_compiler`) then compile without `-fPIC`, and
+linking the shared object fails, e.g. for lxml on QNX 8.0.5 x86_64:
+
+    relocation R_X86_64_PC32 against symbol ... can not be used when making a shared object; recompile with -fPIC
+
+`-fPIC` in `CFLAGS` at build time doesn't help reliably: setuptools replaces the sysconfig `CFLAGS` when the
+environment sets `CFLAGS` (as distribution build tools do), and only `CCSHARED` is always appended.
+
+Suggested fix, one line in `configure.ac` (and the regenerated `configure`):
+
+    -	Linux*|GNU*) CCSHARED="-fPIC";;
+    +	Linux*|GNU*|QNX*) CCSHARED="-fPIC";;
+
+I tested this on QNX 8.0.5 with 3.14.0: `configure` then reports `checking CCSHARED... -fPIC`. The QNX
+package repository currently works around it by passing `CCSHARED="-fPIC"` to configure
+(https://github.com/qnx-ports/aports/pull/981). I know QNX isn't a PEP 11 platform; this only adds QNX
+to an existing case next to the `LDSHARED` handling it already has. Happy to open the PR.
+
+I used an AI coding assistant while preparing this; I reproduced and tested it myself.
+
+### CPython versions tested on:
+3.14
+
+### Operating systems tested on:
+Other (QNX 8.0.5)
+```
+
+### 6b. PR → python/cpython
+
+**Title:** `gh-NNNNNN: Set CCSHARED to -fPIC on QNX`
+
+```markdown
+Add QNX to the `CCSHARED="-fPIC"` case in `configure.ac`, next to Linux/GNU, matching the existing
+QNX entry in the `LDSHARED` case. Without it `CCSHARED` is empty on QNX and C extensions built via
+sysconfig are compiled without `-fPIC` (see the issue for the link error).
+
+`configure` regenerated with `make regen-configure`; NEWS entry under Build.
+
+Tested on QNX 8.0.5 x86_64 with 3.14.0: `checking CCSHARED... -fPIC`, `CCSHARED= -fPIC` in the Makefile.
+
+I used an AI coding assistant while preparing this; I reviewed and tested the change myself.
+```
