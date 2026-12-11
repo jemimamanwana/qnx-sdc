@@ -130,7 +130,7 @@ Open `ports/aports/extra/python3-lxml/APKBUILD` while it builds. Two lines are Q
 - `CPPFLAGS="… -D_QNX_SOURCE -fPIC"`. Python on QNX reports an empty `CCSHARED`, so C extensions get compiled without `-fPIC` and fail to link ([#977](https://github.com/qnx-ports/aports/issues/977); fixed for good in [#981](https://github.com/qnx-ports/aports/pull/981)).
 - `TESTOPTS="'!test_schematron'"`. The deprecated non-ISO Schematron API segfaults on an empty schema with libxml2 2.15.3. The supported `isoschematron` module is still tested.
 
-The aiohttp chain is built from @angterence's open PRs, pinned to their commits, with three small documented fixes (see the README).
+The aiohttp chain is built from @angterence's open PRs, pinned to their commits, with two small documented fixes (see the README).
 
 ✅ **Checkpoint:** `~/work/logs/python3-lxml.log` ends with `Ran 2030 tests … OK`, and `Q 'ls ~/packages/extra/x86_64'` lists 9 `.apk` files.
 

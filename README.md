@@ -24,13 +24,14 @@ Try it yourself: **[the codelab](docs/codelab.md)** goes from a fresh QNX SDP in
 
 | What | Where | Status |
 |---|---|---|
-| PR: `extra/python3-lxml` APKBUILD (lxml 6.2.1): builds on QNX 8.0.5, 2030 tests pass | qnx-ports/aports | [qnx-ports/aports#979](https://github.com/qnx-ports/aports/pull/979) |
-| PR: `core/python3`: asyncio `SC_IOV_MAX` fallback + `CCSHARED="-fPIC"` (fixes #977) | qnx-ports/aports | [qnx-ports/aports#981](https://github.com/qnx-ports/aports/pull/981) |
-| PR: ifaddr: use the BSD `sockaddr` layout and `IFF_MULTICAST` on QNX (it found no IP addresses at all) | ifaddr | [ifaddr/ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116) |
-| Issue: asyncio breaks when `sysconf('SC_IOV_MAX')` returns -1 (QNX does), so every multi-buffer stream write fails | CPython | [python/cpython#163474](https://github.com/python/cpython/issues/163474) |
-| Issue: `python3` `sysconfig CCSHARED` is empty on QNX 8.0.5, so C extensions build without `-fPIC` | qnx-ports/aports | [qnx-ports/aports#977](https://github.com/qnx-ports/aports/issues/977) |
+| PR: `extra/python3-lxml` APKBUILD (lxml 6.2.1): builds on QNX 8.0.5, 2030 tests pass | qnx-ports/aports | [qnx-ports/aports#979](https://github.com/qnx-ports/aports/pull/979): under review. Both of @angterence's suggestions applied (`CYTHON_WITH_COVERAGE=`, no `-D_QNX_SOURCE`); rebuilt, 2030 tests OK |
+| PR: `core/python3`: asyncio `SC_IOV_MAX` fallback + `CCSHARED="-fPIC"` (fixes #977) | qnx-ports/aports | [qnx-ports/aports#981](https://github.com/qnx-ports/aports/pull/981): under review. The maintainers' review agrees `CCSHARED` is the right fix for #977; the patch header now references python/cpython#163474 as they asked |
+| PR: ifaddr: use the BSD `sockaddr` layout and `IFF_MULTICAST` on QNX (it found no IP addresses at all) | ifaddr | [ifaddr/ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116): open, no review yet |
+| Issue: asyncio breaks when `sysconf('SC_IOV_MAX')` returns -1 (QNX does), so every multi-buffer stream write fails | CPython | [python/cpython#163474](https://github.com/python/cpython/issues/163474): open, triaged (`type-bug`, `topic-asyncio`) |
+| PR (prepared, not yet posted): `configure.ac`: set `CCSHARED=-fPIC` on QNX (`Linux*\|GNU*\|QNX*)`), as the qnx-ports maintainers suggested | CPython | `ports/cpython/`; tested with `configure` on QNX 8.0.5; waits on the PSF CLA |
+| Issue: `python3` `sysconfig CCSHARED` is empty on QNX 8.0.5, so C extensions build without `-fPIC` | qnx-ports/aports | [qnx-ports/aports#977](https://github.com/qnx-ports/aports/issues/977): fix in #981 |
 | Issue: Quick Start 8.0.5 lacks `getopt` and `date`, which `abuild-keygen`/`abuild-sign`/`abuild` need | qnx-ports/aports | [qnx-ports/aports#978](https://github.com/qnx-ports/aports/issues/978) |
-| Build notes on @angterence's PRs (what we needed to build them) | qnx-ports/aports | comments on [#953](https://github.com/qnx-ports/aports/pull/953#issuecomment-7623788051), [#957](https://github.com/qnx-ports/aports/pull/957#issuecomment-7623788793), [#954](https://github.com/qnx-ports/aports/pull/954#issuecomment-7623789548) |
+| Build notes on @angterence's PRs (what we needed to build them) | qnx-ports/aports | comments on [#953](https://github.com/qnx-ports/aports/pull/953#issuecomment-7623788051), [#957](https://github.com/qnx-ports/aports/pull/957#issuecomment-7623788793), [#954](https://github.com/qnx-ports/aports/pull/954#issuecomment-7623789548). #954 fixed upstream by @angterence (24e523e, a078858); #953 and #957 not updated yet |
 
 Until #981 is merged, `demo/qnx_compat.py` applies the `SC_IOV_MAX` fallback at runtime. With the patched python3 it does nothing (`qnx_compat=[]` in the logs).
 
@@ -85,10 +86,11 @@ The aiohttp stack that `sdc11073` needs is not in the QNX 8.0.5 package repo yet
 | [#954](https://github.com/qnx-ports/aports/pull/954) | python3-yarl |
 | [#953](https://github.com/qnx-ports/aports/pull/953) | python3-aiohttp |
 
-To build them here, we apply three small local fixes, all documented in `build-chain.sh`:
+To build them here, we apply two small local fixes, both documented in `build-chain.sh`:
 - **#953:** drop the `python3-async-timeout` and `python3-idna-ssl` dependencies. Neither package exists, and aiohttp 3.14 on Python 3.14 doesn't use them.
 - **#957:** drop the checksum line for `pytest9.patch`, a file the PR doesn't include.
-- **#954:** generate checksums for its two patch files.
+
+#954 needed a third fix (missing checksums) until @angterence fixed it upstream in 24e523e and a078858; we now pin its new head and build it unmodified.
 
 We skip their `check()` steps, because their test dependencies are in further unmerged PRs. If these PRs change or merge, `build-chain.sh` warns when a pinned commit no longer matches.
 

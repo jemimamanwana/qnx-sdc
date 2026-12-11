@@ -179,4 +179,11 @@ Known: QNX guest clock ~808 s behind host (no NTP in the image) → consumer war
 
 > **QNX note: priority inheritance in message passing.** `pidin` sometimes shows `rtcore` at `10f` instead of `30f`. When a server thread receives a message, QNX runs it at the *sender's* priority (here the gateway's 10) while it handles that message. The timer pulses are sent at priority 30, so each tick raises it back. That's why a low-priority client can't make a high-priority server do low-priority work at high priority, and a high-priority client isn't held up behind it.
 
+## 2026-12-11 (late): review round 1
+
+- #979 (lxml): applied both of @angterence's suggestions exactly (`CYTHON_WITH_COVERAGE=` in check(), no `-D_QNX_SOURCE`). `abuild -r` on 8.0.5: 2030 tests OK (`evidence/lxml/qnx805-abuild-r-after-review.log`); pushed as db08875, replied. Open for Jemima: the maintainers' review asks whether she contributes as an individual or for an organisation, and suggests reporting the Schematron segfault to libxml2/lxml if it reproduces on Linux.
+- #981 (python3): the asyncio patch header now references python/cpython#163474 (comment only). `abuild verify` + `prepare` on 8.0.5: the checksum matches and the patch applies. Pushed as 6dde40a, replied.
+- #954 (yarl): @angterence added the missing checksums (24e523e, a078858). Re-pinned `build-chain.sh` to a0788585 and removed our local checksum fix. The whole chain rebuilt cleanly (8/8 OK, no pin warnings). #953 and #957 unchanged, so their local fixes stay.
+- CPython `CCSHARED` one-liner prepared (`ports/cpython/`, drafts §6). On QNX, the patched 3.14.0 `configure` alone gives `CCSHARED=-fPIC`. Not posted: the PSF CLA comes first. `make regen-configure` needs Docker, which isn't enabled in WSL here, so `configure` was edited by hand (one identical line); regenerate before posting.
+
 > **QNX note: time.** `CLOCK_REALTIME` is wall time and can be stepped (by chrony, `date`, `clock_settime`). `CLOCK_MONOTONIC` only moves forward. The RT core's 100 ms timer uses `CLOCK_MONOTONIC`, so clock steps never disturb the alarm timing; only the log timestamps use wall time.
