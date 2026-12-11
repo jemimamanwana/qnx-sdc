@@ -1,0 +1,51 @@
+Fault isolation: kill -9 of the SDC gateway while the tachycardia alarm is on
+QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM) -> WSL2 Ubuntu consumer, same bridge
+Per the QNX licence, no OS timer or IPC timing is reported, only pass/fail.
+
+--- round 1: kill -9 gateway
+  PASS  supervisor saw the gateway exit (SIGKILL)
+  PASS  supervisor started a new gateway
+  PASS  new gateway publishing on SDC again
+  PASS  RT core noticed the silent gateway, kept running
+  PASS  RT core served the new gateway
+  PASS  local ALARM ACTIVE line every second, none missed
+  PASS  local alarm never switched off
+  PASS  consumer saw the link drop
+  PASS  consumer reconnected by itself
+  PASS  alarm still on after reconnect
+--- round 2: kill -9 gateway
+  PASS  supervisor saw the gateway exit (SIGKILL)
+  PASS  supervisor started a new gateway
+  PASS  new gateway publishing on SDC again
+  PASS  RT core noticed the silent gateway, kept running
+  PASS  RT core served the new gateway
+  PASS  local ALARM ACTIVE line every second, none missed
+  PASS  local alarm never switched off
+  PASS  consumer saw the link drop
+  PASS  consumer reconnected by itself
+  PASS  alarm still on after reconnect
+--- round 3: kill -9 gateway
+  PASS  supervisor saw the gateway exit (SIGKILL)
+  PASS  supervisor started a new gateway
+  PASS  new gateway publishing on SDC again
+  PASS  RT core noticed the silent gateway, kept running
+  PASS  RT core served the new gateway
+  PASS  local ALARM ACTIVE line every second, none missed
+  PASS  local alarm never switched off
+  PASS  consumer saw the link drop
+  PASS  consumer reconnected by itself
+  PASS  alarm still on after reconnect
+
+=== summary over 3 kills
+  3/3  supervisor saw the gateway exit (SIGKILL)
+  3/3  supervisor started a new gateway
+  3/3  new gateway publishing on SDC again
+  3/3  RT core noticed the silent gateway, kept running
+  3/3  RT core served the new gateway
+  3/3  local ALARM ACTIVE line every second, none missed
+  3/3  local alarm never switched off
+  3/3  consumer saw the link drop
+  3/3  consumer reconnected by itself
+  3/3  alarm still on after reconnect
+
+RESULT PASS (3/3 kills recovered; the local alarm never stopped or skipped a beat)

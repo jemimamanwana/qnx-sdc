@@ -1,0 +1,21 @@
+supervise SPAWN #1 pid=954395
+gateway START pid=954395
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM OFF published (-)
+gateway ALARM ON  published (HR 135 > 120 for 2 s)
+supervise EXIT pid=954395 signal 9 (SIGKILL)
+supervise SPAWN #2 pid=1028123
+gateway START pid=1028123
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+supervise EXIT pid=1028123 signal 9 (SIGKILL)
+supervise SPAWN #3 pid=1101851
+gateway START pid=1101851
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 137 > 120 for 2 s)
+supervise EXIT pid=1101851 signal 9 (SIGKILL)
+supervise SPAWN #4 pid=1175579
+gateway START pid=1175579
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 138 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=45155, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 45155)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:45155/07227eed033a4c66ae165fa7526ec480/subscr1 ident=[], my identifier=9b931802b08a48f196758a6ee2ecf2ef, expires=6.61, filter=['EpisodicComponentReport', 'EpisodicAlertReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicMetricReport', 'WaveformStream', 'SystemErrorReport', 'EpisodicContextReport'])
