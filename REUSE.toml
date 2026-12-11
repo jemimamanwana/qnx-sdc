@@ -1,0 +1,31 @@
+# Licensing for files that can't carry an SPDX header (REUSE spec 3.3, https://reuse.software).
+# Check with: reuse lint
+version = 1
+
+[[annotations]]
+path = ["README.md", "WORKLOG.md", "THIRD_PARTY_NOTICES.md", "REUSE.toml", "docs/**", "evidence/**",
+        "upstream.lock", ".gitignore", "ports/ifaddr/README.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Jemima Manwana"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Patch to ifaddr: keeps ifaddr's licence.
+[[annotations]]
+path = "ports/ifaddr/patches/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Stefan C. Mueller", "2026 Jemima Manwana"]
+SPDX-License-Identifier = "MIT"
+
+# Patch to CPython: keeps CPython's licence.
+[[annotations]]
+path = "ports/python3/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2001 Python Software Foundation", "2026 Jemima Manwana"]
+SPDX-License-Identifier = "PSF-2.0"
+
+# Package recipe derived from Alpine's py3-lxml APKBUILD (see the LicenseRef text).
+[[annotations]]
+path = "ports/aports/extra/python3-lxml/APKBUILD"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["Alpine Linux py3-lxml contributors (Francesco Colista, Jakub Jirutka)", "2026 Jemima Manwana"]
+SPDX-License-Identifier = "LicenseRef-aports-recipe"

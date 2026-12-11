@@ -1,0 +1,11 @@
+ports/aports/extra/python3-lxml/APKBUILD is a package build recipe derived from Alpine Linux's
+py3-lxml APKBUILD (https://gitlab.alpinelinux.org/alpine/aports, main/py3-lxml). Its Alpine
+contributors and maintainer are credited in the file header, following the qnx-ports/aports
+convention (Alpine-Contributor / Alpine-Maintainer lines).
+
+Neither alpinelinux/aports nor qnx-ports/aports states a licence for its recipes. This file is
+offered under the same terms as the recipes in qnx-ports/aports, to which it was submitted
+(https://github.com/qnx-ports/aports/pull/979). It is not covered by this repository's GPL-3.0.
+
+The software the recipe builds, lxml, is licensed BSD-3-Clause AND ZPL-2.0 AND ElementTree (see
+THIRD_PARTY_NOTICES.md); this repository does not contain lxml's source or binaries.
