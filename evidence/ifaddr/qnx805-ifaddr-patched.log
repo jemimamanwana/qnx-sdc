@@ -1,0 +1,8 @@
+# ifaddr master + QNX patch (d5010fa) on: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64 | qnx-base-8.0.5-r1
+
+## get_adapters()
+lo0 index 2 [('127.0.0.1', 8), (('::1', 0, 0), 128), (('fe80::1', 0, 2), 64)] multicast True
+vtnet0 index 5 [(('fe80::5054:ff:fe51:5dc0', 0, 5), 64), ('192.168.77.114', 24)] multicast True
+## pytest ifaddr/test_ifaddr.py
+.s.                                                                      [100%]
+2 passed, 1 skipped in 0.07s

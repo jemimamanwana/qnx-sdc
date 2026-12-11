@@ -1,0 +1,50 @@
+From d5010fac43e97f8ca955793feda8c4919c1cdc31 Mon Sep 17 00:00:00 2001
+From: Jemima Manwana <172027668+jemimamanwana@users.noreply.github.com>
+Date: Fri, 11 Dec 2026 16:12:49 +0200
+Subject: [PATCH] Support QNX: use the BSD sockaddr layout and IFF_MULTICAST
+ value
+
+QNX's network stack (io-sock, derived from FreeBSD) declares struct sockaddr
+with a leading sa_len byte and defines IFF_MULTICAST as 0x8000, like the BSDs.
+ifaddr used the Linux layout on QNX, so every address family read back wrong
+and get_adapters() returned no IP addresses at all.
+
+Tested on QNX 8.0.5 x86_64 (sys.platform 'qnx8', platform.system() 'QNX'):
+vtnet0 and lo0 now report their IPv4 and IPv6 addresses.
+---
+ ifaddr/_posix.py  | 2 +-
+ ifaddr/_shared.py | 2 ++
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/ifaddr/_posix.py b/ifaddr/_posix.py
+index 5aae986..ce8e1a2 100644
+--- a/ifaddr/_posix.py
++++ b/ifaddr/_posix.py
+@@ -69,7 +69,7 @@ def _load_libc() -> ctypes.CDLL:
+ libc = _load_libc()
+ 
+ 
+-if platform.system() == 'Darwin' or 'BSD' in platform.system():
++if platform.system() in ('Darwin', 'QNX') or 'BSD' in platform.system():
+     IFF_MULTICAST = 1 << 15
+ else:
+     IFF_MULTICAST = 1 << 12
+diff --git a/ifaddr/_shared.py b/ifaddr/_shared.py
+index c71f633..b56647e 100644
+--- a/ifaddr/_shared.py
++++ b/ifaddr/_shared.py
+@@ -159,9 +159,11 @@ if (
+     sys.platform == 'darwin'
+     or sys.platform.startswith('freebsd')
+     or sys.platform.startswith('openbsd')
++    or sys.platform.startswith('qnx')
+ ):
+     # BSD derived systems use marginally different structures
+     # than either Linux or Windows.
++    # QNX's network stack (io-sock, FreeBSD-derived) uses the same layout.
+     # I still keep it in `shared` since we can use
+     # both structures equally.
+ 
+-- 
+2.43.0
+
