@@ -1,0 +1,24 @@
+## abuild -r core/python3 (pkgrel 6), QNX 8.0.5 x86_64 (tail)
+>>> python3: Uninstalling dependencies...
+(1/7) Purging .makedepends-python3 (20261211.142141)
+(2/7) Purging sqlite-dev (3.51.0-r1)
+(3/7) Purging readline-dev (8.3.001-r0)
+(4/7) Purging lz4-dev (1.10.0-r1)
+(5/7) Purging ncurses-dev (6.6-r1)
+(6/7) Purging qnx-fd-notify-dev (8.0.5-r0)
+(7/7) Purging pkgconf-dev (2.3.0-r0)
+Executing busybox-1.36.1_p0-r1.trigger
+OK: 3630.8 MiB in 647 packages
+>>> python3: Updating the core/x86_64 repository index...
+>>> python3: Signing the index...
+
+## (c) python3-lxml without its own -fPIC: abuild rc=0 (tail)
+(5/6) Purging python3-gpep517 (19-r2)
+(6/6) Purging python3-installer (0.7.0-r1)
+Executing busybox-1.36.1_p0-r1.trigger
+OK: 3669.7 MiB in 654 packages
+>>> python3-lxml: Updating the extra/x86_64 repository index...
+>>> python3-lxml: Signing the index...
+
+## (d) smoke provider on python3-3.14.0-r6
+PROVIDER_UP epr=urn:uuid:ed8a1952-af5f-5521-bc6e-d0c0b29e808e adapter=vtnet0 metrics=3 qnx_compat=[]

@@ -134,3 +134,41 @@ First e2e run: discovery, GetMdib and Subscribe worked, but every notification f
 Known: QNX guest clock several minutes behind the host (no NTP in the image) → consumer warns "age of states outside limit". Fix before demo.
 
 > **QNX note:** POSIX lets `sysconf()` return -1 *without* setting errno for limits that have no fixed value. QNX does that for `_SC_IOV_MAX`; Linux returns 1024. Code that treats the return as a number without checking for -1 breaks on QNX.
+
+## 2026-12-11 (evening): upstream posted, python3 fixed, bedside monitor + fault isolation
+
+### Upstream (texts approved by Jemima; see `docs/upstream-drafts.md`)
+- Opened qnx-ports/aports#979 (python3-lxml) and ifaddr/ifaddr#116 (pydron/ifaddr now redirects to ifaddr/ifaddr); filed python/cpython#163474. Before filing, I checked that the CPython reproducer raises the same `ValueError` on Linux (Python 3.12) once `SC_IOV_MAX` is forced to -1.
+- Comments on @angterence's #953, #957, #954 with what we needed to build them.
+- core/python3 pkgrel 6 (asyncio patch + `CCSHARED="-fPIC"` + removes the stray `.swp`): built with `abuild -r` on 8.0.5, then all four checks passed before the PR went up as qnx-ports/aports#981:
+  - CCSHARED `''` → `'-fPIC'`;
+  - the reproducer goes from `ValueError` to passing;
+  - python3-lxml builds without its own -fPIC;
+  - the sdc11073 e2e test passes (10/10) with `qnx_compat=[]`.
+  Evidence: `evidence/python3/`.
+
+### Bedside monitor: RT core + gateway as separate processes
+- `rtcore` builds natively on 8.0.5 (`clang++ … -lslog2`; needs `apk add qnx-libslog2-dev`). `qnxuser` may use SCHED_FIFO at priority 30, no root needed.
+- The gateway polls the core at 4 Hz (`MsgSend`), and the core only `MsgReply`s.
+
+> **QNX note: message passing.** A server makes a *channel* and gives it a name (`name_attach`). A client finds it (`name_open`) and sends with `MsgSend`, which blocks until the server answers with `MsgReply`. The server never waits on the client: if the client dies mid-call, the kernel cleans up and the server's reply just fails. That's why a crashing gateway can't stall the alarm.
+
+- Snags found on the way:
+  - `ctypes.CDLL('libc.so')` **segfaults** in Python on the Quick Start image. Processes run on the boot image's `/proc/boot/libc.so.6`, but `libc.so` → `/usr/lib/libc.so.6` is a *different* file, and loading a second libc crashes. `CDLL(None)` (the already-loaded libc) works.
+  - On QNX 8, `name_open` to a local name sends no `_IO_CONNECT` to the server, so the core can't count connections. It tracks gateway liveness from the requests instead ("GATEWAY SILENT / POLLING again").
+  - QNX `sh` is a ksh with a built-in alias `stop='kill -STOP'`, so a shell function named `stop()` is a syntax error. Renamed it to `stop_all`.
+  - **Reconnect bug:** after the gateway restarts, sdc11073's WS-Discovery cache keeps the *old* XAddrs. The new provider listens on a new port, but its MetadataVersion is still 1, and updates that don't raise the MetadataVersion are ignored. So the consumer got ECONNREFUSED forever. Fix: `clear_remote_services()` before each rediscovery. A possible upstream note for sdc11073 (a restarted provider should bump its MetadataVersion).
+
+### Fault isolation: PASS (`evidence/bedside/`)
+`demo/bedside/fault-test.sh 3` kills the gateway with `kill -9` three times while the alarm is on:
+- 3/3: the supervisor saw the exit and started a new gateway, which published on SDC again;
+- 3/3: the RT core kept printing `ALARM ACTIVE` every second, none missed, and no ALARM OFF;
+- 3/3: the consumer saw the link drop and reconnected by itself, alarm still on.
+Per the QNX licence, no recovery times are published; the report is pass/fail.
+
+### Clocks
+- **Guest:** chrony from the 8.0.5 repo (`scripts/guest-clock.sh`); it locks to NTP shortly after start. `ntpd` can't do it: the guest's clock rate error under QEMU/KVM is larger than ntpd can slew. `/run` isn't writable on the image, so chrony keeps its state in `/tmp`.
+- `ClockAdjust()` works on QNX 8. But a fixed correction was the wrong tool, because the measured drift kept changing:
+- **WSL's own clock is the unstable one here.** Against NTP it runs ~1.9% fast, and Hyper-V steps it back ~0.5 s every ~30 s, so the guest's drift relative to WSL looked erratic. Rules that follow: never use WSL wall time as a reference; the fault test measures WSL intervals with `CLOCK_MONOTONIC`, which still runs ~2% fast but has no steps. Optional, needs sudo: running chrony in WSL too would fix the host side.
+
+> **QNX note: time.** `CLOCK_REALTIME` is wall time and can be stepped (by chrony, `date`, `clock_settime`). `CLOCK_MONOTONIC` only moves forward. The RT core's 100 ms timer uses `CLOCK_MONOTONIC`, so clock steps never disturb the alarm timing; only the log timestamps use wall time.
