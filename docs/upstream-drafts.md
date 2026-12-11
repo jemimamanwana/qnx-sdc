@@ -1,6 +1,6 @@
 # Upstream drafts (for Jemima to skim before anything is posted)
 
-Status: **DRAFT, nothing below has been posted.** Already public: issues qnx-ports/aports#977 and #978 (texts at the end, for reference).
+Status: **all posted on 2026-12-11** as approved (the `[optional]` disclosure lines were kept, minus the marker): 1 → qnx-ports/aports#979, 2 → ifaddr/ifaddr#116, 3 → python/cpython#163474, 4 → qnx-ports/aports#981 (after its four checks passed; also removes the stray `.swp`), 5 → comments on #953, #957, #954. Texts below are the drafts as reviewed; the posted versions add the final test results.
 
 ## Contribution rules checked
 
@@ -183,7 +183,7 @@ Two fixes for core/python3 on QNX 8.0.5.
    than one queued buffer then fails with
    `ValueError: Stop argument for islice() must be None or an integer`. This broke aiohttp for me
    (every WS-Eventing notification from Dräger's sdc11073 failed). The patch falls back to the
-   POSIX minimum `_XOPEN_IOV_MAX` (16). Reported upstream as python/cpython#<NNN>.
+   POSIX minimum `_XOPEN_IOV_MAX` (16). Reported upstream as python/cpython#163474.
 2. `CCSHARED="-fPIC"` passed to configure. CPython's configure only sets CCSHARED for platforms it
    recognises, and QNX isn't one, so `sysconfig.get_config_var('CCSHARED')` is `''` and setuptools
    builds C extensions without -fPIC. Fixes #977. After this, C-extension aports like cython and
