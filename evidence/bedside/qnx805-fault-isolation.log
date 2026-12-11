@@ -1,0 +1,62 @@
+Fault isolation: kill -9 of the SDC gateway while the tachycardia alarm is on
+QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM) -> WSL2 Ubuntu consumer, same bridge
+
+--- round 1: kill -9 gateway pid 194322449
+  qnx_supervisor_saw_exit_s        0.05
+  qnx_respawned_s                  0.56
+  qnx_provider_up_s                1.36
+  qnx_rtcore_saw_silence_s         0.93
+  qnx_rtcore_polled_again_s        1.36
+  qnx_alarm_active_lines           9
+  qnx_alarm_max_gap_s              0.996
+  qnx_alarm_off_during_outage      0
+  wsl_link_lost_s                  1.63
+  wsl_rediscovered_s               3.36
+  wsl_connected_s                  3.71
+  wsl_first_metrics_s              3.71
+  wsl_alarm_after_reconnect        on
+  exit line: EXIT pid=194322449 signal 9 (SIGKILL)
+  up line:   PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 startup=0.67s qnx_compat=[]
+--- round 2: kill -9 gateway pid 194396177
+  qnx_supervisor_saw_exit_s        0.03
+  qnx_respawned_s                  0.54
+  qnx_provider_up_s                1.34
+  qnx_rtcore_saw_silence_s         1.06
+  qnx_rtcore_polled_again_s        1.34
+  qnx_alarm_active_lines           9
+  qnx_alarm_max_gap_s              0.996
+  qnx_alarm_off_during_outage      0
+  wsl_link_lost_s                  1.75
+  wsl_rediscovered_s               2.85
+  wsl_connected_s                  3.18
+  wsl_first_metrics_s              3.18
+  wsl_alarm_after_reconnect        on
+  exit line: EXIT pid=194396177 signal 9 (SIGKILL)
+  up line:   PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 startup=0.68s qnx_compat=[]
+--- round 3: kill -9 gateway pid 194469905
+  qnx_supervisor_saw_exit_s        0.03
+  qnx_respawned_s                  0.55
+  qnx_provider_up_s                1.29
+  qnx_rtcore_saw_silence_s         0.92
+  qnx_rtcore_polled_again_s        1.29
+  qnx_alarm_active_lines           9
+  qnx_alarm_max_gap_s              0.999
+  qnx_alarm_off_during_outage      0
+  wsl_link_lost_s                  1.67
+  wsl_rediscovered_s               2.76
+  wsl_connected_s                  3.13
+  wsl_first_metrics_s              3.33
+  wsl_alarm_after_reconnect        on
+  exit line: EXIT pid=194469905 signal 9 (SIGKILL)
+  up line:   PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 startup=0.62s qnx_compat=[]
+
+=== summary over 3 kills (seconds after the kill)
+  qnx_supervisor_saw_exit_s        min 0.03  mean 0.04  max 0.05
+  qnx_provider_up_s                min 1.29  mean 1.33  max 1.36
+  qnx_rtcore_polled_again_s        min 1.29  mean 1.33  max 1.36
+  qnx_alarm_max_gap_s              min 0.996  mean 1.00  max 0.999
+  wsl_link_lost_s                  min 1.63  mean 1.68  max 1.75
+  wsl_connected_s                  min 3.13  mean 3.34  max 3.71
+  wsl_first_metrics_s              min 3.18  mean 3.41  max 3.71
+
+RESULT PASS (local alarm never stopped or skipped a beat; gateway restarted; consumer reconnected with the alarm on)

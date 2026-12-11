@@ -1,0 +1,66 @@
+#!/bin/bash
+# Fault-isolation test, run from WSL. Research and demo use only. Not for clinical use.
+#
+# 1. deploy + build on QNX, start the RT core (tachycardia from t=20 s) and the supervised gateway,
+# 2. start the WSL consumer with its WebSocket feed,
+# 3. once the consumer shows the alarm, kill -9 the gateway ROUNDS times, waiting for a full
+#    recovery (link connected + alarm on again) each time,
+# 4. collect the QNX and WSL logs and summarise the timings (fault-report.py).
+#
+#   bash demo/bedside/fault-test.sh [ROUNDS=3]
+set -e
+ROUNDS=${1:-3}
+QNX_IP=${QNX_IP:-192.168.77.114}
+O="-o UserKnownHostsFile=$HOME/.ssh/qnxsdc_known_hosts -i $HOME/.ssh/qnxsdc_ed25519 -o BatchMode=yes"
+SSH="ssh $O qnxuser@$QNX_IP"
+HERE=$(cd "$(dirname "$0")" && pwd)
+OUT=${OUT:-$HERE/../../evidence/bedside}
+PY=${PY:-$HERE/../../_src/venv-consumer/bin/python}
+mkdir -p "$OUT"
+WORK=${WORK:-$HERE/../../_src/fault-work}; rm -rf "$WORK"; mkdir -p "$WORK"
+
+$SSH 'mkdir -p ~/work/demo/bedside'
+scp -q $O "$HERE/../qnx_compat.py" qnxuser@$QNX_IP:work/demo/
+scp -q $O "$HERE"/{rtcore.cpp,vitals.h,gateway.py,supervise.py,mdib.xml,run-qnx.sh} qnxuser@$QNX_IP:work/demo/bedside/
+$SSH 'cd ~/work/demo/bedside && /usr/bin/clang++ -O2 -std=c++17 -Wall -Wextra -o rtcore rtcore.cpp -lslog2 && sh run-qnx.sh start --cycle 600 --tachy-at 20 --tachy-for 300'
+
+"$PY" "$HERE/consumer_ws.py" --ip 192.168.77.1 > "$WORK/consumer.jsonl" 2>"$WORK/consumer.err" &
+CPID=$!
+trap "kill $CPID 2>/dev/null" EXIT
+
+wait_for() {  # wait_for <python-expr over the list of consumer events after line N> <N> <timeout>
+    local expr=$1 from=$2 deadline=$((SECONDS + $3))
+    while [ $SECONDS -lt $deadline ]; do
+        if python3 - "$WORK/consumer.jsonl" "$from" "$expr" <<'EOF'
+import json, sys
+ev = [json.loads(l) for l in open(sys.argv[1]).read().splitlines()[int(sys.argv[2]):] if l.startswith('{')]
+sys.exit(0 if eval(sys.argv[3]) else 1)
+EOF
+        then return 0; fi
+        sleep 0.2
+    done
+    echo "timeout waiting for: $expr" >&2; return 1
+}
+ALARM_ON='any(e.get("type")=="alarm" and e.get("state")=="on" for e in ev)'
+RECOVERED='any(e.get("type")=="link" and e.get("state")=="lost" for e in ev) and any(e.get("type")=="link" and e.get("state")=="connected" for e in ev) and any(e.get("type")=="alarm" and e.get("state")=="on" for e in ev)'
+
+echo "waiting for the consumer to see the tachycardia alarm..."
+wait_for "$ALARM_ON" 0 90
+sleep 5
+: > "$WORK/kills.txt"
+for r in $(seq 1 "$ROUNDS"); do
+    n=$(wc -l < "$WORK/consumer.jsonl")
+    mono=$(python3 -c 'import time; print(round(time.monotonic(), 3))')
+    k=$($SSH 'sh ~/work/demo/bedside/run-qnx.sh kill-gateway')
+    echo "round $r: $k (WSL mono $mono)"
+    echo "$r $mono $k" >> "$WORK/kills.txt"
+    wait_for "$RECOVERED" "$n" 60
+    sleep 6
+done
+sleep 2
+kill $CPID 2>/dev/null || true
+$SSH 'cat ~/work/logs/rtcore.log' > "$WORK/rtcore.log"
+$SSH 'cat ~/work/logs/gateway.log' > "$WORK/gateway.log"
+$SSH 'sh ~/work/demo/bedside/run-qnx.sh stop' >/dev/null
+python3 "$HERE/fault-report.py" "$WORK" | sed "s/$(hostname)/host/g" | tee "$OUT/qnx805-fault-isolation.log"
+for f in rtcore.log gateway.log consumer.jsonl; do sed "s/$(hostname)/host/g" "$WORK/$f" > "$OUT/qnx805-fault-isolation-$f"; done

@@ -1,0 +1,21 @@
+15:05:44.031 supervise SPAWN #1 pid=194322449
+15:05:44.695 gateway START pid=194322449 imports=0.54s
+15:05:44.845 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 startup=0.69s qnx_compat=[]
+15:05:44.847 gateway ALARM OFF published (-)
+15:06:07.926 gateway ALARM ON  published (HR 135 > 120 for 2 s)
+15:06:13.274 supervise EXIT pid=194322449 signal 9 (SIGKILL)
+15:06:13.784 supervise SPAWN #2 pid=194396177
+15:06:14.437 gateway START pid=194396177 imports=0.53s
+15:06:14.579 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 startup=0.67s qnx_compat=[]
+15:06:14.581 gateway ALARM ON  published (HR 139 > 120 for 2 s)
+15:06:22.876 supervise EXIT pid=194396177 signal 9 (SIGKILL)
+15:06:23.387 supervise SPAWN #3 pid=194469905
+15:06:24.045 gateway START pid=194469905 imports=0.54s
+15:06:24.186 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 startup=0.68s qnx_compat=[]
+15:06:24.188 gateway ALARM ON  published (HR 137 > 120 for 2 s)
+15:06:32.076 supervise EXIT pid=194469905 signal 9 (SIGKILL)
+15:06:32.588 supervise SPAWN #4 pid=194543633
+15:06:33.191 gateway START pid=194543633 imports=0.48s
+15:06:33.331 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 startup=0.62s qnx_compat=[]
+15:06:33.333 gateway ALARM ON  published (HR 138 > 120 for 2 s)
+2026-12-11 15:06:42,827 - sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=43337, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 43337)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:43337/3cc67c0d416c49988070591cab767fb5/subscr1 ident=[], my identifier=d53c0606a7fa48c2a2bbce69a96aca7e, expires=6.88, filter=['SystemErrorReport', 'DescriptionModificationReport', 'EpisodicComponentReport', 'EpisodicContextReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'WaveformStream', 'EpisodicMetricReport'])
