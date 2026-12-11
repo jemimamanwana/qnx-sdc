@@ -18,7 +18,7 @@ SPDX-License-Identifier = "MIT"
 
 # Patch to CPython: keeps CPython's licence.
 [[annotations]]
-path = "ports/python3/**"
+path = ["ports/python3/**", "ports/cpython/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["2001 Python Software Foundation", "2026 Jemima Manwana"]
 SPDX-License-Identifier = "PSF-2.0"
