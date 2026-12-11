@@ -48,6 +48,10 @@ fetch_chain() {
 	# neither (async-timeout is for Python < 3.11; idna-ssl was dropped years ago).
 	sed -i '/^[[:space:]]*python3-async-timeout$/d; /^[[:space:]]*python3-idna-ssl$/d' "$A/extra/python3-aiohttp/APKBUILD"
 	grep -qE 'async-timeout|idna-ssl' "$A/extra/python3-aiohttp/APKBUILD" && { echo "aiohttp depends patch did not apply"; return 1; } || true
+	# Local patch (not upstream): PR #957 python3-expandvars has a sha512sums entry for
+	# pytest9.patch, which is not in source= nor in the PR, so abuild stops with
+	# "Number of checksums(4 / 2) does not correspond to number of sources(1)".
+	sed -i '/  pytest9\.patch$/d' "$A/extra/python3-expandvars/APKBUILD"
 }
 
 case ${1:-all} in
