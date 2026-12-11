@@ -12,12 +12,16 @@ from __future__ import annotations
 
 import argparse
 import logging
+import sys
 import time
 import uuid
 from decimal import Decimal
 from pathlib import Path
 
-from sdc11073.location import SdcLocation
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import qnx_compat  # noqa: E402  (QNX CPython workarounds; must run before asyncio I/O)
+
+from sdc11073.location import SdcLocation  # noqa: E402
 from sdc11073.loghelper import basic_logging_setup
 from sdc11073.mdib import ProviderMdib
 from sdc11073.provider import SdcProvider
@@ -64,7 +68,8 @@ def main() -> int:
                 st.MetricValue.Value = Decimal(0)
                 st.MetricValue.Validity = pm_types.MeasurementValidity.VALID
                 st.ActivationState = pm_types.ComponentActivation.ON
-        print(f'PROVIDER_UP epr={EPR.urn} adapter={args.adapter} metrics={len(metrics)}', flush=True)
+        print(f'PROVIDER_UP epr={EPR.urn} adapter={args.adapter} metrics={len(metrics)} '
+              f'qnx_compat={qnx_compat.applied}', flush=True)
 
         t0, n = time.monotonic(), 0
         try:

@@ -1,0 +1,25 @@
+# End-to-end SDC: provider on QNX, consumer on WSL. 2026-12-11T14:20:33Z
+# QNX provider host: QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64 | qnx-base-8.0.5-r1, vtnet0 192.168.77.114
+# WSL consumer host: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64, br-qnx 192.168.77.1
+# Both sides: Draeger sdc11073 3.0.0 (unmodified). QNX side: python3-lxml 6.2.1 + aiohttp chain built with abuild on QNX 8.0.5, ifaddr + QNX patch.
+
+## WSL consumer
+DISCOVERED epr=urn:uuid:ed8a1952-af5f-5521-bc6e-d0c0b29e808e xaddrs=['http://192.168.77.114:28301/ed8a1952af5f5521bc6ed0c0b29e808e']
+MATCH t=3.0s
+CONNECTED mdib_version=13 device=ThisDeviceType([('FriendlyName', SubElementListProperty datatype LocalizedStringType in subelement {http://docs.oasis-open.org/ws-dd/ns/dpws/2009/01}FriendlyName), ('FirmwareVersion', Nod
+REPORT #1 t=4.0s {'numeric.ch1.vmd0': Decimal('12'), 'numeric.ch0.vmd0': Decimal('12'), 'numeric.ch0.vmd1': Decimal('12')}
+2026-12-11 16:20:37,475 - sdc.client.mdib - WARNING - EpisodicMetricReport mdib_version 14: age of states outside limit of 1.0 sec.: max, min = 807.965180, 807.965180
+REPORT #2 t=5.1s {'numeric.ch1.vmd0': Decimal('13'), 'numeric.ch0.vmd0': Decimal('13'), 'numeric.ch0.vmd1': Decimal('13')}
+REPORT #3 t=6.2s {'numeric.ch1.vmd0': Decimal('14'), 'numeric.ch0.vmd0': Decimal('14'), 'numeric.ch0.vmd1': Decimal('14')}
+REPORT #4 t=7.3s {'numeric.ch1.vmd0': Decimal('15'), 'numeric.ch0.vmd0': Decimal('15'), 'numeric.ch0.vmd1': Decimal('15')}
+REPORT #5 t=8.4s {'numeric.ch1.vmd0': Decimal('16'), 'numeric.ch0.vmd0': Decimal('16'), 'numeric.ch0.vmd1': Decimal('16')}
+REPORT #6 t=9.5s {'numeric.ch1.vmd0': Decimal('17'), 'numeric.ch0.vmd0': Decimal('17'), 'numeric.ch0.vmd1': Decimal('17')}
+REPORT #7 t=10.6s {'numeric.ch1.vmd0': Decimal('18'), 'numeric.ch0.vmd0': Decimal('18'), 'numeric.ch0.vmd1': Decimal('18')}
+REPORT #8 t=11.7s {'numeric.ch1.vmd0': Decimal('19'), 'numeric.ch0.vmd0': Decimal('19'), 'numeric.ch0.vmd1': Decimal('19')}
+REPORT #9 t=12.8s {'numeric.ch1.vmd0': Decimal('20'), 'numeric.ch0.vmd0': Decimal('20'), 'numeric.ch0.vmd1': Decimal('20')}
+REPORT #10 t=13.9s {'numeric.ch1.vmd0': Decimal('21'), 'numeric.ch0.vmd0': Decimal('21'), 'numeric.ch0.vmd1': Decimal('21')}
+RESULT PASS reports=10
+consumer exit=0
+## QNX provider output
+PROVIDER_UP epr=urn:uuid:ed8a1952-af5f-5521-bc6e-d0c0b29e808e adapter=vtnet0 metrics=3 qnx_compat=['asyncio SC_IOV_MAX -1 -> 16']
+PROVIDER_DOWN updates=74

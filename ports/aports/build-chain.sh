@@ -52,11 +52,15 @@ fetch_chain() {
 	# pytest9.patch, which is not in source= nor in the PR, so abuild stops with
 	# "Number of checksums(4 / 2) does not correspond to number of sources(1)".
 	sed -i '/  pytest9\.patch$/d' "$A/extra/python3-expandvars/APKBUILD"
+	# Local patch (not upstream): PR #954 python3-yarl adds 001-test_url_py.patch and
+	# 002-tox_ini.patch but its sha512sums has no entries for them ("is missing in checksums").
+	# Regenerate the checksums from the PR's own files.
+	( cd "$A/extra/python3-yarl" && abuild checksum >/dev/null 2>&1 )
 }
 
 case ${1:-all} in
 lxml)  build python3-lxml ;;
-chain) fetch_chain; echo "$CHAIN" | while read -r pr pkg sha; do [ -n "$pr" ] && build "$pkg" ABUILD_BOOTSTRAP=1; done ;;
-all)   build python3-lxml; fetch_chain; echo "$CHAIN" | while read -r pr pkg sha; do [ -n "$pr" ] && build "$pkg" ABUILD_BOOTSTRAP=1; done ;;
+chain) fetch_chain; echo "$CHAIN" | while read -r pr pkg sha; do if [ -n "$pr" ]; then build "$pkg" ABUILD_BOOTSTRAP=1; fi; done ;;
+all)   build python3-lxml; fetch_chain; echo "$CHAIN" | while read -r pr pkg sha; do if [ -n "$pr" ]; then build "$pkg" ABUILD_BOOTSTRAP=1; fi; done ;;
 esac
 ls ~/packages/extra/*/ 2>/dev/null

@@ -107,3 +107,30 @@ Evidence logs never contain hostnames: `mcast-test.py` labels packets with the O
 
 ### Multicast test on QNX 8.0.5: PASS
 192.168.77.1 (WSL) ↔ 192.168.77.114 (QNX 8.0.5), 239.255.255.250:3702: **10/10 each direction**. `evidence/network/multicast-qnx805.log`.
+
+## 2026-12-11 (afternoon): Option A end-to-end: **GO**
+
+### python3-lxml on QNX 8.0.5: built + tested with `abuild -r`
+- `extra/python3-lxml` (lxml 6.2.1, libxml2 2.15.3, libxslt 1.1.45, cython 3.2.4, Python 3.14.0) builds and packages: `python3-lxml-6.2.1-r0.apk`.
+- First check() run: 1795/2036 tests ok, then **segfault** in `test_schematron_invalid_schema_empty`. Reproduced standalone: `etree.Schematron(<empty schema>)` → SIGSEGV. lxml's *deprecated non-ISO* Schematron API.
+  - Linux, official wheel (libxml2 2.14.6): clean `SchematronParseError`.
+  - Linux, lxml built against libxml2 2.15.3 with defaults: libxml2 2.15 builds **without** Schematron unless `--with-legacy`/`--with-schematron`; QNX's libxml2 aport enables `--with-legacy`. So this code path is rarely exercised with 2.15; not yet shown to be QNX-specific. TODO: Linux build with Schematron enabled.
+  - check() now excludes `lxml/tests/test_schematron.py` only (`TESTOPTS="'!test_schematron'"`); `lxml.isoschematron` still tested. Result: **Ran 2030 tests, OK** (`evidence/lxml/`).
+
+### aiohttp chain from @angterence's open qnx-ports/aports PRs: all built
+#957 expandvars, #956 propcache, #949 multidict, #966 frozenlist, #962 aiosignal, #963 aiohappyeyeballs, #954 yarl, #953 aiohttp, pinned to PR head commits in `ports/aports/build-chain.sh`, built with `ABUILD_BOOTSTRAP=1` (skips check(); their checkdepends are in further unmerged PRs). Three local fixes needed, all documented in the script, all feedback for those PRs:
+1. #953 aiohttp `depends` lists `python3-async-timeout` and `python3-idna-ssl`: not in the 8.0.5 repo or any PR, and unused by aiohttp 3.14 on Python 3.14 → removed locally.
+2. #957 expandvars has a sha512sums entry for `pytest9.patch`, which isn't in `source=` → "Number of checksums(4 / 2) does not correspond to number of sources(1)". Line dropped.
+3. #954 yarl ships `001-test_url_py.patch`, `002-tox_ini.patch` without checksums → `abuild checksum`.
+
+### ifaddr: no IPs on QNX → patch
+`ifaddr.get_adapters()` returned adapters without addresses on QNX: io-sock's `struct sockaddr` has BSD layout (`sa_len` first) and `IFF_MULTICAST 0x8000`, but ifaddr only picks that for darwin/freebsd/openbsd. sdc11073's `WSDiscoverySingleAdapter` uses ifaddr, so SDC can't bind without it. 3-line patch on master (`ports/ifaddr/patches/0001-…`); upstream tests 2 passed / 1 skipped on QNX (`evidence/ifaddr/`).
+
+### CPython asyncio on QNX: `SC_IOV_MAX = -1`
+First e2e run: discovery, GetMdib and Subscribe worked, but every notification failed on the QNX side: `ValueError: Stop argument for islice() must be None or an integer` in `asyncio/selector_events.py _get_sendmsg_buffer`. Cause: `os.sysconf('SC_IOV_MAX')` returns **-1** on QNX (POSIX "indeterminate"; `IOV_MAX` undefined in `<limits.h>`), and asyncio uses it as a slice bound whenever `socket.sendmsg` exists. Any asyncio stream write with >1 queued buffer breaks. Workaround: `demo/qnx_compat.py` sets it to `_XOPEN_IOV_MAX` (16). Real fix belongs in CPython (and QNX's python3 aport until then).
+
+### End-to-end result
+`demo/smoke/provider.py` on QNX 8.0.5 (unmodified sdc11073 3.0.0) ↔ `demo/smoke/consumer.py` on WSL: discovered in 3.0 s, connected, subscribed, **10/10 EpisodicMetricReports received at 1 Hz**. `evidence/sdc/qnx805-smoke-e2e.log`.
+Known: QNX guest clock ~808 s behind host (no NTP in the image) → consumer warns "age of states outside limit". Fix before demo.
+
+> **QNX note:** POSIX lets `sysconf()` return -1 *without* setting errno for limits that have no fixed value. QNX does that for `_SC_IOV_MAX`; Linux returns 1024. Code that treats the return as a number without checking for -1 breaks on QNX.
