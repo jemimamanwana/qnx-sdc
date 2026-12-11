@@ -1,0 +1,14 @@
+_src/
+build*/
+target/
+*.o
+*.so
+*.a
+__pycache__/
+.venv/
+# never commit SDP files, licenses or keys
+qnx800/
+.qnx/
+*.lic
+id_*
+*_ed25519*

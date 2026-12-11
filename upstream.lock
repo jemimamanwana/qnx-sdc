@@ -1,0 +1,3 @@
+# name        url                                         ref       commit
+sdclib        https://github.com/surgitaix/sdclib.git     master    8c1a81539a61b6a268530250770f54627a784516
+xerces-c      https://github.com/apache/xerces-c.git      v3.3.0    31b4b3a06105dcd607db9fda9d1883ad7e489bfe
