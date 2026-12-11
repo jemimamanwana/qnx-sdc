@@ -252,7 +252,7 @@ Thanks for packaging yarl! When I built it on QNX 8.0.5 x86_64, abuild stopped w
 
 ---
 
-## 6. CPython: `CCSHARED` for QNX (prepared 2026-12-11, NOT posted: Jemima signs the PSF CLA first)
+## 6. CPython: `CCSHARED` for QNX (posted 2026-12-11: issue python/cpython#163493, PR python/cpython#163494; `make regen-configure` run in CPython's autoconf container, `configure` diff unchanged, one line)
 
 The suggestion came from the qnx-ports maintainers' review of #981 (an AI-assisted comment on their behalf): "CPython's `configure.ac` lists QNX for `LDSHARED` but not for `CCSHARED`. If you'd like to send that one-line change (`Linux*|GNU*|QNX*)`), we'd welcome it." No CPython maintainer has commented yet. CPython's devguide wants an issue for a non-trivial change, so this is an issue plus a PR.
 
