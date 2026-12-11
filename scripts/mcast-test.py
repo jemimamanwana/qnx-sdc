@@ -8,6 +8,7 @@ Run the same file on both ends:
 <local-ip> picks the interface (br-qnx side 192.168.77.1, QNX guest 192.168.77.2).
 Exit code 0 means at least one datagram was received (recv) or all were sent (send).
 """
+import platform
 import socket
 import struct
 import sys
@@ -46,9 +47,10 @@ def send(local_ip: str, count: int) -> int:
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
     s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(local_ip))
     s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
-    host = socket.gethostname()
+    # OS name, not hostname: logs from this script are published as evidence.
+    osname = platform.system()
     for i in range(count):
-        s.sendto(f"qnx-sdc-mcast {host} {local_ip} #{i}".encode(), (GROUP, PORT))
+        s.sendto(f"qnx-sdc-mcast {osname} {local_ip} #{i}".encode(), (GROUP, PORT))
         time.sleep(0.2)
     print(f"SENT {count} from {local_ip}", flush=True)
     return 0

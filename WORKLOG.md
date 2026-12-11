@@ -98,3 +98,12 @@ Note: the minimal guest has no default route; senders must set `IP_MULTICAST_IF`
 3. **QNX Python 3.14 `sysconfig CCSHARED` is `''`** (Linux: `-fPIC`). setuptools therefore compiles C extensions without `-fPIC` and the link of `etree.cpython-314.so` fails: `relocation R_X86_64_PC32 against symbol ... can not be used when making a shared object; recompile with -fPIC`. This is why `extra/cython` adds `-fPIC` to CPPFLAGS. Fix in our APKBUILD: `CPPFLAGS="$CPPFLAGS -D_QNX_SOURCE -fPIC"`. Root-cause fix belongs in the python3 aport.
 
 > **QNX note:** `abuild -r` = build the APKBUILD in the current dir, installing makedepends with `apk` first (via setuid `abuild-sudo`, allowed for the `abuild` group) and removing them afterwards. Built packages land in `~/packages/<repo>/<arch>/`, signed with the key from `~/.abuild/abuild.conf`.
+
+### Version policy (Jemima, 2026-12-11): QNX 8.0.5 only
+All demo, docs and evidence use the **QNX 8.0.5 Quick Start image** (`qnx-base-8.0.5-r1`). The earlier multicast run on the SDP's minimal `mkqnximage` guest (8.0.0) is superseded; its log was removed from history and that VM stopped.
+> **QNX note:** `uname -r` reports `8.0.0` on every 8.0.x release; the point release shows in the installed `qnx-base` package (`apk info -v | grep ^qnx-base-`). Evidence logs record both.
+
+Evidence logs never contain hostnames: `mcast-test.py` labels packets with the OS name, and log capture runs `sed "s/$(hostname)/host/g"`.
+
+### Multicast test on QNX 8.0.5: PASS
+192.168.77.1 (WSL) ↔ 192.168.77.114 (QNX 8.0.5), 239.255.255.250:3702: **10/10 each direction**. `evidence/network/multicast-qnx805.log`.
