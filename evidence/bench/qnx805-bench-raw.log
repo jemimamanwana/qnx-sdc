@@ -1,0 +1,15 @@
+# qnx-bench 2026-12-11T16:53:20Z on QNX 8.0.0 qnx-base-8.0.5-r1 cpus=4
+## B1 timer jitter (1 kHz, 30000 intervals per run; |interval - 1000 us|)
+B1 load=idle BENCH policy=FIFO prio=30 period_us=1000 n=30000 abs_dev_us: mean=136.4 p50=80.1 p99=932.4 p99.9=1519.6 max=9167.2 >100us=12754 >1ms=207
+B1 load=idle BENCH policy=OTHER prio=10 period_us=1000 n=30000 abs_dev_us: mean=111.0 p50=68.1 p99=738.6 p99.9=1210.9 max=14566.7 >100us=11165 >1ms=79
+B1 load=loaded BENCH policy=FIFO prio=30 period_us=1000 n=30000 abs_dev_us: mean=85.4 p50=37.1 p99=845.0 p99.9=1982.6 max=12718.4 >100us=6223 >1ms=174
+B1 load=loaded BENCH policy=OTHER prio=10 period_us=1000 n=30000 abs_dev_us: mean=965.1 p50=984.6 p99=3114.6 p99.9=4027.6 max=5076.2 >100us=25210 >1ms=6016
+## B2 alarm path latency (90s per run, alarm toggles every ~6 s)
+## B3 footprint (idle, during B2)
+B3 rtcore pid=196419614 rtcore             prio= 10f threads=./rtcore                                                                         mem=196419614 1 ./rtcore 10f RECEIVE 2604K 336K 512K/512K
+B3 gateway pid=196460577 python3            prio= 10r threads=data/home/qnxuser/work/venv-sdc/bin/python3                                      mem=196460577 1 er/work/venv-sdc/bin/python3 10r NANOSLEEP 18M 47M 8192K/64M
+B3 supervise pid=196419615 python3            prio= 10r threads=data/home/qnxuser/work/venv-sdc/bin/python3                                      mem=196419615 1 er/work/venv-sdc/bin/python3 10r NANOSLEEP 7408K 9M 8192K/8192K
+B3 cpu: 196419614 rtcore             Dec 11 16:55;196419615 python3            Dec 11 16:55;196460577 python3            Dec 11 16:55;
+B2 load=idle logs in /data/home/qnxuser/work/logs/bench/b2-idle-*.log
+B2 load=loaded logs in /data/home/qnxuser/work/logs/bench/b2-loaded-*.log
+# done

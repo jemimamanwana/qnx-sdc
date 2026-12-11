@@ -52,9 +52,8 @@ for load in idle loaded; do
         echo "## B3 footprint (idle, during B2)"
         for p in rtcore gateway supervise; do
             pid=$(cat /tmp/qnxsdc/$p.pid 2>/dev/null)
-            [ -n "$pid" ] && echo "B3 $p pid=$pid $(pidin -p "$pid" -F '%N prio=%p threads=%n' 2>/dev/null | tail -1) $(pidin -p "$pid" mem 2>/dev/null | awk 'NR==2{print "mem="$0}' | tr -s ' ' | cut -c1-120)"
+            [ -n "$pid" ] && echo "B3 $p pid=$pid $(pidin -p "$pid" mem 2>/dev/null | awk 'NR==2{print "mem="$0}' | tr -s ' ' | cut -c1-120)"
         done
-        echo "B3 cpu: $(pidin -F '%a %N %t' 2>/dev/null | grep -E 'rtcore|python' | head -5 | tr '\n' ';')"
     fi
     cp ~/work/logs/rtcore.log "$LOG/b2-$load-rtcore.log"
     cp ~/work/logs/gateway.log "$LOG/b2-$load-gateway.log"

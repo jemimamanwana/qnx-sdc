@@ -1,0 +1,22 @@
+16:57:01.136 supervise SPAWN #1 pid=196886561
+16:57:02.390 gateway START pid=196886561 imports=1.04s
+16:57:02.625 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 startup=1.28s qnx_compat=[]
+16:57:02.627 gateway ALARM OFF published (-)
+16:57:06.656 gateway ALARM ON  published (HR 132 > 120 for 2 s)
+16:57:10.415 gateway ALARM OFF published (-)
+16:57:18.713 gateway ALARM ON  published (HR 134 > 120 for 2 s)
+16:57:22.233 gateway ALARM OFF published (-)
+16:57:31.083 gateway ALARM ON  published (HR 135 > 120 for 2 s)
+16:57:34.367 gateway ALARM OFF published (-)
+16:57:42.859 gateway ALARM ON  published (HR 132 > 120 for 2 s)
+16:57:46.382 gateway ALARM OFF published (-)
+16:57:54.647 gateway ALARM ON  published (HR 133 > 120 for 2 s)
+16:57:58.212 gateway ALARM OFF published (-)
+16:58:06.704 gateway ALARM ON  published (HR 134 > 120 for 2 s)
+16:58:10.227 gateway ALARM OFF published (-)
+16:58:18.839 gateway ALARM ON  published (HR 134 > 120 for 2 s)
+16:58:22.079 gateway ALARM OFF published (-)
+16:58:30.613 gateway ALARM ON  published (HR 132 > 120 for 2 s)
+16:58:34.125 gateway ALARM OFF published (-)
+16:58:42.438 gateway ALARM ON  published (HR 134 > 120 for 2 s)
+16:58:45.916 gateway ALARM OFF published (-)

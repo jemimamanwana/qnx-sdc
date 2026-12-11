@@ -171,4 +171,12 @@ Known: QNX guest clock ~808 s behind host (no NTP in the image) → consumer war
 - `ClockAdjust()` works on QNX 8 (−100 µs/tick × 10 000 ticks slowed the clock by 1 s over 10 s). But a fixed correction was the wrong tool, because the measured drift kept changing:
 - **WSL's own clock is the unstable one here.** Against NTP it runs ~1.9% fast, and Hyper-V steps it back ~0.5 s every ~30 s, so the guest's drift relative to WSL looked erratic. Rules that follow: never use WSL wall time as a reference; the fault test measures WSL intervals with `CLOCK_MONOTONIC`, which still runs ~2% fast but has no steps. Optional, needs sudo: running chrony in WSL too would fix the host side.
 
+## 2026-12-11 (night): licence compliance + benchmark
+
+- REUSE 3.3 compliant (`reuse lint`): SPDX headers, `REUSE.toml`, `LICENSES/`, `THIRD_PARTY_NOTICES.md`. Scanned the tree and the whole git history for QNX SDP material: none.
+- Benchmark (`bench/`, `evidence/bench/`): the timer jitter doesn't depend on the period (1–10 ms all look alike), so it isn't tick aliasing. It's the nested virtualization (QEMU/KVM in WSL2 on Hyper-V). Results are reported as relative effects only; see the README.
+- The gateway's "ALARM … published" line is written *after* the SDC transaction has sent the notification, so the consumer's receive time can be earlier than it. B2 therefore measures RT core → consumer end to end.
+
+> **QNX note: priority inheritance in message passing.** `pidin` sometimes shows `rtcore` at `10f` instead of `30f`. When a server thread receives a message, QNX runs it at the *sender's* priority (here the gateway's 10) while it handles that message. The timer pulses are sent at priority 30, so each tick raises it back. That's why a low-priority client can't make a high-priority server do low-priority work at high priority, and a high-priority client isn't held up behind it.
+
 > **QNX note: time.** `CLOCK_REALTIME` is wall time and can be stepped (by chrony, `date`, `clock_settime`). `CLOCK_MONOTONIC` only moves forward. The RT core's 100 ms timer uses `CLOCK_MONOTONIC`, so clock steps never disturb the alarm timing; only the log timestamps use wall time.

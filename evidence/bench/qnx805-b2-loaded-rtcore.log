@@ -1,0 +1,144 @@
+16:57:00.937 rtcore UP name=qnxsdc-vitals policy=FIFO prio=30 period=100000us cycle=12s tachy=[2,7)s pid=196845598
+16:57:01.933 rtcore tick hr=72 spo2=98 gateway=silent
+16:57:02.625 rtcore GATEWAY POLLING pid=196886561
+16:57:02.928 rtcore tick hr=77 spo2=98 gateway=polling
+16:57:03.923 rtcore tick hr=108 spo2=97 gateway=polling
+16:57:04.919 rtcore tick hr=122 spo2=97 gateway=polling
+16:57:05.914 rtcore tick hr=129 spo2=96 gateway=polling
+16:57:06.610 rtcore ALARM ON  tachycardia: HR 132 > 120 for 2 s
+16:57:06.909 rtcore ALARM ACTIVE HR 133 > 120 for 2 s (gateway polling)
+16:57:07.904 rtcore ALARM ACTIVE HR 131 > 120 for 2 s (gateway polling)
+16:57:08.899 rtcore ALARM ACTIVE HR 103 > 120 for 2 s (gateway polling)
+16:57:09.895 rtcore ALARM ACTIVE HR 89 > 120 for 2 s (gateway polling)
+16:57:10.193 rtcore ALARM OFF hr=86
+16:57:10.890 rtcore tick hr=81 spo2=97 gateway=polling
+16:57:10.890 rtcore JITTER n=99 mean_abs=112.6us max=1124.4us requests=33
+16:57:11.885 rtcore tick hr=77 spo2=97 gateway=polling
+16:57:12.881 rtcore tick hr=74 spo2=98 gateway=polling
+16:57:13.876 rtcore tick hr=72 spo2=97 gateway=polling
+16:57:14.871 rtcore tick hr=76 spo2=97 gateway=polling
+16:57:15.866 rtcore tick hr=107 spo2=97 gateway=polling
+16:57:16.862 rtcore tick hr=123 spo2=96 gateway=polling
+16:57:17.857 rtcore tick hr=131 spo2=95 gateway=polling
+16:57:18.554 rtcore ALARM ON  tachycardia: HR 134 > 120 for 2 s
+16:57:18.853 rtcore ALARM ACTIVE HR 134 > 120 for 2 s (gateway polling)
+16:57:19.848 rtcore ALARM ACTIVE HR 131 > 120 for 2 s (gateway polling)
+16:57:20.844 rtcore ALARM ACTIVE HR 101 > 120 for 2 s (gateway polling)
+16:57:20.844 rtcore JITTER n=100 mean_abs=113.1us max=1082.8us requests=73
+16:57:21.838 rtcore ALARM ACTIVE HR 87 > 120 for 2 s (gateway polling)
+16:57:22.037 rtcore ALARM OFF hr=85
+16:57:22.834 rtcore tick hr=80 spo2=96 gateway=polling
+16:57:23.829 rtcore tick hr=77 spo2=97 gateway=polling
+16:57:24.824 rtcore tick hr=75 spo2=97 gateway=polling
+16:57:25.819 rtcore tick hr=74 spo2=97 gateway=polling
+16:57:26.815 rtcore tick hr=76 spo2=97 gateway=polling
+16:57:27.810 rtcore tick hr=105 spo2=97 gateway=polling
+16:57:28.805 rtcore tick hr=121 spo2=97 gateway=polling
+16:57:29.800 rtcore tick hr=130 spo2=96 gateway=polling
+16:57:30.696 rtcore ALARM ON  tachycardia: HR 134 > 120 for 2 s
+16:57:30.796 rtcore ALARM ACTIVE HR 135 > 120 for 2 s (gateway polling)
+16:57:30.796 rtcore JITTER n=100 mean_abs=106.0us max=865.7us requests=112
+16:57:31.791 rtcore ALARM ACTIVE HR 133 > 120 for 2 s (gateway polling)
+16:57:32.786 rtcore ALARM ACTIVE HR 103 > 120 for 2 s (gateway polling)
+16:57:33.782 rtcore ALARM ACTIVE HR 87 > 120 for 2 s (gateway polling)
+16:57:34.080 rtcore ALARM OFF hr=84
+16:57:34.777 rtcore tick hr=79 spo2=97 gateway=polling
+16:57:35.772 rtcore tick hr=75 spo2=97 gateway=polling
+16:57:36.768 rtcore tick hr=74 spo2=97 gateway=polling
+16:57:37.763 rtcore tick hr=74 spo2=97 gateway=polling
+16:57:38.758 rtcore tick hr=78 spo2=97 gateway=polling
+16:57:39.753 rtcore tick hr=107 spo2=96 gateway=polling
+16:57:40.749 rtcore tick hr=121 spo2=96 gateway=polling
+16:57:40.749 rtcore JITTER n=100 mean_abs=82.1us max=682.7us requests=152
+16:57:41.744 rtcore tick hr=129 spo2=95 gateway=polling
+16:57:42.540 rtcore ALARM ON  tachycardia: HR 132 > 120 for 2 s
+16:57:42.739 rtcore ALARM ACTIVE HR 133 > 120 for 2 s (gateway polling)
+16:57:43.735 rtcore ALARM ACTIVE HR 132 > 120 for 2 s (gateway polling)
+16:57:44.730 rtcore ALARM ACTIVE HR 104 > 120 for 2 s (gateway polling)
+16:57:45.725 rtcore ALARM ACTIVE HR 89 > 120 for 2 s (gateway polling)
+16:57:46.024 rtcore ALARM OFF hr=86
+16:57:46.720 rtcore tick hr=81 spo2=96 gateway=polling
+16:57:47.716 rtcore tick hr=76 spo2=97 gateway=polling
+16:57:48.711 rtcore tick hr=73 spo2=97 gateway=polling
+16:57:49.706 rtcore tick hr=72 spo2=97 gateway=polling
+16:57:50.702 rtcore tick hr=77 spo2=98 gateway=polling
+16:57:50.702 rtcore JITTER n=100 mean_abs=92.9us max=772.1us requests=192
+16:57:51.697 rtcore tick hr=108 spo2=97 gateway=polling
+16:57:52.693 rtcore tick hr=123 spo2=97 gateway=polling
+16:57:53.687 rtcore tick hr=130 spo2=96 gateway=polling
+16:57:54.384 rtcore ALARM ON  tachycardia: HR 133 > 120 for 2 s
+16:57:54.683 rtcore ALARM ACTIVE HR 133 > 120 for 2 s (gateway polling)
+16:57:55.678 rtcore ALARM ACTIVE HR 130 > 120 for 2 s (gateway polling)
+16:57:56.673 rtcore ALARM ACTIVE HR 102 > 120 for 2 s (gateway polling)
+16:57:57.669 rtcore ALARM ACTIVE HR 88 > 120 for 2 s (gateway polling)
+16:57:57.868 rtcore ALARM OFF hr=86
+16:57:58.664 rtcore tick hr=81 spo2=97 gateway=polling
+16:57:59.659 rtcore tick hr=77 spo2=97 gateway=polling
+16:58:00.654 rtcore tick hr=75 spo2=97 gateway=polling
+16:58:00.655 rtcore JITTER n=100 mean_abs=106.1us max=625.0us requests=231
+16:58:01.650 rtcore tick hr=73 spo2=97 gateway=polling
+16:58:02.645 rtcore tick hr=76 spo2=97 gateway=polling
+16:58:03.640 rtcore tick hr=106 spo2=96 gateway=polling
+16:58:04.636 rtcore tick hr=122 spo2=96 gateway=polling
+16:58:05.631 rtcore tick hr=131 spo2=95 gateway=polling
+16:58:06.427 rtcore ALARM ON  tachycardia: HR 134 > 120 for 2 s
+16:58:06.626 rtcore ALARM ACTIVE HR 135 > 120 for 2 s (gateway polling)
+16:58:07.622 rtcore ALARM ACTIVE HR 132 > 120 for 2 s (gateway polling)
+16:58:08.617 rtcore ALARM ACTIVE HR 102 > 120 for 2 s (gateway polling)
+16:58:09.612 rtcore ALARM ACTIVE HR 87 > 120 for 2 s (gateway polling)
+16:58:09.911 rtcore ALARM OFF hr=84
+16:58:10.607 rtcore tick hr=79 spo2=97 gateway=polling
+16:58:10.607 rtcore JITTER n=100 mean_abs=82.1us max=287.5us requests=271
+16:58:11.606 rtcore tick hr=76 spo2=97 gateway=polling
+16:58:12.599 rtcore tick hr=75 spo2=97 gateway=polling
+16:58:13.593 rtcore tick hr=74 spo2=98 gateway=polling
+16:58:14.589 rtcore tick hr=77 spo2=98 gateway=polling
+16:58:15.584 rtcore tick hr=106 spo2=97 gateway=polling
+16:58:16.579 rtcore tick hr=121 spo2=97 gateway=polling
+16:58:17.575 rtcore tick hr=129 spo2=96 gateway=polling
+16:58:18.470 rtcore ALARM ON  tachycardia: HR 133 > 120 for 2 s
+16:58:18.570 rtcore ALARM ACTIVE HR 134 > 120 for 2 s (gateway polling)
+16:58:19.565 rtcore ALARM ACTIVE HR 133 > 120 for 2 s (gateway polling)
+16:58:20.560 rtcore ALARM ACTIVE HR 104 > 120 for 2 s (gateway polling)
+16:58:20.560 rtcore JITTER n=100 mean_abs=156.2us max=2793.1us requests=306
+16:58:21.556 rtcore ALARM ACTIVE HR 88 > 120 for 2 s (gateway polling)
+16:58:21.854 rtcore ALARM OFF hr=85
+16:58:22.551 rtcore tick hr=80 spo2=97 gateway=polling
+16:58:23.546 rtcore tick hr=75 spo2=97 gateway=polling
+16:58:24.542 rtcore tick hr=73 spo2=97 gateway=polling
+16:58:25.537 rtcore tick hr=73 spo2=97 gateway=polling
+16:58:26.532 rtcore tick hr=78 spo2=97 gateway=polling
+16:58:27.527 rtcore tick hr=108 spo2=96 gateway=polling
+16:58:28.523 rtcore tick hr=122 spo2=96 gateway=polling
+16:58:29.518 rtcore tick hr=129 spo2=95 gateway=polling
+16:58:30.214 rtcore ALARM ON  tachycardia: HR 132 > 120 for 2 s
+16:58:30.513 rtcore ALARM ACTIVE HR 133 > 120 for 2 s (gateway polling)
+16:58:30.513 rtcore JITTER n=100 mean_abs=71.2us max=581.1us requests=346
+16:58:31.508 rtcore ALARM ACTIVE HR 131 > 120 for 2 s (gateway polling)
+16:58:32.504 rtcore ALARM ACTIVE HR 103 > 120 for 2 s (gateway polling)
+16:58:33.499 rtcore ALARM ACTIVE HR 89 > 120 for 2 s (gateway polling)
+16:58:33.798 rtcore ALARM OFF hr=86
+16:58:34.494 rtcore tick hr=81 spo2=97 gateway=polling
+16:58:35.489 rtcore tick hr=77 spo2=97 gateway=polling
+16:58:36.485 rtcore tick hr=74 spo2=97 gateway=polling
+16:58:37.480 rtcore tick hr=72 spo2=98 gateway=polling
+16:58:38.475 rtcore tick hr=76 spo2=98 gateway=polling
+16:58:39.471 rtcore tick hr=107 spo2=97 gateway=polling
+16:58:40.466 rtcore tick hr=123 spo2=97 gateway=polling
+16:58:40.466 rtcore JITTER n=100 mean_abs=101.3us max=1258.7us requests=386
+16:58:41.461 rtcore tick hr=131 spo2=96 gateway=polling
+16:58:42.158 rtcore ALARM ON  tachycardia: HR 134 > 120 for 2 s
+16:58:42.457 rtcore ALARM ACTIVE HR 134 > 120 for 2 s (gateway polling)
+16:58:43.452 rtcore ALARM ACTIVE HR 131 > 120 for 2 s (gateway polling)
+16:58:44.447 rtcore ALARM ACTIVE HR 101 > 120 for 2 s (gateway polling)
+16:58:45.442 rtcore ALARM ACTIVE HR 87 > 120 for 2 s (gateway polling)
+16:58:45.641 rtcore ALARM OFF hr=85
+16:58:46.438 rtcore tick hr=80 spo2=97 gateway=polling
+16:58:47.433 rtcore tick hr=77 spo2=97 gateway=polling
+16:58:48.428 rtcore tick hr=75 spo2=97 gateway=polling
+16:58:49.424 rtcore tick hr=74 spo2=97 gateway=polling
+16:58:50.419 rtcore tick hr=76 spo2=97 gateway=polling
+16:58:50.419 rtcore JITTER n=100 mean_abs=77.9us max=316.7us requests=425
+16:58:51.414 rtcore tick hr=105 spo2=96 gateway=polling
+16:58:52.409 rtcore tick hr=121 spo2=96 gateway=polling
+16:58:53.405 rtcore tick hr=130 spo2=95 gateway=polling

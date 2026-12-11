@@ -92,6 +92,34 @@ To build them here, we apply three small local fixes, all documented in `build-c
 
 We skip their `check()` steps, because their test dependencies are in further unmerged PRs. If these PRs change or merge, `build-chain.sh` warns when a pinned commit no longer matches.
 
+## Benchmark
+
+`bash bench/run-bench.sh` (about 7 minutes) writes `evidence/bench/`; the summary is in `qnx805-bench-summary.md`.
+
+> **Read these as a VM measurement, not as QNX's real-time performance.** QNX runs in QEMU/KVM inside WSL2, which itself runs on Hyper-V (nested virtualization). The host can pause the guest's vCPUs at any time, and QNX can't see that. Even idle, the timer jitter has 2–15 ms spikes, at every period from 1 ms to 10 ms. What the numbers *do* show is the effect of priority within the guest.
+
+**B1: 1 kHz timer pulse, |interval − 1000 µs|, 30 000 intervals per row**
+
+| load | scheduling | p50 | p99 | intervals > 1 ms late or early |
+|---|---|---|---|---|
+| idle | SCHED_FIFO prio 30 | 80 µs | 932 µs | 207 (0.7%) |
+| idle | normal prio 10 | 68 µs | 739 µs | 79 (0.3%) |
+| 4 CPU hogs | **SCHED_FIFO prio 30** | **37 µs** | **845 µs** | **174 (0.6%)** |
+| 4 CPU hogs | normal prio 10 | 985 µs | 3115 µs | 6016 (20%) |
+
+With every CPU saturated by normal-priority work, the FIFO timer stays where it was when idle. The same loop at normal priority falls about a tick behind on every interval.
+
+**B2: alarm path, from the RT core raising the alarm to an SDC consumer receiving it.** The consumer runs on the same QNX machine, so both timestamps use one clock.
+
+| load | median | p95 | max |
+|---|---|---|---|
+| idle | 178 ms | 275 ms | 282 ms |
+| 4 CPU hogs | 249 ms | 325 ms | 332 ms |
+
+Up to 250 ms of this is the gateway's 4 Hz poll; the rest is the full SDC path. Under load, the RT core still raised every alarm on schedule: its alarm times have the same spacing as when idle. Only the non-real-time network side got slower, which is the point of separating the two.
+
+**B3: footprint.** `rtcore` has 336 KB of data and a 16 KB binary, plus libc and libslog2. The Python SDC gateway has 47 MB of data.
+
 ## License compliance
 
 - **Our code** is GPL-3.0-or-later (`LICENSE`). Every file carries an SPDX header, or is covered by `REUSE.toml`, and `reuse lint` passes (REUSE 3.3). Files adapted from sdc11073 stay MIT, with Dräger's notice at the top. Our patches keep their upstream's licence: MIT for ifaddr, PSF-2.0 for CPython. The full list, with what we copy, adapt, patch or only depend on, is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
