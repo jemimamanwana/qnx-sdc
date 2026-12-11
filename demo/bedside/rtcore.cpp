@@ -3,7 +3,7 @@
 // qnx-sdc RT core: the bedside part that must keep working on its own.
 // Research and demo use only. Not for clinical use.
 //
-// - A periodic timer delivers a pulse every 100 ms to our channel (timer_create + SIGEV_PULSE).
+// - A periodic timer delivers a pulse every 100 ms (--period-us) to our channel (timer_create + SIGEV_PULSE).
 // - On each pulse we compute the next (simulated) vitals sample and run the tachycardia alarm:
 //   HR > 120/min continuously for >= 2 s -> ALARM ON; HR <= 120 for 2 s -> ALARM OFF.
 // - The local alarm is announced here, on the device (stdout + slog2), independent of the
@@ -15,6 +15,8 @@
 //   ClockCycles() and reported every 10 s.
 //
 //   rtcore [--no-rt] [--prio 30] [--cycle 120] [--tachy-at 30] [--tachy-for 40] [--seconds 0]
+//          [--period-us 100000] [--bench N]
+//   --bench N: record N pulse-to-pulse deviations, print percentiles, exit (used by bench/).
 
 #include <cerrno>
 #include <cmath>
@@ -32,12 +34,14 @@
 #include <sys/syspage.h>
 #include <unistd.h>
 
+#include <algorithm>
+#include <vector>
+
 #include "vitals.h"
 
 namespace {
 
 constexpr int kTimerCode = _PULSE_CODE_MINAVAIL + 1;
-constexpr long kPeriodNs = 100 * 1000 * 1000;  // 100 ms
 constexpr double kHrLimit = 120.0;
 constexpr double kAlarmDelayS = 2.0;
 
@@ -69,6 +73,8 @@ struct Options {
     bool rt = true;
     int prio = 30;
     double cycle = 120, tachy_at = 30, tachy_for = 40, seconds = 0;
+    long period_us = 100000;
+    long bench = 0;
 };
 
 Options parse(int argc, char **argv) {
@@ -84,7 +90,9 @@ Options parse(int argc, char **argv) {
         else if (!strcmp(argv[i], "--tachy-at")) o.tachy_at = next();
         else if (!strcmp(argv[i], "--tachy-for")) o.tachy_for = next();
         else if (!strcmp(argv[i], "--seconds")) o.seconds = next();
-        else { fprintf(stderr, "usage: rtcore [--no-rt] [--prio N] [--cycle S] [--tachy-at S] [--tachy-for S] [--seconds S]\n"); exit(2); }
+        else if (!strcmp(argv[i], "--period-us")) o.period_us = long(next());
+        else if (!strcmp(argv[i], "--bench")) o.bench = long(next());
+        else { fprintf(stderr, "usage: rtcore [--no-rt] [--prio N] [--cycle S] [--tachy-at S] [--tachy-for S] [--seconds S] [--period-us N] [--bench N]\n"); exit(2); }
     }
     return o;
 }
@@ -177,16 +185,20 @@ int main(int argc, char **argv) {
     timer_t tid{};
     if (timer_create(CLOCK_MONOTONIC, &ev, &tid) == -1) { logf(SLOG2_ERROR, "FATAL timer_create: %s", strerror(errno)); return 1; }
     itimerspec its{};
-    its.it_value.tv_nsec = kPeriodNs;
-    its.it_interval.tv_nsec = kPeriodNs;
+    const long period_ns = opt.period_us * 1000;
+    its.it_value.tv_sec = its.it_interval.tv_sec = period_ns / 1000000000L;
+    its.it_value.tv_nsec = its.it_interval.tv_nsec = period_ns % 1000000000L;
     timer_settime(tid, 0, &its, nullptr);
 
-    logf(SLOG2_INFO, "UP name=%s policy=%s prio=%d period=100ms cycle=%gs tachy=[%g,%g)s pid=%d",
-         VITALS_NAME, policy == SCHED_FIFO ? "FIFO" : "OTHER", cur.sched_priority, opt.cycle,
+    logf(SLOG2_INFO, "UP name=%s policy=%s prio=%d period=%ldus cycle=%gs tachy=[%g,%g)s pid=%d",
+         VITALS_NAME, policy == SCHED_FIFO ? "FIFO" : "OTHER", cur.sched_priority, opt.period_us, opt.cycle,
          opt.tachy_at, opt.tachy_at + opt.tachy_for, getpid());
 
     const double cps = double(SYSPAGE_ENTRY(qtime)->cycles_per_sec);
-    const double dt = kPeriodNs / 1e9;
+    const double dt = period_ns / 1e9;
+    const uint32_t per_sec = uint32_t(std::max(1L, std::lround(1.0 / dt)));
+    std::vector<float> devs;
+    if (opt.bench > 0) devs.reserve(size_t(opt.bench));
     Patient pt;
     Alarm alarm;
     VitalsSnapshot snap{};
@@ -219,6 +231,7 @@ int main(int argc, char **argv) {
                 if (std::fabs(j) > max_jitter_us) max_jitter_us = std::fabs(j);
                 sum_abs_jitter_us += std::fabs(j);
                 ++jitter_n;
+                if (opt.bench > 0) devs.push_back(float(j));
             }
             last_cc = cc;
 
@@ -245,17 +258,18 @@ int main(int argc, char **argv) {
                 gw_polling = false;
                 logf(SLOG2_WARNING, "GATEWAY SILENT (no request for 1.0 s); local alarm unaffected");
             }
-            if (seq % 10 == 0) {  // once a second
+            if (!opt.bench && seq % per_sec == 0) {  // once a second
                 const char *gw = gw_polling ? "polling" : "silent";
                 if (alarm.on) logf(SLOG2_CRITICAL, "ALARM ACTIVE %s (gateway %s)", alarm.text, gw);
                 else logf(SLOG2_INFO, "tick hr=%d spo2=%d gateway=%s", int(std::lround(pt.hr)), int(std::lround(pt.spo2)), gw);
             }
-            if (seq % 100 == 0 && jitter_n) {  // every 10 s
+            if (!opt.bench && seq % (10 * per_sec) == 0 && jitter_n) {  // every 10 s
                 logf(SLOG2_INFO, "JITTER n=%u mean_abs=%.1fus max=%.1fus requests=%llu", jitter_n,
                      sum_abs_jitter_us / jitter_n, max_jitter_us, (unsigned long long)requests);
                 max_jitter_us = sum_abs_jitter_us = 0;
                 jitter_n = 0;
             }
+            if (opt.bench > 0 && long(devs.size()) >= opt.bench) break;
             if (opt.seconds > 0 && t >= opt.seconds) break;
             continue;
         }
@@ -280,6 +294,20 @@ int main(int argc, char **argv) {
         }
     }
 
+    if (opt.bench > 0 && !devs.empty()) {
+        // Deviation of each pulse-to-pulse interval from the period, in microseconds.
+        std::vector<float> a(devs.size());
+        std::transform(devs.begin(), devs.end(), a.begin(), [](float v) { return std::fabs(v); });
+        std::sort(a.begin(), a.end());
+        auto pct = [&](double q) { return a[std::min(a.size() - 1, size_t(q * double(a.size() - 1) + 0.5))]; };
+        double sum = 0;
+        for (float v : a) sum += v;
+        unsigned over100 = unsigned(std::count_if(a.begin(), a.end(), [](float v) { return v > 100; }));
+        unsigned over1000 = unsigned(std::count_if(a.begin(), a.end(), [](float v) { return v > 1000; }));
+        printf("BENCH policy=%s prio=%d period_us=%ld n=%zu abs_dev_us: mean=%.1f p50=%.1f p99=%.1f p99.9=%.1f max=%.1f "
+               ">100us=%u >1ms=%u\n", policy == SCHED_FIFO ? "FIFO" : "OTHER", cur.sched_priority, opt.period_us,
+               a.size(), sum / a.size(), pct(0.5), pct(0.99), pct(0.999), a.back(), over100, over1000);
+    }
     logf(SLOG2_INFO, "DOWN samples=%u", seq);
     timer_delete(tid);
     name_detach(att, 0);
