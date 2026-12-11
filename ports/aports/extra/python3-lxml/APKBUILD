@@ -25,11 +25,12 @@ builddir="$srcdir/$_pkgname-$pkgver"
 
 # DRAFT (2026-12-11): not yet built on QNX. To verify on the QNX 8.0.5 Quick Start image with `abuild -r`:
 #  - whether libxml2 2.15 works or Alpine's libxml2-dev~2.13 pin is needed (qnx-ports has core/libxml2.13)
-#  - whether -D_QNX_SOURCE is needed, as in extra/cython
 #  - test-suite results for check()
 
 build() {
-	CPPFLAGS="${CPPFLAGS} -D_QNX_SOURCE" \
+	# -fPIC: the extension's compile step gets no -fPIC on QNX, and linking etree.so fails with
+	# "relocation R_X86_64_PC32 ... recompile with -fPIC" (same flags as extra/cython).
+	CPPFLAGS="${CPPFLAGS} -D_QNX_SOURCE -fPIC" \
 	gpep517 build-wheel \
 		--wheel-dir .dist \
 		--config-json '{"--build-option": ["--with-cython"]}' \
