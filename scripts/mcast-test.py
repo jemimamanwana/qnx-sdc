@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 """WS-Discovery-style multicast smoke test (UDP 239.255.255.250:3702).
 
 Run the same file on both ends:

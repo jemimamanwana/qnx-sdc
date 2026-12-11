@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jemima Manwana
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Shared message layout between the RT core (server) and the SDC gateway (client).
 // Research and demo use only. Not for clinical use.
 //

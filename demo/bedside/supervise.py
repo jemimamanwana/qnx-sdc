@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Keep the SDC gateway running: restart it whenever it exits, and log the timings.
 
 Research and demo use only. Not for clinical use.

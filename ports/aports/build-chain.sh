@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Runs ON the QNX 8.0.5 build host (after scripts/qnx-buildhost-setup.sh).
 # Builds, in dependency order: our python3-lxml (with check), then the aiohttp chain from
 # @angterence's OPEN, UNMERGED qnx-ports/aports PRs, pinned to the PR head commits below.

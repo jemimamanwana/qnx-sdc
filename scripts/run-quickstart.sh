@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Boot the QNX 8.0.5 Quick Start image headless on br-qnx (DHCP from net-up.sh's dnsmasq).
 #   scripts/run-quickstart.sh [image-dir]      default: ~/qnx-sdc/target/quickstart
 # First time, make a sparse working copy so the SDP's own image stays untouched:

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Runtime workarounds for CPython on QNX 8.0.5. Import before starting any asyncio I/O.
 
 asyncio SC_IOV_MAX (CPython bug on QNX):

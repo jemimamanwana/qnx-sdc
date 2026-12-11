@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Jemima Manwana
+// SPDX-License-Identifier: GPL-3.0-or-later
 // qnx-sdc RT core: the bedside part that must keep working on its own.
 // Research and demo use only. Not for clinical use.
 //

@@ -1,3 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Jemima Manwana
+# SPDX-FileCopyrightText: 2026 Draeger
+# SPDX-License-Identifier: GPL-3.0-or-later AND MIT
+#
+# The discovery/SdcConsumer setup follows sdc11073's tutorial/consumer/consumer.py
+# (MIT, Copyright (c) 2026 Draeger; see THIRD_PARTY_NOTICES.md).
 """WSL-side SDC consumer for the QNX bedside monitor, with a JSON/WebSocket feed for the dashboard.
 
 Research and demo use only. Not for clinical use.
