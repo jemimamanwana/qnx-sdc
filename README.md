@@ -10,7 +10,7 @@ The operating room's interoperability standard, running on the OS inside the ope
 - A consumer on Linux feeds a web dashboard over WebSocket.
 - If the gateway is `kill -9`ed, the local alarm doesn't miss a beat, the supervisor restarts the gateway, and the consumer reconnects by itself: 3/3 kills recovered (`evidence/bedside/`).
 
-The benchmark and the codelab are in progress.
+Try it yourself: **[the codelab](docs/codelab.md)** goes from a fresh QNX SDP install to this demo in about 90 minutes.
 
 ## Platform
 
