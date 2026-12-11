@@ -65,3 +65,24 @@ Portability grep and native host build of SDCLib: **not run yet** (native build 
 
 ### Verdict
 **SDCLib/C path as written in the brief: NO-GO.** Not because it can't be compiled for QNX, but because the result can't do the cross-vendor demo and its upstream won't take PRs. Options sent to Jemima; waiting on her decision.
+
+### Decision (Jemima, 2026-12-11): Option A
+Run the Dräger `sdc11073` stack on QNX; C++ RT core feeds it over QNX message passing. Main upstream contribution: `python3-lxml` APKBUILD for qnx-ports/aports. Xerces-C dropped unless everything else is done. SDCcc conformance run is a stretch goal.
+
+### Multicast test: PASS
+`OPT_NETWORK=bridge:br-qnx mkqnximage --run=-h` boots QNX 8.0.0 under KVM; guest `vtnet0` 192.168.77.2.
+`scripts/mcast-test.py` on 239.255.255.250:3702: **10/10 WSL→QNX, 10/10 QNX→WSL**. Log: `evidence/network/multicast-20261211.log`.
+Note: the minimal guest has no default route; senders must set `IP_MULTICAST_IF` (sdc11073 binds to an adapter explicitly).
+
+> **QNX note:** `mkqnximage --run=-h` starts QEMU in the background and leaves its pipe open, so a wrapper script that pipes it into `tail` never returns. Check boot with `ping`/`ssh` instead.
+
+### qnx-ports/aports survey
+- Alpine-style tree, branch `edge`, merges almost daily. PR title convention `extra/python3-<name>: new` / `new aport`. PR bodies state what it's needed by and "Tested on x86_64 and aarch64 (QNX 8.0.5) with `abuild -r`: N passed".
+- **Packages build natively on QNX** with `abuild` (e.g. `cython` uses `CC=clang`, `CPPFLAGS=-D_QNX_SOURCE -fPIC`, `gpep517 build-wheel`). Not cross-compiled from Linux.
+- Present: `core/libxml2` 2.15.3, `extra/libxslt` 1.1.45, `extra/cython` 3.2.4, `python3-attrs`, `python3-idna`, `python3-pytest`.
+- **aiohttp chain already in open PRs by @angterence (QNX):** #953 aiohttp, #954 yarl, #949 multidict, #956 propcache, #966 frozenlist, #962 aiosignal, #963 aiohappyeyeballs. We reuse those branches; no duplicate work.
+- **Missing, nobody working on it: `python3-lxml`** (needed by checkdepends of python3-elementpath and python3-pygments). That's our PR. `ifaddr` also missing (pure Python; small second PR if needed).
+- build-files only has Python ports for numpy/numpy2/pytorch; aports is where `python3-*` live, so the lxml PR goes to aports.
+
+### Native build host: QNX Quick Start image (already in the SDP)
+`~/qnx800/images/qemu/qemu` (unpacked, 50 GB sparse disk) was built from `br-release-805r1` (QNX 8.0.5) and contains `abuild`, `apk`, `gcc`, `llvm22`/clang, `cmake`, `git`, `python3.14`, `pip`. That's the aports maintainers' environment. It uses DHCP and needs internet, so `net-up.sh` now adds NAT (MASQUERADE out the WSL uplink) and dnsmasq DHCP/DNS on br-qnx (.100–.150). **Needs `sudo bash scripts/net-up.sh` again.**
