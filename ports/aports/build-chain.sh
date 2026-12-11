@@ -24,7 +24,7 @@ CHAIN="
 966 python3-frozenlist       4cea7060
 962 python3-aiosignal        f5a1875a
 963 python3-aiohappyeyeballs b495fe02
-954 python3-yarl             e8bd43d8
+954 python3-yarl             a0788585
 953 python3-aiohttp          e3863ed7
 "
 
@@ -54,10 +54,7 @@ fetch_chain() {
 	# pytest9.patch, which is not in source= nor in the PR, so abuild stops with
 	# "Number of checksums(4 / 2) does not correspond to number of sources(1)".
 	sed -i '/  pytest9\.patch$/d' "$A/extra/python3-expandvars/APKBUILD"
-	# Local patch (not upstream): PR #954 python3-yarl adds 001-test_url_py.patch and
-	# 002-tox_ini.patch but its sha512sums has no entries for them ("is missing in checksums").
-	# Regenerate the checksums from the PR's own files.
-	( cd "$A/extra/python3-yarl" && abuild checksum >/dev/null 2>&1 )
+	# (#954 python3-yarl needed a local checksum fix until a078858; fixed upstream, removed.)
 }
 
 case ${1:-all} in
