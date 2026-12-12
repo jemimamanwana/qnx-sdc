@@ -190,3 +190,11 @@ Per the QNX licence, no recovery times are published; the report is pass/fail.
 
 - python/cpython#163474 was closed as completed: fixed by python/cpython#163487 (written by @ThanhNguyxn07, merged by @asvetlov), backported to 3.15 (#163543) and 3.14 (#163544, 5108bec). We reported and diagnosed it; we did not write the upstream fix.
 - #981: patch header now cites the upstream fix and the 3.14 backport (comment only, checksum updated, pushed as 06ae522); commented on the PR that the patch can go once `python3` moves to a 3.14.x release with the fix. `ports/python3/` copy updated to match. Not re-run with `abuild verify` on 8.0.5 (WSL was unreachable); the patch body is unchanged.
+
+## 2026-12-12 (evening): QNX licence scrub
+
+Per the QNX licence (4.6(i)), the organisers' answer, and Jemima's decision, this repo publishes no QNX timer or IPC timing: only counts and pass/fail.
+- Removed the benchmark (`bench/`, `evidence/bench/`, README section, codelab step) and `rtcore`'s jitter log and `--bench` mode; the gateway no longer prints its startup time.
+- `fault-report.py` prints pass/fail checks only; `fault-test.sh` saves logs without timestamps or durations. Re-ran the fault test on the guest (2 GB RAM): see `evidence/bedside/`.
+- Test-suite run times and the smoke test's `t=` values in raw logs are replaced by `[redacted]`.
+- Removed the same figures from the git history (git-filter-repo).

@@ -28,7 +28,6 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 
-T_START = time.time()
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import qnx_compat  # noqa: E402  (QNX CPython workarounds; must run before asyncio I/O)
 
@@ -109,7 +108,7 @@ def main() -> int:
     ap.add_argument('--pidfile', default='/tmp/qnxsdc-gateway.pid')
     args = ap.parse_args()
     Path(args.pidfile).write_text(str(os.getpid()))
-    log(f'START pid={os.getpid()} imports={time.time() - T_START:.2f}s')
+    log(f'START pid={os.getpid()}')
 
     basic_logging_setup(level=logging.WARNING)
     link = VitalsLink()
@@ -140,7 +139,7 @@ def main() -> int:
         with mdib.alert_state_transaction() as tr:
             for h in ('asy.mds0', 'ac.tachy', 'as.tachy.aud'):
                 tr.get_state(h).ActivationState = pm_types.AlertActivation.ON
-        log(f'PROVIDER_UP epr={EPR.urn} adapter={args.adapter} startup={time.time() - T_START:.2f}s '
+        log(f'PROVIDER_UP epr={EPR.urn} adapter={args.adapter} '
             f'qnx_compat={qnx_compat.applied}')
 
         period = 1.0 / args.poll_hz

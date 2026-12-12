@@ -7,7 +7,8 @@
 # 2. start the WSL consumer with its WebSocket feed,
 # 3. once the consumer shows the alarm, kill -9 the gateway ROUNDS times, waiting for a full
 #    recovery (link connected + alarm on again) each time,
-# 4. collect the QNX and WSL logs and summarise the timings (fault-report.py).
+# 4. collect the QNX and WSL logs and summarise them as pass/fail (fault-report.py).
+# Per the QNX licence, the logs saved to evidence/ have their timestamps and timing fields removed.
 #
 #   bash demo/bedside/fault-test.sh [ROUNDS=3]
 set -e
@@ -65,4 +66,17 @@ $SSH 'cat ~/work/logs/rtcore.log' > "$WORK/rtcore.log"
 $SSH 'cat ~/work/logs/gateway.log' > "$WORK/gateway.log"
 $SSH 'sh ~/work/demo/bedside/run-qnx.sh stop' >/dev/null
 python3 "$HERE/fault-report.py" "$WORK" | sed "s/$(hostname)/host/g" | tee "$OUT/qnx805-fault-isolation.log"
-for f in rtcore.log gateway.log consumer.jsonl; do sed "s/$(hostname)/host/g" "$WORK/$f" > "$OUT/qnx805-fault-isolation-$f"; done
+# Saved logs keep the order of events only: no timestamps or durations.
+for f in rtcore.log gateway.log; do
+    sed -E "s/$(hostname)/host/g; s/^[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3} //; s/^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:,]+ - //; s/ (startup|imports)=[0-9.]+s//g" \
+        "$WORK/$f" > "$OUT/qnx805-fault-isolation-$f"
+done
+python3 - "$WORK/consumer.jsonl" > "$OUT/qnx805-fault-isolation-consumer.jsonl" <<'EOF2'
+import json, sys
+for line in open(sys.argv[1]):
+    if line.startswith('{'):
+        e = json.loads(line)
+        for k in ('ts', 'mono', 't', 'after_s', 'silent_s'):
+            e.pop(k, None)
+        print(json.dumps(e))
+EOF2

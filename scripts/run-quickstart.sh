@@ -12,7 +12,7 @@ D=${1:-$HOME/qnx-sdc/target/quickstart}
 MAC=52:54:00:51:5d:c0
 cd "$D"
 if [ -f qemu.pid ] && kill -0 "$(cat qemu.pid)" 2>/dev/null; then echo "already running (pid $(cat qemu.pid))"; exit 0; fi
-setsid nohup qemu-system-x86_64 -name quickstart -smp 4 --enable-kvm --cpu host -m 3G \
+setsid nohup qemu-system-x86_64 -name quickstart -smp 4 --enable-kvm --cpu host -m 2G \
   -kernel output/ifs.bin -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 \
   -netdev bridge,br=br-qnx,id=net0 -device virtio-net-pci,netdev=net0,mac=$MAC \
   -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \

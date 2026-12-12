@@ -1,13 +1,11 @@
 # SPDX-FileCopyrightText: 2026 Jemima Manwana
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Summarise a fault-test.sh run: what happened on QNX and on WSL after each kill -9 of the gateway.
+"""Summarise a fault-test.sh run as pass/fail checks for each kill -9 of the gateway.
 
 Research and demo use only. Not for clinical use.
 
-QNX intervals use the QNX clock (log timestamps, chrony-synced). WSL intervals use WSL's
-CLOCK_MONOTONIC ("mono" in consumer.jsonl), measured from just before the ssh that sends the kill,
-so they include ~0.1-0.3 s of ssh setup; WSL's clock also runs ~2% fast on this machine.
-No interval mixes the two clocks.
+The log timestamps are only used to put events in order. Per the QNX licence, the report prints
+no OS timer or IPC timing: only what happened, as counts and pass/fail.
 
     python3 fault-report.py <dir with kills.txt rtcore.log gateway.log consumer.jsonl>
 """
@@ -16,11 +14,12 @@ from __future__ import annotations
 
 import json
 import re
-import statistics
 import sys
 from pathlib import Path
 
 TS = re.compile(r'^(\d\d):(\d\d):(\d\d)\.(\d{3}) (\w+) (.*)$')
+# The RT core prints ALARM ACTIVE once a second; a missed line would leave a gap of about 2 s.
+MAX_ALARM_GAP_S = 1.5
 
 
 def secs(h, m, s, ms) -> float:
@@ -45,16 +44,29 @@ def main() -> int:
     rt = parse_log(d / 'rtcore.log')
     gw = parse_log(d / 'gateway.log')
     cons = [json.loads(line) for line in (d / 'consumer.jsonl').read_text().splitlines() if line.startswith('{')]
-    cons = [e for e in cons if "mono" in e]
+    cons = [e for e in cons if 'mono' in e]
     kills = []
     for line in (d / 'kills.txt').read_text().splitlines():
         r, mono, rest = line.split(' ', 2)
         m = TS.match(rest)
         kills.append((int(r), float(mono), secs(*m.groups()[:4]), re.search(r'pid (\d+)', rest).group(1)))
 
-    rows = []
+    checks = [
+        ('supervisor saw the gateway exit (SIGKILL)', 'exit'),
+        ('supervisor started a new gateway', 'spawn'),
+        ('new gateway publishing on SDC again', 'up'),
+        ('RT core noticed the silent gateway, kept running', 'silent'),
+        ('RT core served the new gateway', 'polling'),
+        ('local ALARM ACTIVE line every second, none missed', 'alarm_steady'),
+        ('local alarm never switched off', 'alarm_never_off'),
+        ('consumer saw the link drop', 'lost'),
+        ('consumer reconnected by itself', 'connected'),
+        ('alarm still on after reconnect', 'alarm_after'),
+    ]
+    results = []
     print('Fault isolation: kill -9 of the SDC gateway while the tachycardia alarm is on')
-    print('QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM) -> WSL2 Ubuntu consumer, same bridge\n')
+    print('QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM) -> WSL2 Ubuntu consumer, same bridge')
+    print('Per the QNX licence, no OS timer or IPC timing is reported, only pass/fail.\n')
     for i, (r, mono, t_kill, pid) in enumerate(kills):
         t_next = kills[i + 1][2] if i + 1 < len(kills) else float('inf')
         exit_ = first(gw, t_kill, lambda e: e[1] == 'supervise' and f'EXIT pid={pid}' in e[2])
@@ -69,50 +81,30 @@ def main() -> int:
 
         ev = [e for e in cons if e['mono'] >= mono]
         lost = next((e for e in ev if e.get('type') == 'link' and e['state'] == 'lost'), None)
-        disc = next((e for e in ev if lost and e['mono'] >= lost['mono'] and e.get('event') == 'discovered'), None)
         conn = next((e for e in ev if lost and e['mono'] >= lost['mono'] and e.get('type') == 'link' and e['state'] == 'connected'), None)
-        met = next((e for e in ev if conn and e['mono'] >= conn['mono'] and e.get('type') == 'metrics'), None)
         alarm = next((e for e in ev if conn and e['mono'] >= conn['mono'] - 0.01 and e.get('type') == 'alarm'), None)
 
-        def dq(e):  # QNX interval from the kill
-            return round(e[0] - t_kill, 2) if e else None
-
-        def dw(e):  # WSL interval from just before the kill was sent
-            return round(e['mono'] - mono, 2) if e else None
-
-        row = {
-            'round': r,
-            'qnx_supervisor_saw_exit_s': dq(exit_), 'qnx_respawned_s': dq(spawn), 'qnx_provider_up_s': dq(up),
-            'qnx_rtcore_saw_silence_s': dq(silent), 'qnx_rtcore_polled_again_s': dq(polling),
-            'qnx_alarm_active_lines': len(active), 'qnx_alarm_max_gap_s': round(max(gaps), 3) if gaps else None,
-            'qnx_alarm_off_during_outage': len(alarm_off),
-            'wsl_link_lost_s': dw(lost), 'wsl_rediscovered_s': dw(disc), 'wsl_connected_s': dw(conn),
-            'wsl_first_metrics_s': dw(met),
-            'wsl_alarm_after_reconnect': alarm['state'] if alarm else None,
+        ok = {
+            'exit': exit_ is not None, 'spawn': spawn is not None, 'up': up is not None,
+            'silent': silent is not None, 'polling': polling is not None,
+            'alarm_steady': len(active) >= 3 and all(g < MAX_ALARM_GAP_S for g in gaps),
+            'alarm_never_off': not alarm_off,
+            'lost': lost is not None, 'connected': conn is not None,
+            'alarm_after': bool(alarm and alarm['state'] == 'on'),
         }
-        rows.append(row)
-        print(f'--- round {r}: kill -9 gateway pid {pid}')
-        for k, v in row.items():
-            if k != 'round':
-                print(f'  {k:32s} {v}')
-        print(f'  exit line: {exit_[2] if exit_ else "-"}')
-        print(f'  up line:   {up[2][:110] if up else "-"}')
+        results.append(ok)
+        print(f'--- round {r}: kill -9 gateway')
+        for label, key in checks:
+            print(f'  {"PASS" if ok[key] else "FAIL"}  {label}')
 
-    def stat(key):
-        vals = [x[key] for x in rows if isinstance(x[key], (int, float))]
-        return f'min {min(vals)}  mean {statistics.mean(vals):.2f}  max {max(vals)}' if vals else '-'
-
-    print('\n=== summary over', len(rows), 'kills (seconds after the kill)')
-    for key in ('qnx_supervisor_saw_exit_s', 'qnx_provider_up_s', 'qnx_rtcore_polled_again_s',
-                'qnx_alarm_max_gap_s', 'wsl_link_lost_s', 'wsl_connected_s', 'wsl_first_metrics_s'):
-        print(f'  {key:32s} {stat(key)}')
-    ok = all(x['qnx_alarm_off_during_outage'] == 0 and x['qnx_alarm_max_gap_s'] is not None
-             and x['qnx_alarm_max_gap_s'] < 1.2 and x['wsl_connected_s'] is not None
-             and x['wsl_alarm_after_reconnect'] == 'on' for x in rows)
-    print('\nRESULT', 'PASS' if ok else 'FAIL',
-          '(local alarm never stopped or skipped a beat; gateway restarted; consumer reconnected with the alarm on)'
-          if ok else '')
-    return 0 if ok else 1
+    print(f'\n=== summary over {len(results)} kills')
+    for label, key in checks:
+        print(f'  {sum(x[key] for x in results)}/{len(results)}  {label}')
+    passed = bool(results) and all(all(x.values()) for x in results)
+    print('\nRESULT', 'PASS' if passed else 'FAIL',
+          f'({len(results)}/{len(results)} kills recovered; the local alarm never stopped or skipped a beat)'
+          if passed else '')
+    return 0 if passed else 1
 
 
 if __name__ == '__main__':

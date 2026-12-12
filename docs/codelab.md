@@ -216,7 +216,7 @@ Q 'sh ~/work/demo/bedside/run-qnx.sh stop'; kill %1 2>/dev/null
 bash demo/bedside/fault-test.sh 3
 ```
 
-✅ **Checkpoint:** every check says `PASS` and the run ends with `RESULT PASS`, as in `evidence/bedside/qnx805-fault-isolation.log`. The report gives pass/fail only: per the QNX licence, this repo publishes no QNX timer or IPC timing.
+✅ **Checkpoint:** every check says `PASS` and the run ends with `RESULT PASS (3/3 kills recovered; the local alarm never stopped or skipped a beat)`, as in `evidence/bedside/qnx805-fault-isolation.log`. The report gives pass/fail only: per the QNX licence, this repo publishes no QNX timer or IPC timing.
 
 ## Clean up
 

@@ -12,6 +12,8 @@ The operating room's interoperability standard, running on the OS inside the ope
 
 Try it yourself: **[the codelab](docs/codelab.md)** goes from a fresh QNX SDP install to this demo in about 90 minutes.
 
+**Per the QNX licence, this repo publishes no QNX timer or IPC timing.** Results are counts and pass/fail.
+
 ## Platform
 
 | | |
@@ -59,9 +61,19 @@ _src/venv-consumer/bin/python demo/bedside/consumer_ws.py    # then open http://
 bash demo/bedside/fault-test.sh 3                            # the kill -9 test, writes evidence/bedside/
 ```
 
-**Fault isolation** (`evidence/bedside/qnx805-fault-isolation.log`, 3 × `kill -9` of the gateway while the alarm was on):
+**Fault isolation** (`evidence/bedside/qnx805-fault-isolation.log`): 3 × `kill -9` of the gateway while the alarm was on, run on the guest with 2 GB RAM.
 
-Result: 3/3 kills recovered, `RESULT PASS`. The local alarm never switched off and never missed a second. Per the QNX licence, no timings are published.
+| check, per kill | result |
+|---|---|
+| supervisor saw the gateway exit (SIGKILL) and started a new one | 3/3 |
+| new gateway publishing on SDC again | 3/3 |
+| RT core noticed the silent gateway, kept running, then served the new one | 3/3 |
+| local `ALARM ACTIVE` line every second, none missed | 3/3 |
+| local alarm never switched off | 3/3 |
+| consumer saw the link drop and reconnected by itself | 3/3 |
+| alarm still on after reconnect | 3/3 |
+
+`RESULT PASS`. The saved logs keep the order of events but no timestamps: per the QNX licence, we publish no QNX timer or IPC timing.
 
 ## We depend on unmerged work by @angterence
 
@@ -86,8 +98,19 @@ To build them here, we apply two small local fixes, both documented in `build-ch
 
 We skip their `check()` steps, because their test dependencies are in further unmerged PRs. If these PRs change or merge, `build-chain.sh` warns when a pinned commit no longer matches.
 
+## Why QNX for this
+
+A bedside monitor has one job that must never stop (alarm on a dangerous heart rate) and one that is allowed to fail (talk to the network). QNX lets us keep those apart with the OS itself, not with care in one big program:
+
+- **Process isolation.** The alarm (`rtcore`, C++) and the SDC gateway (Python, `sdc11073`, lxml, aiohttp) are separate processes with separate address spaces. A crash anywhere in the large network stack can't corrupt the alarm's memory. Evidence: 3/3 `kill -9`s of the gateway, and the local alarm never stopped or skipped a beat.
+- **Message passing that can't stall the server.** The gateway asks for data with `MsgSend`; the core answers with `MsgReply`, which never waits on the client. If the client dies mid-call, the kernel cleans up and the reply just fails. Evidence: the core logged `GATEWAY SILENT` on every kill and kept running.
+- **Priorities.** The core runs `SCHED_FIFO` at priority 30, above every normal process (10), with no root needed. With message-passing priority inheritance, the core handles a low-priority gateway's request at the gateway's priority, so the network side can't borrow the alarm's priority.
+- **Supervisor restart.** `supervise.py` watches the gateway and starts a new one when it dies. Evidence: 3/3 restarts, each publishing on SDC again, and the Linux consumer reconnected by itself with the alarm still on.
+- **POSIX and a native toolchain.** Dräger's `sdc11073` runs unmodified on QNX 8.0; what it needed (lxml, ifaddr, two CPython fixes) we built natively with qnx-ports' `abuild` and sent upstream.
+
 ## License compliance
 
+- **QNX licence (4.6(i)):** per the QNX licence and the organisers' guidance, this repo publishes no QNX timer or IPC timing: only counts, pass/fail and settings (such as the 100 ms timer period and priority 30). Raw logs have timing values replaced by `[redacted]`.
 - **Our code** is GPL-3.0-or-later (`LICENSE`). Every file carries an SPDX header, or is covered by `REUSE.toml`, and `reuse lint` passes (REUSE 3.3). Files adapted from sdc11073 stay MIT, with Dräger's notice at the top. Our patches keep their upstream's licence: MIT for ifaddr, PSF-2.0 for CPython. The full list, with what we copy, adapt, patch or only depend on, is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - **GPL-3.0 compatibility:** every library our code imports is under a GPL-3.0-compatible licence: MIT, BSD-3-Clause, X11, ZPL-2.0, ElementTree, Apache-2.0 or PSF-2.0.
 - **chrony (GPL-2.0-or-later) and BusyBox (GPL-2.0-only)** are only installed or used on the QNX guest, from QNX's own package repo or image. We don't distribute them, and our code doesn't link them.

@@ -65,7 +65,7 @@ def main() -> int:
         nonlocal reports
         reports += 1
         vals = {h: (s.MetricValue.Value if s.MetricValue else None) for h, s in metrics_by_handle.items()}
-        print(f'REPORT #{reports} t={time.monotonic() - t0:.1f}s {vals}', flush=True)
+        print(f'REPORT #{reports} {vals}', flush=True)
         if reports >= args.min_reports:
             got_enough.set()
 
@@ -80,7 +80,7 @@ def main() -> int:
         if service is None:
             print('NO_PROVIDER_FOUND', flush=True)
             return 2
-        print(f'MATCH t={time.monotonic() - t0:.1f}s', flush=True)
+        print('MATCH', flush=True)
         consumer = SdcConsumer.from_wsd_service(service, ssl_context_container=None)
         consumer.start_all(not_subscribed_actions=periodic_actions)
         mdib = ConsumerMdib(consumer)
