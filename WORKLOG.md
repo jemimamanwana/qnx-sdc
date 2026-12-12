@@ -198,3 +198,12 @@ Per the QNX licence (4.6(i)), the organisers' answer, and Jemima's decision, thi
 - `fault-report.py` prints pass/fail checks only; `fault-test.sh` saves logs without timestamps or durations. Re-ran the fault test on the guest (2 GB RAM): see `evidence/bedside/`.
 - Test-suite run times and the smoke test's `t=` values in raw logs are replaced by `[redacted]`.
 - Removed the same figures from the git history (git-filter-repo).
+
+## 2026-12-12 (night): clean-slate run of the codelab
+
+Ran `docs/codelab.md` steps 1–10 on a fresh copy of the Quick Start image (2 GB guest) with a fresh `HOME` (no SSH keys, no venvs, no known_hosts; QNX SDP install reused). Every checkpoint matched after these fixes:
+- `qnx-buildhost-setup.sh` now creates `~/.ssh/qnxsdc_ed25519`; nothing created it before, so step 4 failed on a new machine.
+- A fresh image gets a new DHCP lease for the same MAC; the scripts took the last lease line (a stale address). They now take the newest lease.
+- `run-quickstart.sh` waits up to ~5 min (the first boot is slower) and prints the address when the guest is already running.
+- Step 6's checkpoint text now matches what `install-runtime.sh` prints.
+Results: multicast 10/10 each way; build chain rc=0, 9 packages, lxml 2030 tests OK; smoke test `RESULT PASS reports=10`; fault test 3/3, `RESULT PASS`; `demo.sh --auto` `DEMO PASS`.

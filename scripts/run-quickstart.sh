@@ -11,7 +11,8 @@ set -euo pipefail
 D=${1:-$HOME/qnx-sdc/target/quickstart}
 MAC=52:54:00:51:5d:c0
 cd "$D"
-if [ -f qemu.pid ] && kill -0 "$(cat qemu.pid)" 2>/dev/null; then echo "already running (pid $(cat qemu.pid))"; exit 0; fi
+lease() { awk -v m=$MAC '$2==m' /var/lib/misc/dnsmasq.leases 2>/dev/null | sort -n | tail -1 | awk '{print $3}'; }
+if [ -f qemu.pid ] && kill -0 "$(cat qemu.pid)" 2>/dev/null; then echo "quickstart up at $(lease) (already running, pid $(cat qemu.pid))"; exit 0; fi
 setsid nohup qemu-system-x86_64 -name quickstart -smp 4 --enable-kvm --cpu host -m 2G \
   -kernel output/ifs.bin -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 \
   -netdev bridge,br=br-qnx,id=net0 -device virtio-net-pci,netdev=net0,mac=$MAC \
@@ -21,7 +22,7 @@ setsid nohup qemu-system-x86_64 -name quickstart -smp 4 --enable-kvm --cpu host 
 # The first boot of a fresh image takes longer (first-start checks), so wait up to ~5 min.
 # A fresh image gets a new lease for the same MAC: take the newest (latest expiry), not the last line.
 for i in $(seq 1 150); do
-  IP=$(awk -v m=$MAC '$2==m' /var/lib/misc/dnsmasq.leases 2>/dev/null | sort -n | tail -1 | awk '{print $3}')
+  IP=$(lease)
   [ -n "$IP" ] && ping -c1 -W1 "$IP" >/dev/null 2>&1 && { echo "quickstart up at $IP"; exit 0; }
   sleep 2
 done

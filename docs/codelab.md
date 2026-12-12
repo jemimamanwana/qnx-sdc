@@ -78,7 +78,7 @@ bash scripts/run-quickstart.sh
 export QNX_IP=192.168.77.114          # use the address run-quickstart.sh printed
 ```
 
-✅ **Checkpoint:** `quickstart up at 192.168.77.114` (your address may differ).
+✅ **Checkpoint:** `quickstart up at 192.168.77.114` (your address may differ). The first boot of a fresh image takes a few minutes; the script waits for it.
 
 Now test multicast in both directions. This is the go/no-go test for SDC:
 ```bash
@@ -145,7 +145,7 @@ Q 'cd ~/work && git clone -q https://github.com/ifaddr/ifaddr.git ifaddr-master 
    && git checkout -q e1a1534 && git apply ~/work/ifaddr.patch && sh ~/work/install-runtime.sh ~/work/ifaddr-master'
 ```
 
-✅ **Checkpoint:** the script prints `sdc11073 3.0.0` and an adapter list with `vtnet0 ['192.168.77.114', …]` (`evidence/ifaddr/`).
+✅ **Checkpoint:** the script lists `lxml.etree 6.2.1`, `aiohttp`, `ifaddr` and `sdc11073`, then `adapters: [('lo0', ['127.0.0.1']), ('vtnet0', ['192.168.77.114'])]` with your guest's address (`evidence/ifaddr/`).
 
 ## Step 7. Fix the guest clock (2 min)
 
@@ -247,6 +247,6 @@ kill "$(cat target/quickstart/qemu.pid)"
 - Ran Dräger's standard-conformant IEEE 11073 SDC stack on QNX for the first time we know of.
 - Built a real-time core with QNX timer pulses, message passing, SCHED_FIFO and slog2, and showed that it keeps alarming while the network side crashes and recovers.
 
-*This codelab was assembled from steps that were each run and logged during development on 2026-12-11 (see `WORKLOG.md` and `evidence/`). A clean-slate run-through on a fresh machine is still to do.*
+*This codelab was assembled from steps that were each run and logged during development on 2026-12-11 (see `WORKLOG.md` and `evidence/`). On 2026-12-12 it was run again from start to finish on a fresh copy of the Quick Start image, with a fresh user setup (no SSH keys, no venvs): every checkpoint matched.*
 
 QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG & Co. KGaA. IEEE 11073 is a standard of the IEEE. This project is not affiliated with or endorsed by them.
