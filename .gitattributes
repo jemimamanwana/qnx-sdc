@@ -4,3 +4,5 @@ evidence/** linguist-documentation
 docs/index.html linguist-documentation
 # Built from docs/codelab.md by scripts/build-codelab-page.py
 docs/codelab/index.html linguist-generated linguist-documentation
+# linguist treats any top-level demo/ folder as documentation by default; this one is the real code
+demo/** -linguist-documentation
