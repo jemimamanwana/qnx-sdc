@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Jemima Manwana -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>qnx-sdc: IEEE 11073 SDC on QNX 8.0</title>
+<meta name="description" content="Dräger's open-source IEEE 11073 SDC stack running on QNX 8.0, with a real-time alarm that keeps going when the network side is killed. Research and demo use only.">
+<style>
+:root{
+  --paper:#FFF8F6; --grid:#F6D9D5; --grid2:#EDB3AC; --ink:#1B2233; --muted:#5E6675;
+  --alarm:#B3122E; --link:#0B6E73; --rule:#E9D6D2;
+  --head:"Bahnschrift SemiCondensed","Bahnschrift","DIN Condensed","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:17px/1.6 var(--body)}
+body{margin:0}
+a{color:var(--link);text-underline-offset:.18em}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:2px}
+.col{max-width:44rem;margin:0 auto;padding:0 1.25rem}
+header.top{padding:2.75rem 0 1.25rem}
+h1{font:600 clamp(2rem,7vw,3.6rem)/1.04 var(--head);overflow-wrap:break-word;letter-spacing:-.01em;margin:0 0 .6rem}
+.lede{font-size:1.2rem;line-height:1.5;margin:0;max-width:36rem}
+.caveat{color:var(--muted);font-size:.95rem;margin:.9rem 0 0}
+.strip{margin-top:.6rem!important;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),
+                   linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:50px 50px,50px 50px,10px 10px,10px 10px;border-block:1px solid var(--grid2);margin:1.5rem 0 0}
+.strip svg{display:block;width:100%;max-width:1200px;height:clamp(150px,22vw,260px);margin:0 auto}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin:1.4rem 0 0;padding:0;list-style:none;font:600 1rem var(--head)}
+.legend li::before{content:"";display:inline-block;width:1.6rem;height:0;border-top:2.4px solid var(--ink);vertical-align:middle;margin-right:.45rem}
+.legend .a{color:var(--alarm)} .legend .a::before{border-color:var(--alarm)}
+.legend .k::before{border-top:1px dashed var(--ink)}
+.tr{fill:none;stroke-width:2.4;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.tr.alarm{stroke:var(--alarm)} .tr.link{stroke:var(--ink)}
+.kill{vector-effect:non-scaling-stroke;stroke:var(--ink);stroke-width:1;stroke-dasharray:3 4;opacity:.55}
+.caption{color:var(--muted);font-size:.95rem;margin:.8rem auto 0}
+@media (prefers-reduced-motion:no-preference){
+  .tr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s ease-out .2s forwards}
+  .tr.link{animation-delay:.5s}
+  @keyframes draw{to{stroke-dashoffset:0}}
+}
+main section{padding:2.4rem 0 .4rem}
+h2{font:600 1.75rem/1.15 var(--head);margin:0 0 .8rem}
+p{margin:0 0 1rem}
+.diagram svg{width:100%;height:auto;display:block} .diagram .narrow{display:none;max-width:24rem}
+@media (max-width:560px){.diagram .wide{display:none} .diagram .narrow{display:block}}
+.box{fill:#fff;stroke:var(--ink);stroke-width:1.5} .box.q{stroke:var(--alarm)}
+.bt{font:600 16px var(--head);fill:var(--ink)} .bs{font:13px var(--body);fill:var(--muted)}
+.edge{stroke:var(--ink);stroke-width:1.5;fill:none} .et{font:12.5px var(--mono);fill:var(--muted)}
+.zone{fill:none;stroke:var(--grid2);stroke-dasharray:5 5} .zt{font:600 14px var(--head);fill:var(--muted)}
+.video iframe{width:100%;height:100%;border:0;display:block}
+.video{aspect-ratio:16/9;max-height:22rem;width:100%;border:1.5px dashed var(--grid2);background:#fff;display:grid;place-items:center;text-align:center;padding:1rem;color:var(--muted)}
+pre{background:#fff;border:1px solid var(--rule);border-left:3px solid var(--ink);padding:1rem 1.1rem;overflow-x:auto;margin:0 0 1rem;font:15px/1.7 var(--mono)}
+code{font-family:var(--mono);font-size:.92em}
+pre .c{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:0 0 1rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .6rem .55rem 0;border-bottom:1px solid var(--rule)}
+th{font:600 1rem var(--head);border-bottom:1.5px solid var(--ink)}
+td.s{white-space:nowrap}
+.fixed{color:var(--link);font-weight:600} .open{color:var(--ink)}
+.pass{font-weight:600}
+footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding:1.5rem 0 3rem;color:var(--muted);font-size:.9rem}
+@media (max-width:560px){html{font-size:16px} td.s{white-space:normal} table{font-size:.9rem} td code{overflow-wrap:anywhere} td a{white-space:nowrap} pre{white-space:pre-wrap;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="col">
+  <h1>A standard medical-device network on QNX 8.0</h1>
+  <p class="lede">Dräger's open-source IEEE 11073 SDC stack, running on QNX. The bedside alarm lives in its own real-time process, so it keeps going when the network side crashes.</p>
+  <p class="caveat">Research and demo use only. Not for clinical use.</p>
+</div></header>
+
+<div class="col"><ul class="legend" aria-hidden="true"><li class="a">Alarm on QNX</li><li>SDC link</li><li class="k">kill -9 of the gateway</li></ul></div>
+<div class="strip" role="img" aria-label="Two traces. The alarm trace on QNX runs without a break. The SDC link drops three times, at three kill -9 marks, and comes back each time.">
+<svg viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true">
+  <line class="kill" x1="430" y1="40" x2="430" y2="245"/><line class="kill" x1="690" y1="40" x2="690" y2="245"/><line class="kill" x1="950" y1="40" x2="950" y2="245"/>
+  <path pathLength="1" class="tr alarm" d="M150,110 L160,110 L164,104 L168,110 L176,110 L179,115 L183,48 L187,124 L191,110 L202,110 L210,98 L218,110 L228,110 L228,110 L238,110 L242,104 L246,110 L254,110 L257,115 L261,48 L265,124 L269,110 L280,110 L288,98 L296,110 L306,110 L306,110 L316,110 L320,104 L324,110 L332,110 L335,115 L339,48 L343,124 L347,110 L358,110 L366,98 L374,110 L384,110 L384,110 L394,110 L398,104 L402,110 L410,110 L413,115 L417,48 L421,124 L425,110 L436,110 L444,98 L452,110 L462,110 L462,110 L472,110 L476,104 L480,110 L488,110 L491,115 L495,48 L499,124 L503,110 L514,110 L522,98 L530,110 L540,110 L540,110 L550,110 L554,104 L558,110 L566,110 L569,115 L573,48 L577,124 L581,110 L592,110 L600,98 L608,110 L618,110 L618,110 L628,110 L632,104 L636,110 L644,110 L647,115 L651,48 L655,124 L659,110 L670,110 L678,98 L686,110 L696,110 L696,110 L706,110 L710,104 L714,110 L722,110 L725,115 L729,48 L733,124 L737,110 L748,110 L756,98 L764,110 L774,110 L774,110 L784,110 L788,104 L792,110 L800,110 L803,115 L807,48 L811,124 L815,110 L826,110 L834,98 L842,110 L852,110 L852,110 L862,110 L866,104 L870,110 L878,110 L881,115 L885,48 L889,124 L893,110 L904,110 L912,98 L920,110 L930,110 L930,110 L940,110 L944,104 L948,110 L956,110 L959,115 L963,48 L967,124 L971,110 L982,110 L990,98 L998,110 L1008,110 L1008,110 L1018,110 L1022,104 L1026,110 L1034,110 L1037,115 L1041,48 L1045,124 L1049,110 L1060,110 L1068,98 L1076,110 L1086,110 L1086,110 L1096,110 L1100,104 L1104,110 L1112,110 L1115,115 L1119,48 L1123,124 L1127,110 L1138,110 L1146,98 L1154,110 L1164,110 L1164,110 L1174,110 L1178,104"/>
+  <path pathLength="1" class="tr link" d="M150,190 L430,190 L434,232 L500,232 L504,190 L690,190 L694,232 L760,232 L764,190 L950,190 L954,232 L1020,232 L1024,190 L1180,190"/>
+</svg>
+</div>
+<div class="col"><p class="caption">What the fault test checks: the SDC gateway is killed three times while the alarm is on. The alarm never stops or skips a beat; the link drops and comes back by itself. Drawn from the pass/fail result, not to scale.</p></div>
+
+<main class="col">
+<section id="how">
+  <h2>How it fits together</h2>
+  <p>The real-time core owns the vital signs and the alarm. It only ever replies to the gateway, so a hung or dead gateway can't block it. A supervisor restarts the gateway; the consumer on Linux reconnects on its own.</p>
+  <div class="diagram"><svg class="wide" viewBox="0 0 700 250" role="img" aria-label="On QNX: rtcore, the real-time core, answers the SDC gateway over MsgSend and MsgReply. The gateway publishes over SDC to a consumer on Linux, which feeds a web dashboard over WebSocket.">
+    <rect class="zone" x="4" y="10" width="330" height="230" rx="6"/><text class="zt" x="16" y="32">QNX 8.0.5</text>
+    <rect class="zone" x="366" y="10" width="330" height="230" rx="6"/><text class="zt" x="378" y="32">Linux</text>
+    <rect class="box q" x="24" y="52" width="290" height="62" rx="4"/><text class="bt" x="38" y="78">rtcore</text><text class="bs" x="38" y="99">vitals and the alarm, SCHED_FIFO, slog2</text>
+    <rect class="box" x="24" y="158" width="290" height="62" rx="4"/><text class="bt" x="38" y="184">SDC gateway</text><text class="bs" x="38" y="205">sdc11073 provider, restarted by a supervisor</text>
+    <rect class="box" x="386" y="158" width="290" height="62" rx="4"/><text class="bt" x="400" y="184">Consumer</text><text class="bs" x="400" y="205">sdc11073, reconnects by itself</text>
+    <rect class="box" x="386" y="52" width="290" height="62" rx="4"/><text class="bt" x="400" y="78">Dashboard</text><text class="bs" x="400" y="99">in the browser</text>
+    <path class="edge" d="M169 158 V114"/><text class="et" x="178" y="141">MsgSend / MsgReply</text>
+    <path class="edge" d="M314 189 H386"/><text class="et" x="322" y="180">SDC</text>
+    <path class="edge" d="M531 158 V114"/><text class="et" x="540" y="141">WebSocket</text>
+  </svg><svg class="narrow" viewBox="0 0 340 470" aria-hidden="true"><rect class="zone" x="4" y="4" width="332" height="206" rx="6"/><text class="zt" x="16" y="26">QNX 8.0.5</text><rect class="box q" x="18" y="40" width="304" height="58" rx="4"/><text class="bt" x="32" y="64">rtcore</text><text class="bs" x="32" y="84">vitals and the alarm, SCHED_FIFO, slog2</text><path class="edge" d="M60 98 V140"/><text class="et" x="70" y="124">MsgSend / MsgReply</text><rect class="box" x="18" y="140" width="304" height="58" rx="4"/><text class="bt" x="32" y="164">SDC gateway</text><text class="bs" x="32" y="184">sdc11073 provider, restarted</text><path class="edge" d="M60 198 V272"/><text class="et" x="70" y="241">SDC</text><rect class="zone" x="4" y="226" width="332" height="240" rx="6"/><text class="zt" x="250" y="248">Linux</text><rect class="box" x="18" y="272" width="304" height="58" rx="4"/><text class="bt" x="32" y="296">Consumer</text><text class="bs" x="32" y="316">sdc11073, reconnects by itself</text><path class="edge" d="M60 330 V372"/><text class="et" x="70" y="356">WebSocket</text><rect class="box" x="18" y="372" width="304" height="58" rx="4"/><text class="bt" x="32" y="396">Dashboard</text><text class="bs" x="32" y="416">in the browser</text></svg></div>
+</section>
+
+<section id="video">
+  <h2>See it run</h2>
+  <div class="video">
+    <!-- VIDEO: replace this <p> with the YouTube embed, e.g.
+    <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="qnx-sdc demo" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+    -->
+    <p>The demo video will be here.<br>Until then, <code>bash demo/demo.sh</code> runs the same six scenes on your machine.</p>
+  </div>
+</section>
+
+<section id="try">
+  <h2>Run it</h2>
+  <p>After the codelab's one-time setup (QNX SDP 8.0, the bridged network, the build host), three commands run the whole demo:</p>
+<pre><span class="c"># boot the QNX 8.0.5 Quick Start image on the bridge</span>
+bash scripts/run-quickstart.sh
+<span class="c"># set the guest's clock (once per boot)</span>
+bash scripts/guest-clock.sh
+<span class="c"># build and start on QNX, then kill the gateway on purpose</span>
+bash demo/demo.sh</pre>
+  <p>Starting from nothing? <a href="https://github.com/jemimamanwana/qnx-sdc/blob/main/docs/codelab.md">The codelab</a> goes from a fresh QNX SDP install to this demo in about 90 minutes. It was checked end to end on a fresh copy of the Quick Start image.</p>
+</section>
+
+<section id="evidence">
+  <h2>What we showed on QNX 8.0.5</h2>
+  <p>Every result has a log in <a href="https://github.com/jemimamanwana/qnx-sdc/tree/main/evidence"><code>evidence/</code></a>. Per the QNX licence, this project publishes no QNX timer or IPC timing: only counts and pass/fail.</p>
+  <table>
+    <thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>kill -9</code> of the SDC gateway while the alarm is on</td><td class="s pass">3/3 recovered</td></tr>
+      <tr><td>Alarm kept going during each kill, none missed</td><td class="s pass">3/3</td></tr>
+      <tr><td>sdc11073 provider on QNX to a consumer on Linux</td><td class="s pass">10/10 reports</td></tr>
+      <tr><td>WS-Discovery multicast, both directions</td><td class="s pass">10/10 each way</td></tr>
+      <tr><td>lxml 6.2.1 built natively with <code>abuild</code></td><td class="s pass">2030 tests OK</td></tr>
+      <tr><td>SDC stack from <code>apk</code> packages only, no venv</td><td class="s pass">10/10 reports</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="upstream">
+  <h2>Sent upstream</h2>
+  <p>What QNX needed to run the stack, reported or fixed where it belongs. Status as of 12 December 2026.</p>
+  <table>
+    <thead><tr><th scope="col">Change</th><th scope="col">Where</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr><td>asyncio breaks when <code>sysconf(SC_IOV_MAX)</code> returns -1</td><td><a href="https://github.com/python/cpython/issues/163474">cpython#163474</a></td><td class="s fixed">Fixed upstream</td></tr>
+      <tr><td>lxml as a QNX package</td><td><a href="https://github.com/qnx-ports/aports/pull/979">aports#979</a></td><td class="s open">In review</td></tr>
+      <tr><td>python3 package: asyncio fallback, <code>CCSHARED=-fPIC</code></td><td><a href="https://github.com/qnx-ports/aports/pull/981">aports#981</a></td><td class="s open">In review</td></tr>
+      <tr><td>ifaddr as a QNX package</td><td><a href="https://github.com/qnx-ports/aports/pull/988">aports#988</a></td><td class="s open">Open</td></tr>
+      <tr><td>sdc11073 as a QNX package</td><td><a href="https://github.com/qnx-ports/aports/pull/989">aports#989</a></td><td class="s open">Open</td></tr>
+      <tr><td>ifaddr: BSD <code>sockaddr</code> layout on QNX</td><td><a href="https://github.com/ifaddr/ifaddr/pull/116">ifaddr#116</a></td><td class="s open">Open</td></tr>
+      <tr><td><code>configure</code>: set <code>CCSHARED</code> on QNX</td><td><a href="https://github.com/python/cpython/pull/163494">cpython#163494</a></td><td class="s open">Approved</td></tr>
+      <tr><td>Quick Start image lacks <code>getopt</code> and <code>date</code> for <code>abuild</code></td><td><a href="https://github.com/qnx-ports/aports/issues/978">aports#978</a></td><td class="s open">Reported</td></tr>
+      <tr><td>This codelab on the QNX codelabs site</td><td><a href="https://github.com/qnx/codelabs/pull/138">codelabs#138</a></td><td class="s open">In review</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="links">
+  <h2>Links</h2>
+  <p><a href="https://github.com/jemimamanwana/qnx-sdc">Source code</a>, <a href="https://github.com/jemimamanwana/qnx-sdc/releases/tag/v1.0">release v1.0</a>, <a href="https://github.com/jemimamanwana/qnx-sdc/blob/main/docs/codelab.md">codelab</a>, <a href="https://github.com/Draegerwerk/sdc11073">sdc11073</a>.</p>
+</section>
+</main>
+
+<footer><div class="col">
+  <p>qnx-sdc by Jemima Manwana, GPL-3.0-or-later. Research and demo use only, not for clinical use.</p>
+  <p>QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG &amp; Co. KGaA. IEEE 11073 is a standard of the IEEE. This project is not affiliated with or endorsed by them.</p>
+</div></footer>
+</body>
+</html>
