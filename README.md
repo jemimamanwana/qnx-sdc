@@ -37,6 +37,7 @@ Status checked on 12 December 2026.
 | Issue: Quick Start 8.0.5 lacks `getopt` and `date`, which `abuild-keygen`/`abuild-sign`/`abuild` need | qnx-ports/aports | [qnx-ports/aports#978](https://github.com/qnx-ports/aports/issues/978): open, no reply yet |
 | PR: `extra/python3-ifaddr` (ifaddr 0.2.0 + a one-line QNX patch until ifaddr#116 is released) | qnx-ports/aports | [qnx-ports/aports#988](https://github.com/qnx-ports/aports/pull/988): open. `abuild -r` OK, 1 passed, 1 skipped |
 | PR: `extra/python3-sdc11073` (sdc11073 3.0.0, built with hatchling) | qnx-ports/aports | [qnx-ports/aports#989](https://github.com/qnx-ports/aports/pull/989): open. Needs #988, #979 and @angterence's aiohttp PRs first. `abuild -r` OK; `check()` only imports, as the sdist has no tests. From apk alone, the smoke test passes 10/10 |
+| Issue: Schematron passes a NULL `ctxt->URL` to `%s` in two error messages. glibc prints `(null)`; QNX's libc crashes. This is the lxml test excluded in #979 | libxml2 | [GNOME/libxml2#1247](https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1247): reported, with root cause + suggested patch |
 | PR: this codelab on the QNX codelabs site | qnx/codelabs | [qnx/codelabs#138](https://github.com/qnx/codelabs/pull/138): open, no review yet |
 | Build notes on @angterence's PRs (what we needed to build them) | qnx-ports/aports | comments on [#953](https://github.com/qnx-ports/aports/pull/953#issuecomment-7623788051), [#957](https://github.com/qnx-ports/aports/pull/957#issuecomment-7623788793), [#954](https://github.com/qnx-ports/aports/pull/954#issuecomment-7623789548). #954 fixed upstream by @angterence (24e523e, a078858); #953 and #957 not updated yet |
 
@@ -50,7 +51,7 @@ Every result below was produced on QNX 8.0.5 (Quick Start image, QEMU x86_64) an
 |---|---|---|
 | WS-Discovery multicast (239.255.255.250:3702) works both ways between QNX and Linux | `evidence/network/multicast-qnx805.log` | 10/10 received each way |
 | `python3-lxml` 6.2.1 builds natively with qnx-ports' `abuild` and passes its test suite | `evidence/lxml/qnx805-abuild-r-after-review.log` | build OK; 2030 tests, OK |
-| The one lxml test that crashes on QNX: deprecated non-ISO Schematron with an empty schema | `evidence/lxml/qnx805-abuild-r-first-run-segv.log` | SIGSEGV at test 1796/2036; excluded in `check()`, `lxml.isoschematron` still tested |
+| The one lxml test that crashes on QNX: deprecated non-ISO Schematron with an empty schema | `evidence/lxml/qnx805-abuild-r-first-run-segv.log` | SIGSEGV at test 1796/2036; excluded in `check()`, `lxml.isoschematron` still tested. Root cause is in libxml2, not QNX: [libxml2#1247](https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1247) |
 | lxml tests run directly, outside `abuild` | `evidence/lxml/qnx805-lxml-tests-noschematron.log` | 2030 tests, OK |
 | `ifaddr` with our QNX patch finds the guest's addresses (unpatched: none) | `evidence/ifaddr/qnx805-ifaddr-patched.log` | `vtnet0` 192.168.77.114 found; upstream tests 2 passed, 1 skipped |
 | `python3` r6 (#981) builds; lxml then builds without its own `-fPIC`; the SDC provider needs no runtime workaround | `evidence/python3/qnx805-python3-r6-build-and-checks.log` | `abuild` rc=0; `qnx_compat=[]` |

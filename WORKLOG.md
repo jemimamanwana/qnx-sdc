@@ -213,3 +213,9 @@ Results: multicast 10/10 each way; build chain rc=0, 9 packages, lxml 2030 tests
 - python3-lxml without `-fPIC` (follow-up to #979, for after #981 merges, as the maintainers suggested): `abuild -r` with python3-3.14.0-r6: rc=0, the extensions compile with `-fPIC` from `CCSHARED`, 2030 tests OK (`evidence/aports/`).
 - New recipes `python3-ifaddr` 0.2.0 (one-line QNX `sockaddr` patch until ifaddr#116 is released) and `python3-sdc11073` 3.0.0 (built with hatchling; `uv_build` isn't packaged for QNX). `abuild -r`: rc=0 for both; ifaddr's tests 1 passed, 1 skipped; sdc11073's sdist has no tests, so `check()` imports the provider, consumer and discovery modules. sdc11073 depends on @angterence's unmerged aiohttp PRs.
 - With only apk packages (no venv): `get_adapters()` finds `vtnet0`, and the SDC smoke test passes, `RESULT PASS reports=10`, `qnx_compat=[]` (`evidence/aports/qnx805-sdc11073-apk-smoke.log`).
+
+## 2026-12-12 (late): Schematron root cause
+
+- Linux, libxml2 2.15.3 built `--with-legacy` + lxml 6.2.1: no crash, valgrind clean, but the error reads `The XML document '(null)' ...`.
+- QNX gdb: SIGSEGV in `strlen` under `vsnprintf`. `xmlSchematronParse()` passes a NULL `ctxt->URL` to `%s` (two places, still in master). glibc prints `(null)`; QNX's libc doesn't.
+- Reported upstream with a two-line patch: https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1247. Commented on qnx-ports/aports#979.
