@@ -27,7 +27,7 @@ How we use each component:
 | Component | Licence | What for | How | Files |
 |---|---|---|---|---|
 | [ifaddr](https://github.com/ifaddr/ifaddr) master `e1a1534` (Stefan C. Mueller) | MIT | sdc11073 uses it to find network adapters; on QNX it found no IP addresses | **patch**, MIT like ifaddr; sent upstream as [ifaddr/ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116) | `ports/ifaddr/patches/` |
-| [CPython](https://github.com/python/cpython) 3.14.0 (Python Software Foundation) | PSF-2.0 | asyncio fallback when `sysconf('SC_IOV_MAX')` returns -1 | **patch**, PSF-2.0 like CPython; reported as [python/cpython#163474](https://github.com/python/cpython/issues/163474), packaged in [qnx-ports/aports#981](https://github.com/qnx-ports/aports/pull/981) | `ports/python3/` |
+| [CPython](https://github.com/python/cpython) 3.14.0 (Python Software Foundation) | PSF-2.0 | asyncio fallback when `sysconf('SC_IOV_MAX')` returns -1 | **patch**, PSF-2.0 like CPython; reported as [python/cpython#163474](https://github.com/python/cpython/issues/163474) (fixed upstream by [python/cpython#163487](https://github.com/python/cpython/pull/163487)), packaged in [qnx-ports/aports#981](https://github.com/qnx-ports/aports/pull/981) | `ports/python3/` |
 
 ## Build recipes
 

@@ -185,3 +185,8 @@ Per the QNX licence, no recovery times are published; the report is pass/fail.
 - CPython `CCSHARED` one-liner prepared (`ports/cpython/`, drafts §6). On QNX, the patched 3.14.0 `configure` alone gives `CCSHARED=-fPIC`. Not posted: the PSF CLA comes first. `make regen-configure` needs Docker, which isn't enabled in WSL here, so `configure` was edited by hand (one identical line); regenerate before posting.
 
 > **QNX note: time.** `CLOCK_REALTIME` is wall time and can be stepped (by chrony, `date`, `clock_settime`). `CLOCK_MONOTONIC` only moves forward. The RT core's 100 ms timer uses `CLOCK_MONOTONIC`, so clock steps never disturb the alarm timing; only the log timestamps use wall time.
+
+## 2026-12-12: CPython fixed the asyncio bug upstream
+
+- python/cpython#163474 was closed as completed: fixed by python/cpython#163487 (written by @ThanhNguyxn07, merged by @asvetlov), backported to 3.15 (#163543) and 3.14 (#163544, 5108bec). We reported and diagnosed it; we did not write the upstream fix.
+- #981: patch header now cites the upstream fix and the 3.14 backport (comment only, checksum updated, pushed as 06ae522); commented on the PR that the patch can go once `python3` moves to a 3.14.x release with the fix. `ports/python3/` copy updated to match. Not re-run with `abuild verify` on 8.0.5 (WSL was unreachable); the patch body is unchanged.
