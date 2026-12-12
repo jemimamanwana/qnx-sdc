@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Jemima Manwana -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Generated from docs/codelab.md by scripts/build-codelab-page.py; edit the Markdown, not this file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codelab: A standard medical-device network on QNX 8.0</title>
+<meta name="description" content="Run IEEE 11073 SDC on QNX, with a real-time alarm that survives a crash. A hands-on codelab for QNX 8.0, about 90 minutes. Research and demo use only.">
+<style>
+:root{
+  --paper:#FFF8F6; --grid:#F6D9D5; --grid2:#EDB3AC; --ink:#1B2233; --muted:#5E6675;
+  --alarm:#B3122E; --link:#0B6E73; --rule:#E9D6D2; --ok:#0B6E73; --okbg:#E7F3F2; --warnbg:#FCEDEF;
+  --head:"Bahnschrift SemiCondensed","Bahnschrift","DIN Condensed","DIN Alternate","Roboto Condensed","Arial Narrow",sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:17px/1.6 var(--body);scroll-padding-top:10.5rem}
+body{margin:0}
+a{color:var(--link);text-underline-offset:.18em}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:2px}
+h2:focus{outline:none}
+.skip{position:absolute;left:-999px} .skip:focus{left:1rem;top:1rem;z-index:9;background:#fff;padding:.4rem .7rem}
+
+/* Top bar: title, the ECG progress strip, what's left */
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--grid2)}
+.bar-in{max-width:76rem;margin:0 auto;padding:.7rem 1.25rem .55rem;display:grid;grid-template-columns:1fr auto;gap:.15rem 1rem;align-items:end}
+.home{font:600 .95rem var(--head);color:var(--muted);text-decoration:none}
+.bar h1{font:600 1.35rem/1.15 var(--head);margin:0;grid-column:1}
+.left{margin:0;grid-column:2;grid-row:1/3;text-align:right;font-size:.9rem;color:var(--muted);white-space:nowrap}
+.left b{display:block;font:600 1.05rem var(--head);color:var(--ink)}
+.trace{grid-column:1/3;display:block;width:100%;height:40px;margin-top:.3rem;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:8px 8px}
+.trace .b{fill:none;stroke:#B9A5A2;stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.trace .b.done{stroke:var(--alarm)}
+.trace .b.now{stroke:var(--alarm);stroke-width:2.6}
+@media (prefers-reduced-motion:no-preference){
+  .trace .b.now{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+}
+
+/* Layout */
+.wrap{max-width:76rem;margin:0 auto;padding:0 1.25rem;display:grid;grid-template-columns:17rem minmax(0,1fr);gap:2.5rem}
+.toc{position:sticky;top:7.2rem;align-self:start;max-height:calc(100vh - 8rem);overflow:auto;padding:1.4rem 0 2rem}
+.toc summary{font:600 1rem var(--head);cursor:pointer;padding:.5rem 0;list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc nav a{display:grid;grid-template-columns:1.1rem 1fr auto;gap:.5rem;align-items:baseline;padding:.42rem .5rem;border-radius:4px;color:var(--ink);text-decoration:none;font-size:.93rem;line-height:1.35}
+.toc nav a:hover{background:#fff}
+.toc nav a[aria-current="step"]{background:#fff;box-shadow:inset 3px 0 0 var(--alarm);font-weight:600}
+.tick{width:.8rem;height:.8rem;border:1.5px solid #C9B9B6;border-radius:50%;align-self:center}
+.toc nav a.done .tick{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2l2 2 4-4.4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") center/100% no-repeat}
+.nm{color:var(--muted);font-size:.82rem;white-space:nowrap}
+.tools{margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:.35rem;align-items:flex-start}
+.link-btn{background:none;border:0;padding:0;font:inherit;font-size:.9rem;color:var(--link);text-decoration:underline;text-underline-offset:.18em;cursor:pointer}
+
+main{min-width:0;padding:1.4rem 0 4rem;max-width:46rem}
+.page{padding-bottom:1rem}
+.js .page[hidden]{display:none}
+.all .page{border-bottom:1px solid var(--grid2);margin-bottom:2rem}
+h2{font:600 clamp(1.7rem,4vw,2.25rem)/1.1 var(--head);margin:.4rem 0 .5rem}
+h3{font:600 1.3rem/1.2 var(--head);margin:2rem 0 .6rem}
+.dur{color:var(--muted);margin:0 0 1.2rem;font-size:.95rem}
+p,ul,ol{margin:0 0 1rem}
+li{margin:.25rem 0} li>.code{margin:.6rem 0}
+code{font-family:var(--mono);font-size:.88em;background:#fff;border:1px solid var(--rule);border-radius:3px;padding:.05em .3em;overflow-wrap:anywhere}
+a.path code{border-color:#B9D9D7}
+.code{position:relative;margin:0 0 1.1rem}
+.code pre{background:var(--ink);color:#F3EEEC;border-radius:4px;padding:1rem 1.1rem;padding-right:4.6rem;overflow-x:auto;margin:0;font:14.5px/1.65 var(--mono);tab-size:4}
+.code pre code{background:none;border:0;padding:0;font-size:inherit;color:inherit;overflow-wrap:normal}
+.code .c{color:#A9B0BC}
+.copy{position:absolute;top:.5rem;right:.5rem;font:600 .8rem var(--body);color:var(--ink);background:#F3EEEC;border:0;border-radius:3px;padding:.3rem .6rem;cursor:pointer;min-height:32px}
+.copy:hover{background:#fff}
+.no-js .copy{display:none}
+
+.cp{border:1.5px solid var(--ok);background:var(--okbg);border-radius:4px;padding:.8rem 1rem .7rem;margin:1.4rem 0}
+.cp-h{font:600 1.05rem var(--head);color:var(--ok);margin:0 0 .3rem}
+.cp p{margin:0 0 .6rem}
+.cp-ok{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.95rem;cursor:pointer;min-height:44px}
+.cp-ok input{width:1.2rem;height:1.2rem;accent-color:var(--ok);margin:0}
+.note{border-left:3px solid var(--ink);background:#fff;padding:.8rem 1rem;margin:1.4rem 0;border-radius:0 4px 4px 0}
+.note p:last-child{margin:0}
+.note.qnx{border-left-color:var(--alarm)}
+.note.warn{background:var(--warnbg);border-left-color:var(--alarm)}
+.note.tip{border-left-color:var(--ok)}
+.caveat{color:var(--muted);font-size:.95rem}
+.tw{overflow-x:auto;margin:0 0 1.2rem}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;vertical-align:top;padding:.55rem .7rem .55rem 0;border-bottom:1px solid var(--rule)}
+thead th{font:600 1rem var(--head);border-bottom:1.5px solid var(--ink)}
+.meta th{font:600 1rem var(--head);width:6.5rem}
+.meta tr:first-child th,.meta tr:first-child td{border-top:1.5px solid var(--ink)}
+.diagram svg{width:100%;height:auto;display:block} .diagram .narrow{display:none;max-width:24rem}
+@media (max-width:560px){.diagram .wide{display:none} .diagram .narrow{display:block}}
+.box{fill:#fff;stroke:var(--ink);stroke-width:1.5} .box.q{stroke:var(--alarm)}
+.bt{font:600 16px var(--head);fill:var(--ink)} .bs{font:13px var(--body);fill:var(--muted)}
+.edge{stroke:var(--ink);stroke-width:1.5;fill:none} .et{font:12.5px var(--mono);fill:var(--muted)}
+.zone{fill:none;stroke:var(--grid2);stroke-dasharray:5 5} .zt{font:600 14px var(--head);fill:var(--muted)}
+.diagram{margin:0 0 1.2rem}
+
+.pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.4rem;padding-top:1.2rem;border-top:1px solid var(--rule)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1rem;border-radius:4px;text-decoration:none;font-weight:600;font-size:.95rem}
+.btn.back{color:var(--ink);border:1.5px solid var(--ink)}
+.btn.next{background:var(--ink);color:#fff;text-align:right}
+.btn.next:hover{background:var(--alarm)}
+.no-js .pager,.all .pager{display:none}
+footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.88rem;padding:1.5rem 1.25rem 3rem;max-width:76rem;margin:0 auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:860px){
+  html{scroll-padding-top:7.5rem}
+  .wrap{grid-template-columns:1fr;gap:0}
+  .toc{position:static;max-height:none;padding:.6rem 0 0;border-bottom:1px solid var(--rule)}
+  .toc summary::after{content:" (show)";color:var(--muted);font-weight:400}
+  .toc[open] summary::after{content:" (hide)"}
+  .left{font-size:.8rem} .left b{font-size:.95rem}
+  .bar h1{font-size:1.1rem}
+}
+@media (max-width:560px){
+  html{font-size:16px}
+  .home{display:none}
+  .code pre{font-size:13.5px}
+  .btn.next{max-width:70%}
+}
+@media print{
+  .bar,.toc,.pager,.copy,.cp-ok,.skip{display:none!important}
+  .wrap{display:block} .page{display:block!important}
+  .code pre{background:#fff;color:#000;border:1px solid #999;white-space:pre-wrap}
+}
+</style>
+</head>
+<body class="no-js">
+<a class="skip" href="#main">Skip to the step</a>
+<header class="bar"><div class="bar-in">
+  <a class="home" href="../">qnx-sdc</a>
+  <h1>A standard medical-device network on QNX 8.0</h1>
+  <p class="left" id="left" aria-live="polite"><b>10 steps</b>about 90 min</p>
+  <svg class="trace" viewBox="0 0 784 40" preserveAspectRatio="none" aria-hidden="true"><path class="b" data-i="0" d="M0,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="1" d="M56,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="2" d="M112,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="3" d="M168,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="4" d="M224,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="5" d="M280,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="6" d="M336,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="7" d="M392,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="8" d="M448,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="9" d="M504,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="10" d="M560,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="11" d="M616,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="12" d="M672,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/><path class="b" data-i="13" d="M728,30 l10,0 l3,-4 l3,4 l5,0 l2,3 l3,-20 l3,26 l3,-9 l8,0 l5,-6 l5,6 l6,0"/></svg>
+</div></header>
+
+<div class="wrap">
+<details class="toc" id="toc" open>
+  <summary>Steps</summary>
+  <nav aria-label="Codelab steps"><ol><li><a href="#overview" data-i="0"><span class="tick" aria-hidden="true"></span><span class="nl">Overview</span><span class=nm>5 min</span></a></li><li><a href="#step-1" data-i="1"><span class="tick" aria-hidden="true"></span><span class="nl">1. Install QNX SDP 8.0 and clone the project</span><span class=nm>10 min</span></a></li><li><a href="#step-2" data-i="2"><span class="tick" aria-hidden="true"></span><span class="nl">2. A network where multicast works</span><span class=nm>5 min</span></a></li><li><a href="#step-3" data-i="3"><span class="tick" aria-hidden="true"></span><span class="nl">3. Boot QNX 8.0.5</span><span class=nm>5 min</span></a></li><li><a href="#step-4" data-i="4"><span class="tick" aria-hidden="true"></span><span class="nl">4. Turn the guest into a build host</span><span class=nm>5 min</span></a></li><li><a href="#step-5" data-i="5"><span class="tick" aria-hidden="true"></span><span class="nl">5. Port lxml and build the SDC dependency chain</span><span class=nm>30 min</span></a></li><li><a href="#step-6" data-i="6"><span class="tick" aria-hidden="true"></span><span class="nl">6. Install the SDC runtime</span><span class=nm>5 min</span></a></li><li><a href="#step-7" data-i="7"><span class="tick" aria-hidden="true"></span><span class="nl">7. Fix the guest clock</span><span class=nm>2 min</span></a></li><li><a href="#step-8" data-i="8"><span class="tick" aria-hidden="true"></span><span class="nl">8. First contact: SDC from QNX to Linux</span><span class=nm>5 min</span></a></li><li><a href="#step-9" data-i="9"><span class="tick" aria-hidden="true"></span><span class="nl">9. The bedside monitor</span><span class=nm>10 min</span></a></li><li><a href="#step-10" data-i="10"><span class="tick" aria-hidden="true"></span><span class="nl">10. Break it on purpose</span><span class=nm>5 min</span></a></li><li><a href="#clean-up" data-i="11"><span class="tick" aria-hidden="true"></span><span class="nl">Clean up</span><span class=nm>3 min</span></a></li><li><a href="#troubleshooting" data-i="12"><span class="tick" aria-hidden="true"></span><span class="nl">Troubleshooting</span></a></li><li><a href="#what-you-did" data-i="13"><span class="tick" aria-hidden="true"></span><span class="nl">What you did</span></a></li></ol></nav>
+  <div class="tools">
+    <button class="link-btn" type="button" id="all">Show all steps on one page</button>
+    <button class="link-btn" type="button" id="reset">Clear my checkpoints</button>
+    <a href="https://github.com/jemimamanwana/qnx-sdc/blob/main/docs/codelab.md" style="font-size:.9rem">Read it as Markdown</a>
+  </div>
+</details>
+<main id="main">
+<section class="page" id="overview" data-min="5" data-step="" aria-labelledby="h-overview"><h2 id="h-overview" tabindex="-1">Before you start</h2><div class="tw"><table class="meta"><tbody><tr><th scope="row">Time</th><td>about 90 minutes, of which about 30 is unattended builds</td></tr><tr><th scope="row">Level</th><td>intermediate: you're comfortable in a Linux shell; no QNX experience needed</td></tr><tr><th scope="row">You need</th><td>a Windows 11 PC with WSL2 (Ubuntu 24.04), virtualization enabled, about 15 GB free, internet, and a free <a href="https://www.qnx.com/products/everywhere/">QNX Everywhere</a> licence to install QNX SDP 8.0</td></tr></tbody></table></div><h3>What you'll build</h3><div class="diagram"><svg class="wide" viewBox="0 0 700 250" role="img" aria-label="On QNX: rtcore, the real-time core, answers the SDC gateway over MsgSend and MsgReply. The gateway publishes over SDC to a consumer on Linux, which feeds a web dashboard over WebSocket.">
+    <rect class="zone" x="4" y="10" width="330" height="230" rx="6"/><text class="zt" x="16" y="32">QNX 8.0.5</text>
+    <rect class="zone" x="366" y="10" width="330" height="230" rx="6"/><text class="zt" x="378" y="32">Linux</text>
+    <rect class="box q" x="24" y="52" width="290" height="62" rx="4"/><text class="bt" x="38" y="78">rtcore</text><text class="bs" x="38" y="99">vitals and the alarm, SCHED_FIFO, slog2</text>
+    <rect class="box" x="24" y="158" width="290" height="62" rx="4"/><text class="bt" x="38" y="184">SDC gateway</text><text class="bs" x="38" y="205">sdc11073 provider, restarted by a supervisor</text>
+    <rect class="box" x="386" y="158" width="290" height="62" rx="4"/><text class="bt" x="400" y="184">Consumer</text><text class="bs" x="400" y="205">sdc11073, reconnects by itself</text>
+    <rect class="box" x="386" y="52" width="290" height="62" rx="4"/><text class="bt" x="400" y="78">Dashboard</text><text class="bs" x="400" y="99">in the browser</text>
+    <path class="edge" d="M169 158 V114"/><text class="et" x="178" y="141">MsgSend / MsgReply</text>
+    <path class="edge" d="M314 189 H386"/><text class="et" x="322" y="180">SDC</text>
+    <path class="edge" d="M531 158 V114"/><text class="et" x="540" y="141">WebSocket</text>
+  </svg><svg class="narrow" viewBox="0 0 340 470" aria-hidden="true"><rect class="zone" x="4" y="4" width="332" height="206" rx="6"/><text class="zt" x="16" y="26">QNX 8.0.5</text><rect class="box q" x="18" y="40" width="304" height="58" rx="4"/><text class="bt" x="32" y="64">rtcore</text><text class="bs" x="32" y="84">vitals and the alarm, SCHED_FIFO, slog2</text><path class="edge" d="M60 98 V140"/><text class="et" x="70" y="124">MsgSend / MsgReply</text><rect class="box" x="18" y="140" width="304" height="58" rx="4"/><text class="bt" x="32" y="164">SDC gateway</text><text class="bs" x="32" y="184">sdc11073 provider, restarted</text><path class="edge" d="M60 198 V272"/><text class="et" x="70" y="241">SDC</text><rect class="zone" x="4" y="226" width="332" height="240" rx="6"/><text class="zt" x="250" y="248">Linux</text><rect class="box" x="18" y="272" width="304" height="58" rx="4"/><text class="bt" x="32" y="296">Consumer</text><text class="bs" x="32" y="316">sdc11073, reconnects by itself</text><path class="edge" d="M60 330 V372"/><text class="et" x="70" y="356">WebSocket</text><rect class="box" x="18" y="372" width="304" height="58" rx="4"/><text class="bt" x="32" y="396">Dashboard</text><text class="bs" x="32" y="416">in the browser</text></svg></div><p>A simulated bedside monitor:</p>
+<ul>
+<li>A <strong>real-time core</strong> on QNX owns the vital signs and the tachycardia alarm.</li>
+<li>A separate <strong>SDC gateway</strong> publishes them with Dräger's standard-conformant <code>sdc11073</code> stack.</li>
+<li>A <strong>consumer</strong> on Linux shows them on a web dashboard.</li>
+</ul>
+<p>Then you <code>kill -9</code> the gateway and watch the alarm keep going.</p><h3>What you'll learn</h3><ul>
+<li>How to boot the QNX 8.0.5 Quick Start image and use it as a native build host (<code>apk</code>, <code>abuild</code>)</li>
+<li>Why medical-device discovery (WS-Discovery multicast) needs a bridged network, and how to set one up in WSL</li>
+<li>How to port a Python C extension to QNX as an aports package (lxml)</li>
+<li>QNX message passing (<code>name_attach</code>, <code>MsgSend</code>, <code>MsgReply</code>), timer pulses, SCHED_FIFO and slog2</li>
+<li>How splitting real-time and network code into separate processes gives fault isolation</li>
+</ul>
+<p>Each step ends with a <strong>✅ Checkpoint</strong> showing what you should see. Every checkpoint output is taken from this project's <code>evidence/</code> logs.</p><p class="caveat">Research and demo use only. Not for clinical use.</p><nav class="pager" aria-label="Step navigation"><span></span><a class="btn next" href="#step-1">Next: Step 1. Install QNX SDP 8.0 and clone the project</a></nav></section><section class="page" id="step-1" data-min="10" data-step="1" aria-labelledby="h-step-1"><h2 id="h-step-1" tabindex="-1">Step 1. Install QNX SDP 8.0 and clone the project</h2><p class="dur">10 min</p><ol>
+<li>Install QNX SDP 8.0 with the QNX Software Center into <code>~/qnx800</code> in WSL. Include the <strong>QNX SDP 8.0 Quick Start Target Image for QEMU</strong> (it lands in <code>~/qnx800/images/qemu</code>).</li>
+<li>Clone this repo:
+   <div class="code"><pre class="highlight"><code class="language-bash">git clone https://github.com/jemimamanwana/qnx-sdc.git ~/qnx-sdc &amp;&amp; cd ~/qnx-sdc
+source ~/qnx800/qnxsdp-env.sh
+echo "$QNX_TARGET"</code></pre><button class="copy" type="button">Copy</button></div></li>
+</ol>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p><code>$QNX_TARGET</code> prints <code>…/qnx800/target/qnx</code>. If it's empty, you ran the script instead of <em>sourcing</em> it.</p><label class="cp-ok"><input type="checkbox" data-cp="step-1"> I see this</label></section>
+<aside class="note qnx"><p><strong>QNX note.</strong> The SDP has two halves: <code>QNX_HOST</code> (tools that run on your PC, like <code>qcc</code>) and <code>QNX_TARGET</code> (headers and libraries for the QNX side). In this codelab we mostly build <em>on</em> QNX itself, the way qnx-ports does.</p></aside><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#overview">Back</a><a class="btn next" href="#step-2">Next: Step 2. A network where multicast works</a></nav></section><section class="page" id="step-2" data-min="5" data-step="2" aria-labelledby="h-step-2"><h2 id="h-step-2" tabindex="-1">Step 2. A network where multicast works</h2><p class="dur">5 min, needs sudo</p><p>SDC devices find each other with WS-Discovery: UDP multicast to <code>239.255.255.250:3702</code>. QEMU's default user-mode networking drops multicast, so we make a Linux bridge, <code>br-qnx</code>, that acts like a real switch.</p>
+<div class="code"><pre class="highlight"><code class="language-bash">sudo bash scripts/host-setup.sh      <span class="c"># once: packages, lets QEMU attach to br-qnx, runs net-up.sh</span>
+sudo bash scripts/net-up.sh          <span class="c"># after every WSL restart</span></code></pre><button class="copy" type="button">Copy</button></div>
+<p><code>net-up.sh</code> gives WSL <code>192.168.77.1/24</code> and turns IGMP snooping off on the bridge. It routes multicast out of the bridge, adds NAT so the guest can reach the internet, and starts a DHCP server for <code>.100</code>–<code>.150</code>.</p>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p><code>ip -br addr show br-qnx</code> shows <code>192.168.77.1/24</code>. It reads DOWN until the guest attaches; that's expected.</p><label class="cp-ok"><input type="checkbox" data-cp="step-2"> I see this</label></section><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-1">Back</a><a class="btn next" href="#step-3">Next: Step 3. Boot QNX 8.0.5</a></nav></section><section class="page" id="step-3" data-min="5" data-step="3" aria-labelledby="h-step-3"><h2 id="h-step-3" tabindex="-1">Step 3. Boot QNX 8.0.5</h2><p class="dur">5 min</p><p>Make a working copy of the image, so the SDP's original stays untouched, and boot it headless on the bridge:</p>
+<div class="code"><pre class="highlight"><code class="language-bash">mkdir -p target/quickstart &amp;&amp; cp -a --sparse=always ~/qnx800/images/qemu/qemu/. target/quickstart/
+bash scripts/run-quickstart.sh
+export QNX_IP=192.168.77.114          <span class="c"># use the address run-quickstart.sh printed</span></code></pre><button class="copy" type="button">Copy</button></div>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p><code>quickstart up at 192.168.77.114</code> (your address may differ). The first boot of a fresh image takes a few minutes; the script waits for it.</p><label class="cp-ok"><input type="checkbox" data-cp="step-3"> I see this</label></section>
+<p>Now test multicast in both directions. This is the go/no-go test for SDC:
+<div class="code"><pre class="highlight"><code class="language-bash">scp scripts/mcast-test.py qnxuser@$QNX_IP:      <span class="c"># password: qnxuser (the documented Quick Start default)</span>
+ssh qnxuser@$QNX_IP 'python3 mcast-test.py recv '$QNX_IP' 15' &amp;
+python3 scripts/mcast-test.py send 192.168.77.1 10</code></pre><button class="copy" type="button">Copy</button></div>
+Then run the same test the other way round (QNX sends, WSL receives).</p>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p>10/10 packets each way (<a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/evidence/network/multicast-qnx805.log"><code>evidence/network/multicast-qnx805.log</code></a>).</p><label class="cp-ok"><input type="checkbox" data-cp="step-3"> I see this</label></section><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-2">Back</a><a class="btn next" href="#step-4">Next: Step 4. Turn the guest into a build host</a></nav></section><section class="page" id="step-4" data-min="5" data-step="4" aria-labelledby="h-step-4"><h2 id="h-step-4" tabindex="-1">Step 4. Turn the guest into a build host</h2><p class="dur">5 min</p><div class="code"><pre class="highlight"><code class="language-bash">bash scripts/qnx-buildhost-setup.sh $QNX_IP</code></pre><button class="copy" type="button">Copy</button></div>
+<p>This script:</p>
+<ul>
+<li>installs an SSH key;</li>
+<li>creates an <code>abuild</code> signing key;</li>
+<li>clones qnx-ports/aports;</li>
+<li>writes <code>~/work/build-env.sh</code>.</li>
+</ul>
+<p>It also works around a gap in the image: <code>abuild</code> needs <code>date</code> and <code>getopt</code>, and the Quick Start image doesn't have them as commands, so the script links BusyBox's versions (reported as <a href="https://github.com/qnx-ports/aports/issues/978">qnx-ports/aports#978</a>).</p>
+<p>From here on, use this helper:
+<div class="code"><pre class="highlight"><code class="language-bash">Q() { ssh -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 qnxuser@$QNX_IP ". ~/work/build-env.sh; $*"; }
+Q 'uname -a; apk info -v | grep ^qnx-base-'</code></pre><button class="copy" type="button">Copy</button></div></p>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p><code>qnx-base-8.0.5-r1</code>. <code>uname -r</code> prints <code>8.0.0</code> on every 8.0.x release; the package version tells you the point release.</p><label class="cp-ok"><input type="checkbox" data-cp="step-4"> I see this</label></section>
+<aside class="note qnx"><p><strong>QNX note.</strong> A non-login ssh session on QNX only has <code>/proc/boot:/system/bin</code> in <code>PATH</code>. <code>/proc/boot</code> is the boot image (IFS), a read-only filesystem in RAM. <code>build-env.sh</code> adds <code>/usr/bin</code>, where the packages installed by apk live.</p></aside><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-3">Back</a><a class="btn next" href="#step-5">Next: Step 5. Port lxml and build the SDC dependency chain</a></nav></section><section class="page" id="step-5" data-min="30" data-step="5" aria-labelledby="h-step-5"><h2 id="h-step-5" tabindex="-1">Step 5. Port lxml and build the SDC dependency chain</h2><p class="dur">about 30 min, mostly unattended</p><p><code>sdc11073</code> needs <code>lxml</code>, which isn't in QNX's repo yet, and <code>aiohttp</code>, which is in open pull requests. Our lxml recipe is sent upstream as <a href="https://github.com/qnx-ports/aports/pull/979">qnx-ports/aports#979</a>.</p>
+<div class="code"><pre class="highlight"><code class="language-bash">scp -r -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 \
+    ports/aports/extra/python3-lxml qnxuser@$QNX_IP:work/aports/extra/
+scp -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 \
+    ports/aports/build-chain.sh ports/aports/install-runtime.sh qnxuser@$QNX_IP:work/
+Q 'sh ~/work/build-chain.sh all'</code></pre><button class="copy" type="button">Copy</button></div>
+<p>Open <a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/ports/aports/extra/python3-lxml/APKBUILD"><code>ports/aports/extra/python3-lxml/APKBUILD</code></a> while it builds. Two lines are QNX-specific:</p>
+<ul>
+<li><code>CPPFLAGS="${CPPFLAGS} -fPIC"</code>. Python on QNX reports an empty <code>CCSHARED</code>, so C extensions get compiled without <code>-fPIC</code> and fail to link (<a href="https://github.com/qnx-ports/aports/issues/977">#977</a>; fixed for good in <a href="https://github.com/qnx-ports/aports/pull/981">#981</a>).</li>
+<li><code>TESTOPTS="'!test_schematron'"</code>. The deprecated non-ISO Schematron API segfaults on an empty schema with libxml2 2.15.3. The cause is a libxml2 bug that glibc hides (<a href="https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1247">libxml2#1247</a>). The supported <code>isoschematron</code> module is still tested.</li>
+</ul>
+<p>The aiohttp chain is built from @angterence's open PRs, pinned to their commits, with two small documented fixes (see the README).</p>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p><code>~/work/logs/python3-lxml.log</code> ends with <code>Ran 2030 tests … OK</code>, and <code>Q 'ls ~/packages/extra/x86_64'</code> lists 9 <code>.apk</code> files.</p><label class="cp-ok"><input type="checkbox" data-cp="step-5"> I see this</label></section><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-4">Back</a><a class="btn next" href="#step-6">Next: Step 6. Install the SDC runtime</a></nav></section><section class="page" id="step-6" data-min="5" data-step="6" aria-labelledby="h-step-6"><h2 id="h-step-6" tabindex="-1">Step 6. Install the SDC runtime</h2><p class="dur">5 min</p><p><code>sdc11073</code> uses <code>ifaddr</code> to find network adapters. On QNX, <code>ifaddr</code> found adapters but <strong>no IP addresses</strong>. QNX's network stack, io-sock, comes from FreeBSD, so <code>struct sockaddr</code> starts with a length byte. Apply our 3-line patch (sent upstream as <a href="https://github.com/ifaddr/ifaddr/pull/116">ifaddr/ifaddr#116</a>):</p>
+<div class="code"><pre class="highlight"><code class="language-bash">scp -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 \
+    ports/ifaddr/patches/*.patch qnxuser@$QNX_IP:work/ifaddr.patch
+Q 'cd ~/work &amp;&amp; git clone -q https://github.com/ifaddr/ifaddr.git ifaddr-master &amp;&amp; cd ifaddr-master \
+   &amp;&amp; git checkout -q e1a1534 &amp;&amp; git apply ~/work/ifaddr.patch &amp;&amp; sh ~/work/install-runtime.sh ~/work/ifaddr-master'</code></pre><button class="copy" type="button">Copy</button></div>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p>the script lists <code>lxml.etree 6.2.1</code>, <code>aiohttp</code>, <code>ifaddr</code> and <code>sdc11073</code>, then <code>adapters: [('lo0', ['127.0.0.1']), ('vtnet0', ['192.168.77.114'])]</code> with your guest's address (<a class="path" href="https://github.com/jemimamanwana/qnx-sdc/tree/main/evidence/ifaddr"><code>evidence/ifaddr/</code></a>).</p><label class="cp-ok"><input type="checkbox" data-cp="step-6"> I see this</label></section><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-5">Back</a><a class="btn next" href="#step-7">Next: Step 7. Fix the guest clock</a></nav></section><section class="page" id="step-7" data-min="2" data-step="7" aria-labelledby="h-step-7"><h2 id="h-step-7" tabindex="-1">Step 7. Fix the guest clock</h2><p class="dur">2 min</p><p>SDC timestamps every value, and the guest boots with its clock several minutes wrong. Under QEMU its clock rate is also further off than <code>ntpd</code> can correct. <code>chrony</code>, from QNX's repo, can handle it:</p>
+<div class="code"><pre class="highlight"><code class="language-bash">bash scripts/guest-clock.sh          <span class="c"># after every guest boot</span></code></pre><button class="copy" type="button">Copy</button></div>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p><code>Selected source … (pool.ntp.org)</code> and <code>System clock was stepped by …</code>.</p><label class="cp-ok"><input type="checkbox" data-cp="step-7"> I see this</label></section><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-6">Back</a><a class="btn next" href="#step-8">Next: Step 8. First contact: SDC from QNX to Linux</a></nav></section><section class="page" id="step-8" data-min="5" data-step="8" aria-labelledby="h-step-8"><h2 id="h-step-8" tabindex="-1">Step 8. First contact: SDC from QNX to Linux</h2><p class="dur">5 min</p><p>Set up the Linux consumer, then start the smoke-test provider on QNX:</p>
+<div class="code"><pre class="highlight"><code class="language-bash">python3 -m venv _src/venv-consumer &amp;&amp; _src/venv-consumer/bin/pip install -q sdc11073==3.0.0
+scp -r -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 demo qnxuser@$QNX_IP:work/
+Q '~/work/venv-sdc/bin/python3 ~/work/demo/smoke/provider.py --adapter vtnet0 --seconds 60' &amp;
+sleep 5; _src/venv-consumer/bin/python demo/smoke/consumer.py --ip 192.168.77.1 --min-reports 10</code></pre><button class="copy" type="button">Copy</button></div>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p><code>MATCH</code>, then <code>CONNECTED …</code> and <code>RESULT PASS reports=10</code> (<a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/evidence/sdc/qnx805-smoke-e2e.log"><code>evidence/sdc/qnx805-smoke-e2e.log</code></a>).</p><label class="cp-ok"><input type="checkbox" data-cp="step-8"> I see this</label></section>
+<p>You've just run the standard-conformant SDC stack on QNX: discovery, GetMdib, and a WS-Eventing subscription with live reports.</p>
+<aside class="note warn"><p><strong>If every report fails</strong> with <code>ValueError: Stop argument for islice()</code>, your python3 is the stock r5. QNX returns -1 for <code>sysconf(SC_IOV_MAX)</code>, which breaks asyncio (<a href="https://github.com/python/cpython/issues/163474">python/cpython#163474</a>). <a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/qnx_compat.py"><code>demo/qnx_compat.py</code></a> works around it at runtime; the provider prints <code>qnx_compat=['asyncio SC_IOV_MAX -1 -&gt; 16']</code> when it does.</p></aside><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-7">Back</a><a class="btn next" href="#step-9">Next: Step 9. The bedside monitor</a></nav></section><section class="page" id="step-9" data-min="10" data-step="9" aria-labelledby="h-step-9"><h2 id="h-step-9" tabindex="-1">Step 9. The bedside monitor</h2><p class="dur">10 min</p><p>Build the real-time core natively on QNX and start it with the gateway:</p>
+<div class="code"><pre class="highlight"><code class="language-bash">Q 'echo qnxuser | sudo -S apk add -q qnx-libslog2-dev'
+Q 'cd ~/work/demo/bedside &amp;&amp; clang++ -O2 -std=c++17 -o rtcore rtcore.cpp -lslog2 &amp;&amp; sh run-qnx.sh start --tachy-at 20 --tachy-for 40'
+_src/venv-consumer/bin/python demo/bedside/consumer_ws.py</code></pre><button class="copy" type="button">Copy</button></div>
+<p>Open <strong>http://localhost:8765/?ws=ws://localhost:8765</strong> in your Windows browser. About 22 s after the start, HR climbs above 120 and the tachycardia alarm goes off.</p>
+<p>Now read <a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp"><code>demo/bedside/rtcore.cpp</code></a>; it's short. The parts to notice:</p>
+<ul>
+<li><code>timer_create(CLOCK_MONOTONIC, …SIGEV_PULSE…)</code>: the kernel sends the process a <strong>pulse</strong>, a tiny message, every 100 ms. The main loop is one <code>MsgReceive()</code> that handles both timer pulses and gateway requests.</li>
+<li><code>name_attach("qnxsdc-vitals")</code>: the core publishes a named channel. The gateway finds it with <code>name_open</code> and asks for data with <code>MsgSend</code>. The core answers with <code>MsgReply</code>, which <strong>never waits</strong> for the client.</li>
+<li><code>pthread_setschedparam(…SCHED_FIFO, 30…)</code>: a priority above every normal process (they run at 10). No root needed.</li>
+<li><code>slog2</code>: the alarm also goes to QNX's system log. <code>Q 'slog2info | grep qnxsdc_rtcore | tail -3'</code> shows lines like <code>qnxsdc_rtcore.&lt;pid&gt;  rtcore  0  ALARM ON  tachycardia: HR 134 &gt; 120 for 2 s</code>. The buffer set name's <code>-</code> is displayed as <code>_</code>.</li>
+</ul>
+<aside class="note qnx"><p><strong>QNX note: priority inheritance.</strong> Run <code>Q 'pidin -P rtcore'</code> a few times. The thread is usually at <code>30f</code> (FIFO, 30), but sometimes at <code>10f</code>. While a server thread handles a message, QNX runs it at the sender's priority, so the low-priority gateway can't borrow the core's high priority. The next timer pulse, sent at 30, raises it back.</p></aside>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p>the dashboard shows <code>SDC LINK: CONNECTED</code>, live HR, SpO2 and NIBP, and the alarm banner. On QNX, <code>~/work/logs/rtcore.log</code> prints <code>ALARM ACTIVE …</code> every second.</p><label class="cp-ok"><input type="checkbox" data-cp="step-9"> I see this</label></section><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-8">Back</a><a class="btn next" href="#step-10">Next: Step 10. Break it on purpose</a></nav></section><section class="page" id="step-10" data-min="5" data-step="10" aria-labelledby="h-step-10"><h2 id="h-step-10" tabindex="-1">Step 10. Break it on purpose</h2><p class="dur">5 min</p><p>The point of splitting real-time and network code into separate processes: kill the network side while the alarm is on.</p>
+<div class="code"><pre class="highlight"><code class="language-bash">Q 'sh ~/work/demo/bedside/run-qnx.sh kill-gateway'</code></pre><button class="copy" type="button">Copy</button></div>
+<p>Watch the dashboard:</p>
+<ul>
+<li>It shows <code>SDC LINK LOST</code> and freezes the values, saying the bedside alarm keeps running.</li>
+<li>A few seconds later it's back, with the alarm still on.</li>
+</ul>
+<p>On QNX, <code>rtcore.log</code> printed <code>ALARM ACTIVE</code> every second throughout, plus <code>GATEWAY SILENT</code> and then <code>GATEWAY POLLING again</code>.</p>
+<p>Now test it properly, three kills in a row:
+<div class="code"><pre class="highlight"><code class="language-bash">Q 'sh ~/work/demo/bedside/run-qnx.sh stop'; kill %1 2&gt;/dev/null
+bash demo/bedside/fault-test.sh 3</code></pre><button class="copy" type="button">Copy</button></div></p>
+<section class="cp" aria-label="Checkpoint"><p class="cp-h">Checkpoint</p><p>every check says <code>PASS</code> and the run ends with <code>RESULT PASS (3/3 kills recovered; the local alarm never stopped or skipped a beat)</code>, as in <a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/evidence/bedside/qnx805-fault-isolation.log"><code>evidence/bedside/qnx805-fault-isolation.log</code></a>. The report gives pass/fail only: per the QNX licence, this repo publishes no QNX timer or IPC timing.</p><label class="cp-ok"><input type="checkbox" data-cp="step-10"> I see this</label></section>
+<aside class="note tip"><p><strong>The whole demo in one command.</strong> <code>bash demo/demo.sh</code> runs steps 9 and 10 scene by scene and waits for Enter between scenes, which is handy for recording. <code>--auto</code> runs it straight through and ends with <code>DEMO PASS</code>.</p></aside><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-9">Back</a><a class="btn next" href="#clean-up">Next: Clean up</a></nav></section><section class="page" id="clean-up" data-min="3" data-step="" aria-labelledby="h-clean-up"><h2 id="h-clean-up" tabindex="-1">Clean up</h2><div class="code"><pre class="highlight"><code class="language-bash">Q 'sh ~/work/demo/bedside/run-qnx.sh stop'
+kill "$(cat target/quickstart/qemu.pid)"</code></pre><button class="copy" type="button">Copy</button></div><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#step-10">Back</a><a class="btn next" href="#troubleshooting">Next: Troubleshooting</a></nav></section><section class="page" id="troubleshooting" data-min="0" data-step="" aria-labelledby="h-troubleshooting"><h2 id="h-troubleshooting" tabindex="-1">Troubleshooting</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>abuild-sign: getopt: cannot execute</code> / <code>date: command not found</code></td>
+<td>Quick Start image has neither command</td>
+<td><code>qnx-buildhost-setup.sh</code> links BusyBox's (#978)</td>
+</tr>
+<tr>
+<td><code>relocation R_X86_64_PC32 … recompile with -fPIC</code></td>
+<td><code>CCSHARED</code> is empty in QNX's Python</td>
+<td>add <code>-fPIC</code> to <code>CPPFLAGS</code> (#977, #981)</td>
+</tr>
+<tr>
+<td>sdc11073 finds no adapter addresses</td>
+<td>ifaddr uses the Linux <code>sockaddr</code> layout on QNX</td>
+<td>Step 6 patch (ifaddr#116)</td>
+</tr>
+<tr>
+<td>Provider runs, but every notification fails with <code>islice()</code> ValueError</td>
+<td><code>sysconf(SC_IOV_MAX)</code> = -1</td>
+<td>python3 r6 (#981) or <a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/qnx_compat.py"><code>demo/qnx_compat.py</code></a></td>
+</tr>
+<tr>
+<td>Python segfaults in <code>ctypes.CDLL('libc.so')</code></td>
+<td><code>libc.so</code> points at a second copy of libc</td>
+<td>use <code>ctypes.CDLL(None)</code></td>
+</tr>
+<tr>
+<td><code>syntax error: '(' unexpected</code> in a script with <code>stop()</code></td>
+<td>QNX <code>sh</code> predefines <code>stop</code> as an alias</td>
+<td>rename the function</td>
+</tr>
+<tr>
+<td>Consumer never reconnects after a provider restart (<code>Connection refused</code>)</td>
+<td>sdc11073's discovery cache keeps the old port</td>
+<td><code>discovery.clear_remote_services()</code> before searching</td>
+</tr>
+<tr>
+<td>Timestamps between WSL and QNX disagree by up to 0.5 s</td>
+<td>WSL's own clock drifts and gets stepped by Hyper-V</td>
+<td>compare intervals on one clock (<code>CLOCK_MONOTONIC</code>), or run chrony in WSL too</td>
+</tr>
+</tbody>
+</table></div><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#clean-up">Back</a><a class="btn next" href="#what-you-did">Next: What you did</a></nav></section><section class="page" id="what-you-did" data-min="0" data-step="" aria-labelledby="h-what-you-did"><h2 id="h-what-you-did" tabindex="-1">What you did</h2><ul>
+<li>Booted QNX 8.0.5 and used it as a native build host, as qnx-ports does.</li>
+<li>Ported lxml (a C extension) as an aports package, and found and reported four platform gaps upstream.</li>
+<li>Ran Dräger's standard-conformant IEEE 11073 SDC stack on QNX for the first time we know of.</li>
+<li>Built a real-time core with QNX timer pulses, message passing, SCHED_FIFO and slog2, and showed that it keeps alarming while the network side crashes and recovers.</li>
+</ul>
+<p><em>This codelab was assembled from steps that were each run and logged during development on 2026-12-11 (see <code>WORKLOG.md</code> and <code>evidence/</code>). On 2026-12-12 it was run again from start to finish on a fresh copy of the Quick Start image, with a fresh user setup (no SSH keys, no venvs): every checkpoint matched.</em></p>
+<p>QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG &amp; Co. KGaA. IEEE 11073 is a standard of the IEEE. This project is not affiliated with or endorsed by them.</p><nav class="pager" aria-label="Step navigation"><a class="btn back" href="#troubleshooting">Back</a><a class="btn next" href="https://github.com/jemimamanwana/qnx-sdc">Open the repo on GitHub</a></nav></section>
+</main>
+</div>
+<p class="sr" id="say" aria-live="polite"></p>
+<footer>
+  <p>By Jemima Manwana, GPL-3.0-or-later. Something not matching a checkpoint? <a href="https://github.com/jemimamanwana/qnx-sdc/issues/new">Open an issue</a>.</p>
+  <p>QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG &amp; Co. KGaA. IEEE 11073 is a standard of the IEEE. This project is not affiliated with or endorsed by them.</p>
+</footer>
+<script>
+(() => {
+  const b = document.body; b.classList.replace("no-js", "js");
+  const pages = [...document.querySelectorAll(".page")];
+  const links = [...document.querySelectorAll(".toc a[data-i]")];
+  const beats = [...document.querySelectorAll(".trace .b")];
+  const left = document.getElementById("left"), say = document.getElementById("say");
+  const toc = document.getElementById("toc");
+  const KEY = "qnxsdc-codelab-v1";
+  let st; try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { st = {}; }
+  st.cp = st.cp || {}; st.seen = st.seen || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  let cur = 0;
+
+  function marks() {
+    pages.forEach((p, i) => {
+      const boxes = [...p.querySelectorAll("[data-cp]")];
+      const done = boxes.length ? boxes.every(x => x.checked) : !!st.seen[p.id];
+      links[i].classList.toggle("done", done);
+      links[i].setAttribute("aria-label", links[i].querySelector(".nl").textContent + (done ? ", done" : ""));
+    });
+  }
+  function show(i, focus) {
+    i = Math.max(0, Math.min(pages.length - 1, i)); cur = i;
+    if (!b.classList.contains("all")) pages.forEach((p, k) => p.hidden = k !== i);
+    links.forEach((a, k) => k === i ? a.setAttribute("aria-current", "step") : a.removeAttribute("aria-current"));
+    beats.forEach((s, k) => { s.classList.toggle("done", k < i); s.classList.remove("now"); });
+    void beats[i].getBoundingClientRect(); beats[i].classList.add("now");
+    const mins = pages.slice(i).reduce((t, p) => t + (+p.dataset.min || 0), 0);
+    const name = pages[i].querySelector("h2").textContent;
+    const step = pages[i].dataset.step;
+    left.innerHTML = `<b>${step ? `Step ${step} of 10` : name}</b>` + (mins ? `about ${mins} min left` : i === pages.length - 1 ? "you're done" : "");
+    document.title = name + " (qnx-sdc codelab)";
+    st.seen[pages[i].id] = 1; st.last = pages[i].id; save(); marks();
+    if (focus) {
+      if (b.classList.contains("all")) pages[i].scrollIntoView();
+      else { window.scrollTo(0, 0); pages[i].querySelector("h2").focus({preventScroll: true}); }
+      if (matchMedia("(max-width:860px)").matches) toc.open = false;
+    }
+  }
+  const idx = id => pages.findIndex(p => p.id === id);
+  function route(focus) {
+    const id = decodeURIComponent(location.hash.slice(1));
+    let i = idx(id);
+    if (i < 0) { const inner = id && document.getElementById(id); i = inner ? pages.findIndex(p => p.contains(inner)) : -1; }
+    show(i < 0 ? 0 : i, focus);
+  }
+  addEventListener("hashchange", () => route(true));
+  addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (b.classList.contains("all")) return;
+    const go = e.key === "ArrowRight" ? cur + 1 : e.key === "ArrowLeft" ? cur - 1 : null;
+    if (go === null || go < 0 || go >= pages.length) return;
+    location.hash = pages[go].id;
+  });
+
+  document.querySelectorAll("[data-cp]").forEach((x, n) => {
+    const k = x.dataset.cp + ":" + n; x.checked = !!st.cp[k];
+    x.addEventListener("change", () => { st.cp[k] = x.checked; save(); marks();
+      say.textContent = x.checked ? "Checkpoint marked as done." : "Checkpoint cleared."; });
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    st = {cp: {}, seen: {}}; save();
+    document.querySelectorAll("[data-cp]").forEach(x => x.checked = false); show(cur, false);
+    say.textContent = "Checkpoints cleared.";
+  });
+  const allBtn = document.getElementById("all");
+  allBtn.addEventListener("click", () => {
+    const on = b.classList.toggle("all");
+    allBtn.textContent = on ? "Show one step at a time" : "Show all steps on one page";
+    pages.forEach((p, k) => p.hidden = on ? false : k !== cur);
+    say.textContent = on ? "Showing all steps." : "Showing one step at a time.";
+  });
+
+  document.querySelectorAll(".copy").forEach(btn => btn.addEventListener("click", async () => {
+    const text = btn.parentElement.querySelector("pre").innerText.replace(/\n$/, "");
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const r = document.createRange(); r.selectNodeContents(btn.parentElement.querySelector("pre"));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+    btn.textContent = ok ? "Copied" : "Press Ctrl+C"; say.textContent = ok ? "Copied to the clipboard." : "Text selected.";
+    setTimeout(() => btn.textContent = "Copy", 1600);
+  }));
+
+  if (matchMedia("(max-width:860px)").matches) toc.open = false;
+  if (!location.hash && st.last && idx(st.last) > 0) history.replaceState(null, "", "#" + st.last);
+  route(false);
+  if (!b.classList.contains("all")) { window.scrollTo(0, 0); addEventListener("load", () => requestAnimationFrame(() => window.scrollTo(0, 0))); }
+})();
+</script>
+</body>
+</html>
