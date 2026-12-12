@@ -50,6 +50,12 @@ def main() -> int:
     cons = [e for e in cons if 'mono' in e]
     slm_log = d / 'slm.log'
     slm = slm_log.read_text() if slm_log.exists() else None
+    dev = d / 'devalarm.txt'
+    dev_reads: dict[int, list[tuple[str, str]]] = {}
+    if dev.exists():  # "<round> <when> <text>"
+        for line in dev.read_text().splitlines():
+            r_, when, *text = line.split()
+            dev_reads.setdefault(int(r_), []).append((when, ' '.join(text)))
     pids = d / 'rtcore-pids.txt'
     rt_pids = dict(line.split() for line in pids.read_text().splitlines() if line.strip()) if pids.exists() else {}
     kills = []
@@ -71,6 +77,10 @@ def main() -> int:
         ('consumer reconnected by itself', 'connected'),
         ('alarm still on after reconnect', 'alarm_after'),
     ]
+    # Under supervise.py rtcore has no pathspace ability, so no /dev/bedside: say so, don't fail on it.
+    dev_na = dev.exists() and slm is None and all(t == 'MISSING' for rs in dev_reads.values() for _, t in rs)
+    if dev.exists() and not dev_na:
+        checks.append(('cat /dev/bedside/alarm read ACTIVE before, during and after the kill', 'dev_alarm'))
     results = []
     print('Fault isolation: kill -9 of the SDC gateway while the tachycardia alarm is on')
     print('QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM) -> WSL2 Ubuntu consumer, same bridge')
@@ -106,6 +116,11 @@ def main() -> int:
             'lost': lost is not None, 'connected': conn is not None,
             'alarm_after': bool(alarm and alarm['state'] == 'on'),
         }
+        if dev.exists() and not dev_na:
+            reads = dev_reads.get(r, [])
+            whens = {w for w, _ in reads}
+            ok['dev_alarm'] = ({'before', 'during-kill', 'during-link-lost', 'after'} <= whens
+                               and all(t == 'ACTIVE' for _, t in reads))
         results.append(ok)
         print(f'--- round {r}: kill -9 gateway')
         for label, key in checks:
@@ -114,6 +129,8 @@ def main() -> int:
     print(f'\n=== summary over {len(results)} kills')
     for label, key in checks:
         print(f'  {sum(x[key] for x in results)}/{len(results)}  {label}')
+    if dev_na:
+        print('  n/a   /dev/bedside not attached: rtcore has no pathspace ability under supervise.py')
     rt_same = bool(rt_pids) and rt_pids.get('before') == rt_pids.get('after')
     if rt_pids:
         print(f'  {"PASS" if rt_same else "FAIL"}  RT core: the same process before the first kill and after the last')

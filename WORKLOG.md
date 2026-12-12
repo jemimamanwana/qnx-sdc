@@ -228,3 +228,12 @@ Results: multicast 10/10 each way; build chain rc=0, 9 packages, lxml 2030 tests
 - `fault-report.py` gained a whole-run check: the RT core's pid before the first kill equals its pid after the last.
 - Results on the guest (2 GB RAM): `fault-test.sh 3` under SLM 30/30 + RT core unchanged, `RESULT PASS` (`evidence/bedside/`); the same with `SUPERVISOR=python` (`evidence/bedside/supervise-fallback/`); `demo.sh --auto` `DEMO PASS`.
 - `.gitattributes`: evidence logs and the Pages HTML count as documentation for GitHub's language bar; scripts and sources are unchanged.
+
+## 2026-12-13: /dev/bedside resource manager in rtcore
+
+- rtcore now serves `/dev/bedside/vitals` (`HR=.. SpO2=.. NIBP=../..`, `--/--` before the first cuff reading) and `/dev/bedside/alarm` (`ACTIVE`/`OK`): `resmgr_attach` + `iofunc`, `S_IFREG | 0444`, owner qnxuser. Writes: `Permission denied` for qnxuser, `EROFS` even for root. The name_attach/MsgSend channel and gateway.py are unchanged.
+- Its own `dispatch` loop on a SCHED_OTHER priority-10 thread. The RT loop publishes HR/SpO2/NIBP/alarm with one store to a lock-free `std::atomic<uint64_t>` (static_assert), so a reader can never block it. Each open takes a snapshot (custom OCB via `ocb_calloc`), so one `cat` reads one sample; reads of any size work (`dd bs=3`).
+- QNX 8 headers: the `#define IOFUNC_OCB_T` trick didn't type-check (the resmgr/iofunc headers were already pulled in by `<sys/dispatch.h>`), so the handlers take `void *` and cast; simpler anyway.
+- `resmgr_attach` of a pathname needs `PROCMGR_AID_PATHSPACE`; as plain qnxuser it fails with EPERM (rtcore logs `WARN no /dev/bedside` and runs on). SLM grants it with `<SLM:ability>pathspace,nonroot,allow</SLM:ability>` (the `on -A` syntax); rtcore drops it with `procmgr_ability(... DENY|LOCK|PATHSPACE ...)` after `name_attach`.
+- Order: `/dev/bedside` first, then `name_attach`, so SLM's existing `waitfor` on `/dev/name/local/qnxsdc-vitals` still gates the gateway and implies both files exist.
+- `fault-test.sh` reads `/dev/bedside/alarm` before each kill, straight after it (same QNX shell), when the consumer sees the link drop, and after recovery. Under SLM: 12/12 `ACTIVE`, 33/33 checks, `RESULT PASS` (`evidence/bedside/`). `demo.sh` scene 4 shows the files before the kill and the alarm file right after it; `--auto` passes.

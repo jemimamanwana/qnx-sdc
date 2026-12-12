@@ -8,6 +8,7 @@
 # 2. start the WSL consumer with its WebSocket feed,
 # 3. once the consumer shows the alarm, kill -9 the gateway ROUNDS times, waiting for a full
 #    recovery (link connected + alarm on again) each time,
+#    and read rtcore's /dev/bedside/alarm before, during and after each kill (it must say ACTIVE),
 # 4. collect the QNX and WSL logs and summarise them as pass/fail (fault-report.py).
 # Per the QNX licence, the logs saved to evidence/ have their timestamps and timing fields removed.
 #
@@ -55,15 +56,25 @@ sleep 5
 RTPID='pidin -F "%a %N" | awk '"'"'$2 == "rtcore" {print $1}'"'"
 echo "before $($SSH "$RTPID")" > "$WORK/rtcore-pids.txt"
 : > "$WORK/kills.txt"
+: > "$WORK/devalarm.txt"   # "<round> <when> <what cat /dev/bedside/alarm read>"
+LOST='any(e.get("type")=="link" and e.get("state")=="lost" for e in ev)'
+ALARMDEV='cat /dev/bedside/alarm 2>/dev/null || echo MISSING'
 for r in $(seq 1 "$ROUNDS"); do
     n=$(wc -l < "$WORK/consumer.jsonl")
     mono=$(python3 -c 'import time; print(round(time.monotonic(), 3))')
-    k=$($SSH 'sh ~/work/demo/bedside/run-qnx.sh kill-gateway')
+    # one shell on QNX: read the alarm file, kill -9 the gateway, read the alarm file again at once
+    out=$($SSH "$ALARMDEV; sh ~/work/demo/bedside/run-qnx.sh kill-gateway; $ALARMDEV")
+    k=$(echo "$out" | sed -n 2p)
+    echo "$r before $(echo "$out" | sed -n 1p)" >> "$WORK/devalarm.txt"
+    echo "$r during-kill $(echo "$out" | sed -n 3p)" >> "$WORK/devalarm.txt"
     echo "round $r: $k (WSL mono $mono)"
     echo "$r $mono $k" >> "$WORK/kills.txt"
+    wait_for "$LOST" "$n" 30 && echo "$r during-link-lost $($SSH "$ALARMDEV")" >> "$WORK/devalarm.txt"
     wait_for "$RECOVERED" "$n" 60
+    echo "$r after $($SSH "$ALARMDEV")" >> "$WORK/devalarm.txt"
     sleep 6
 done
+cat "$WORK/devalarm.txt"
 sleep 2
 kill $CPID 2>/dev/null || true
 $SSH 'cat ~/work/logs/rtcore.log' > "$WORK/rtcore.log"
@@ -91,4 +102,5 @@ for line in open(sys.argv[1]):
         print(json.dumps(e))
 EOF2
 [ -f "$WORK/slm.log" ] && sed "s/$(hostname)/host/g" "$WORK/slm.log" > "$OUT/qnx805-fault-isolation-slm.log"
+cp "$WORK/devalarm.txt" "$OUT/qnx805-fault-isolation-dev-bedside-alarm.txt"
 exit "$RESULT"

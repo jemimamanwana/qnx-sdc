@@ -1,14 +1,14 @@
-gateway START pid=14258207
+gateway START pid=18272289
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
 gateway ALARM OFF published (-)
 gateway ALARM ON  published (HR 134 > 120 for 2 s)
-gateway START pid=14483472
-gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
-gateway ALARM ON  published (HR 139 > 120 for 2 s)
-gateway START pid=14589968
-gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
-gateway ALARM ON  published (HR 137 > 120 for 2 s)
-gateway START pid=14696464
+gateway START pid=18509853
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
 gateway ALARM ON  published (HR 138 > 120 for 2 s)
-sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=46003, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 46003)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:46003/1644bc9df33c495a98537eb21ab8c6ab/subscr1 ident=[], my identifier=2f434ee07113431596389d244370cd57, expires=6.73, filter=['SystemErrorReport', 'DescriptionModificationReport', 'EpisodicContextReport', 'EpisodicMetricReport', 'EpisodicAlertReport', 'WaveformStream', 'EpisodicOperationalStateReport', 'EpisodicComponentReport'])
+gateway START pid=18714647
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 138 > 120 for 2 s)
+gateway START pid=18919440
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 138 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=52821, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 52821)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:52821/82e2a284c9cc423aa68d94b9afa25f58/subscr1 ident=[], my identifier=68f0b82f27104f28986fc5899eb9bf7a, expires=14.56, filter=['DescriptionModificationReport', 'WaveformStream', 'EpisodicMetricReport', 'EpisodicComponentReport', 'SystemErrorReport', 'EpisodicContextReport', 'EpisodicAlertReport', 'EpisodicOperationalStateReport'])

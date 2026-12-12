@@ -87,7 +87,7 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding:1.5rem 0 3rem;
 <main class="col">
 <section id="how">
   <h2>How it fits together</h2>
-  <p>The real-time core owns the vital signs and the alarm. It only ever replies to the gateway, so a hung or dead gateway can't block it. QNX's System Launch and Monitor (SLM) starts the core, then the gateway, and restarts the gateway when it dies; the consumer on Linux reconnects on its own.</p>
+  <p>The real-time core owns the vital signs and the alarm. It only ever replies to the gateway, so a hung or dead gateway can't block it. It is also a QNX resource manager: <code>cat /dev/bedside/alarm</code> on the device reads <code>ACTIVE</code> or <code>OK</code>, with no network involved. QNX's System Launch and Monitor (SLM) starts the core, then the gateway, and restarts the gateway when it dies; the consumer on Linux reconnects on its own.</p>
   <div class="diagram"><svg class="wide" viewBox="0 0 700 250" role="img" aria-label="On QNX: rtcore, the real-time core, answers the SDC gateway over MsgSend and MsgReply. The gateway publishes over SDC to a consumer on Linux, which feeds a web dashboard over WebSocket.">
     <rect class="zone" x="4" y="10" width="330" height="230" rx="6"/><text class="zt" x="16" y="32">QNX 8.0.5</text>
     <rect class="zone" x="366" y="10" width="330" height="230" rx="6"/><text class="zt" x="378" y="32">Linux</text>
@@ -131,6 +131,7 @@ bash demo/demo.sh</pre>
     <tbody>
       <tr><td><code>kill -9</code> of the SDC gateway while the alarm is on; QNX SLM restarts it</td><td class="s pass">3/3 recovered</td></tr>
       <tr><td>Alarm kept going during each kill, none missed</td><td class="s pass">3/3</td></tr>
+      <tr><td><code>cat /dev/bedside/alarm</code> before, during and after each kill</td><td class="s pass">12/12 ACTIVE</td></tr>
       <tr><td>Real-time core never restarted: same process throughout</td><td class="s pass">Yes</td></tr>
       <tr><td>sdc11073 provider on QNX to a consumer on Linux</td><td class="s pass">10/10 reports</td></tr>
       <tr><td>WS-Discovery multicast, both directions</td><td class="s pass">10/10 each way</td></tr>

@@ -14,6 +14,7 @@ Per the QNX licence, no OS timer or IPC timing is reported, only pass/fail.
   PASS  consumer saw the link drop
   PASS  consumer reconnected by itself
   PASS  alarm still on after reconnect
+  PASS  cat /dev/bedside/alarm read ACTIVE before, during and after the kill
 --- round 2: kill -9 gateway
   PASS  SLM saw the gateway exit (SIGKILL)
   PASS  SLM started a new gateway
@@ -25,6 +26,7 @@ Per the QNX licence, no OS timer or IPC timing is reported, only pass/fail.
   PASS  consumer saw the link drop
   PASS  consumer reconnected by itself
   PASS  alarm still on after reconnect
+  PASS  cat /dev/bedside/alarm read ACTIVE before, during and after the kill
 --- round 3: kill -9 gateway
   PASS  SLM saw the gateway exit (SIGKILL)
   PASS  SLM started a new gateway
@@ -36,6 +38,7 @@ Per the QNX licence, no OS timer or IPC timing is reported, only pass/fail.
   PASS  consumer saw the link drop
   PASS  consumer reconnected by itself
   PASS  alarm still on after reconnect
+  PASS  cat /dev/bedside/alarm read ACTIVE before, during and after the kill
 
 === summary over 3 kills
   3/3  SLM saw the gateway exit (SIGKILL)
@@ -48,6 +51,7 @@ Per the QNX licence, no OS timer or IPC timing is reported, only pass/fail.
   3/3  consumer saw the link drop
   3/3  consumer reconnected by itself
   3/3  alarm still on after reconnect
+  3/3  cat /dev/bedside/alarm read ACTIVE before, during and after the kill
   PASS  RT core: the same process before the first kill and after the last
 
 RESULT PASS (3/3 kills recovered; the local alarm never stopped or skipped a beat)

@@ -48,6 +48,7 @@ Per the QNX licence, no OS timer or IPC timing is reported, only pass/fail.
   3/3  consumer saw the link drop
   3/3  consumer reconnected by itself
   3/3  alarm still on after reconnect
+  n/a   /dev/bedside not attached: rtcore has no pathspace ability under supervise.py
   PASS  RT core: the same process before the first kill and after the last
 
 RESULT PASS (3/3 kills recovered; the local alarm never stopped or skipped a beat)

@@ -1,21 +1,21 @@
-supervise SPAWN #1 pid=16424976
-gateway START pid=16424976
+supervise SPAWN #1 pid=20791312
+gateway START pid=20791312
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
 gateway ALARM OFF published (-)
 gateway ALARM ON  published (HR 135 > 120 for 2 s)
-supervise EXIT pid=16424976 signal 9 (SIGKILL)
-supervise SPAWN #2 pid=16642064
-gateway START pid=16642064
+supervise EXIT pid=20791312 signal 9 (SIGKILL)
+supervise SPAWN #2 pid=20934672
+gateway START pid=20934672
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
 gateway ALARM ON  published (HR 139 > 120 for 2 s)
-supervise EXIT pid=16642064 signal 9 (SIGKILL)
-supervise SPAWN #3 pid=16773136
-gateway START pid=16773136
+supervise EXIT pid=20934672 signal 9 (SIGKILL)
+supervise SPAWN #3 pid=21106704
+gateway START pid=21106704
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
 gateway ALARM ON  published (HR 137 > 120 for 2 s)
-supervise EXIT pid=16773136 signal 9 (SIGKILL)
-supervise SPAWN #4 pid=16850960
-gateway START pid=16850960
+supervise EXIT pid=21106704 signal 9 (SIGKILL)
+supervise SPAWN #4 pid=21278736
+gateway START pid=21278736
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
-gateway ALARM ON  published (HR 137 > 120 for 2 s)
-sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=57213, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 57213)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:57213/506a110d742d46b694422476510df061/subscr1 ident=[], my identifier=588b1ba969864b89aa6a5f4784793fe4, expires=14.63, filter=['EpisodicComponentReport', 'SystemErrorReport', 'EpisodicAlertReport', 'WaveformStream', 'EpisodicMetricReport', 'EpisodicContextReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport'])
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ServerDisconnectedError('Server disconnected'): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:38881/20c8ff6a96d24093bcd772619b089bdb/subscr1 ident=[], my identifier=aeef63b781774a5abd3c48fd195238f8, expires=14.54, filter=['SystemErrorReport', 'WaveformStream', 'EpisodicComponentReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicContextReport', 'EpisodicAlertReport', 'EpisodicMetricReport'])

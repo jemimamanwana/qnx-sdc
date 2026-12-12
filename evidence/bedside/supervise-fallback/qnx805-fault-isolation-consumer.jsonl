@@ -1,5 +1,5 @@
 {"event": "feed_up", "url": "ws://0.0.0.0:8765"}
-{"event": "discovered", "xaddrs": ["http://192.168.77.114:27003/de3fc8ba1f225a8e8cb9cc14c6938f68"]}
+{"event": "discovered", "xaddrs": ["http://192.168.77.114:45889/de3fc8ba1f225a8e8cb9cc14c6938f68"]}
 {"type": "device", "name": "QNX bedside monitor", "epr": "urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68", "os": "QNX 8.0.5"}
 {"type": "metrics", "hr": 73.0, "spo2": 98.0, "nibp_sys": 120.0, "nibp_dia": 79.0, "nibp_map": 93.0}
 {"type": "alarm", "id": "tachy", "state": "off", "text": ""}
@@ -74,17 +74,17 @@
 {"type": "metrics", "hr": 71.0, "spo2": 97.0}
 {"type": "metrics", "hr": 71.0, "spo2": 97.0}
 {"type": "metrics", "hr": 71.0, "spo2": 97.0}
-{"type": "metrics", "hr": 83.0, "spo2": 97.0}
+{"type": "metrics", "hr": 79.0, "spo2": 97.0}
 {"type": "metrics", "hr": 90.0, "spo2": 97.0}
-{"type": "metrics", "hr": 98.0, "spo2": 96.0}
+{"type": "metrics", "hr": 95.0, "spo2": 97.0}
 {"type": "metrics", "hr": 103.0, "spo2": 96.0}
-{"type": "metrics", "hr": 109.0, "spo2": 96.0}
+{"type": "metrics", "hr": 107.0, "spo2": 96.0}
 {"type": "metrics", "hr": 113.0, "spo2": 96.0}
-{"type": "metrics", "hr": 118.0, "spo2": 96.0}
+{"type": "metrics", "hr": 116.0, "spo2": 96.0}
 {"type": "metrics", "hr": 121.0, "spo2": 96.0}
-{"type": "metrics", "hr": 124.0, "spo2": 96.0}
+{"type": "metrics", "hr": 123.0, "spo2": 96.0}
 {"type": "metrics", "hr": 126.0, "spo2": 96.0}
-{"type": "metrics", "hr": 129.0, "spo2": 96.0}
+{"type": "metrics", "hr": 128.0, "spo2": 96.0}
 {"type": "metrics", "hr": 130.0, "spo2": 96.0}
 {"type": "metrics", "hr": 132.0, "spo2": 96.0}
 {"type": "metrics", "hr": 133.0, "spo2": 96.0}
@@ -115,7 +115,7 @@
 {"type": "link", "state": "lost"}
 {"event": "link_lost"}
 {"type": "link", "state": "reconnecting"}
-{"event": "discovered", "xaddrs": ["http://192.168.77.114:26720/de3fc8ba1f225a8e8cb9cc14c6938f68"]}
+{"event": "discovered", "xaddrs": ["http://192.168.77.114:60568/de3fc8ba1f225a8e8cb9cc14c6938f68"]}
 {"type": "device", "name": "QNX bedside monitor", "epr": "urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68", "os": "QNX 8.0.5"}
 {"type": "metrics", "hr": 138.0, "spo2": 96.0, "nibp_sys": 137.0, "nibp_dia": 89.0, "nibp_map": 105.0}
 {"type": "alarm", "id": "tachy", "state": "on", "text": "HR 138 > 120 for 2 s"}
@@ -123,7 +123,7 @@
 {"type": "metrics", "hr": 138.0, "spo2": 96.0}
 {"type": "metrics", "hr": 138.0, "spo2": 96.0}
 {"type": "metrics", "hr": 138.0, "spo2": 96.0}
-{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 96.0}
 {"type": "metrics", "hr": 137.0, "spo2": 95.0}
 {"type": "metrics", "hr": 137.0, "spo2": 95.0}
 {"type": "metrics", "hr": 137.0, "spo2": 95.0}
@@ -136,6 +136,8 @@
 {"type": "metrics", "hr": 138.0, "spo2": 95.0}
 {"type": "metrics", "hr": 138.0, "spo2": 95.0}
 {"type": "metrics", "hr": 138.0, "spo2": 95.0}
+{"type": "metrics", "hr": 138.0, "spo2": 95.0}
+{"type": "metrics", "hr": 139.0, "spo2": 95.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
@@ -148,44 +150,17 @@
 {"type": "link", "state": "lost"}
 {"event": "link_lost"}
 {"type": "link", "state": "reconnecting"}
-{"event": "discovered", "xaddrs": ["http://192.168.77.114:41031/de3fc8ba1f225a8e8cb9cc14c6938f68"]}
+{"event": "discovered", "xaddrs": ["http://192.168.77.114:35243/de3fc8ba1f225a8e8cb9cc14c6938f68"]}
 {"type": "device", "name": "QNX bedside monitor", "epr": "urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68", "os": "QNX 8.0.5"}
-{"type": "metrics", "hr": 137.0, "spo2": 94.0, "nibp_sys": 137.0, "nibp_dia": 89.0, "nibp_map": 105.0}
-{"type": "alarm", "id": "tachy", "state": "on", "text": "HR 137 > 120 for 2 s"}
-{"type": "link", "state": "connected"}
-{"type": "metrics", "hr": 137.0, "spo2": 94.0}
-{"type": "metrics", "hr": 137.0, "spo2": 94.0}
-{"type": "metrics", "hr": 137.0, "spo2": 94.0}
-{"type": "metrics", "hr": 137.0, "spo2": 94.0}
-{"type": "metrics", "hr": 138.0, "spo2": 94.0}
-{"type": "metrics", "hr": 138.0, "spo2": 94.0}
-{"type": "metrics", "hr": 138.0, "spo2": 94.0}
-{"type": "metrics", "hr": 139.0, "spo2": 94.0}
-{"type": "metrics", "hr": 139.0, "spo2": 94.0}
-{"type": "metrics", "hr": 139.0, "spo2": 94.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 138.0, "spo2": 95.0}
-{"type": "metrics", "hr": 138.0, "spo2": 95.0}
-{"type": "metrics", "hr": 138.0, "spo2": 95.0}
-{"type": "metrics", "hr": 137.0, "spo2": 95.0}
-{"type": "metrics", "hr": 137.0, "spo2": 95.0}
-{"type": "metrics", "hr": 137.0, "spo2": 95.0}
-{"type": "metrics", "hr": 137.0, "spo2": 95.0}
-{"type": "link", "state": "lost"}
-{"event": "link_lost"}
-{"type": "link", "state": "reconnecting"}
-{"event": "discovered", "xaddrs": ["http://192.168.77.114:32033/de3fc8ba1f225a8e8cb9cc14c6938f68"]}
-{"type": "device", "name": "QNX bedside monitor", "epr": "urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68", "os": "QNX 8.0.5"}
-{"type": "metrics", "hr": 138.0, "spo2": 95.0, "nibp_sys": 137.0, "nibp_dia": 89.0, "nibp_map": 105.0}
+{"type": "metrics", "hr": 138.0, "spo2": 94.0, "nibp_sys": 137.0, "nibp_dia": 89.0, "nibp_map": 105.0}
 {"type": "alarm", "id": "tachy", "state": "on", "text": "HR 138 > 120 for 2 s"}
 {"type": "link", "state": "connected"}
+{"type": "metrics", "hr": 138.0, "spo2": 94.0}
+{"type": "metrics", "hr": 138.0, "spo2": 94.0}
+{"type": "metrics", "hr": 138.0, "spo2": 94.0}
+{"type": "metrics", "hr": 139.0, "spo2": 94.0}
+{"type": "metrics", "hr": 139.0, "spo2": 94.0}
+{"type": "metrics", "hr": 139.0, "spo2": 94.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
@@ -193,8 +168,27 @@
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
-{"type": "metrics", "hr": 139.0, "spo2": 95.0}
+{"type": "metrics", "hr": 138.0, "spo2": 95.0}
+{"type": "metrics", "hr": 138.0, "spo2": 95.0}
+{"type": "metrics", "hr": 138.0, "spo2": 95.0}
+{"type": "metrics", "hr": 138.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "metrics", "hr": 137.0, "spo2": 95.0}
+{"type": "link", "state": "lost"}
+{"event": "link_lost"}
+{"type": "link", "state": "reconnecting"}
+{"event": "discovered", "xaddrs": ["http://192.168.77.114:32783/de3fc8ba1f225a8e8cb9cc14c6938f68"]}
+{"type": "device", "name": "QNX bedside monitor", "epr": "urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68", "os": "QNX 8.0.5"}
+{"type": "metrics", "hr": 139.0, "spo2": 96.0, "nibp_sys": 137.0, "nibp_dia": 89.0, "nibp_map": 105.0}
+{"type": "alarm", "id": "tachy", "state": "on", "text": "HR 139 > 120 for 2 s"}
+{"type": "link", "state": "connected"}
 {"type": "metrics", "hr": 139.0, "spo2": 96.0}
 {"type": "metrics", "hr": 138.0, "spo2": 96.0}
 {"type": "metrics", "hr": 138.0, "spo2": 96.0}
@@ -218,3 +212,12 @@
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
 {"type": "metrics", "hr": 139.0, "spo2": 95.0}
+{"type": "metrics", "hr": 139.0, "spo2": 95.0}
+{"type": "metrics", "hr": 139.0, "spo2": 95.0}
+{"type": "metrics", "hr": 139.0, "spo2": 95.0}
+{"type": "metrics", "hr": 139.0, "spo2": 95.0}
+{"type": "metrics", "hr": 139.0, "spo2": 95.0}
+{"type": "metrics", "hr": 138.0, "spo2": 95.0}
+{"type": "metrics", "hr": 138.0, "spo2": 95.0}
+{"type": "metrics", "hr": 138.0, "spo2": 95.0}
+{"type": "metrics", "hr": 138.0, "spo2": 95.0}

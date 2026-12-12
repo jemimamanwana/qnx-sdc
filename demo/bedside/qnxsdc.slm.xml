@@ -9,7 +9,9 @@ run-qnx.sh fills in the @...@ values and starts a second slm instance of our own
 stays untouched):  sudo slm -n /dev/slm-qnxsdc -R 10/min <this file, filled in>
 -R 10/min: SLM's default is 2 recoveries a minute, and the fault test kills the gateway 3 times.
 
-1. rtcore: the real-time core. The gateway waits for its name, /dev/name/local/qnxsdc-vitals.
+1. rtcore: the real-time core. It attaches /dev/bedside/vitals and /dev/bedside/alarm first, then
+   its name, so when SLM sees /dev/name/local/qnxsdc-vitals, all three exist; the gateway waits for it.
+   ability "pathspace" lets this non-root process attach those pathnames; rtcore drops it right after.
    repair "none": a dead RT core must stay visible, never be papered over by a quiet restart.
 2. gateway: the SDC network side. repair "restart": when it dies (kill -9 in the fault test),
    SLM starts a new one. The RT core doesn't depend on it, so it is never stopped or restarted.
@@ -20,6 +22,7 @@ Both run as qnxuser, not root.
     <SLM:command>@DIR@/rtcore</SLM:command>
     <SLM:args>@RTARGS@</SLM:args>
     <SLM:user>qnxuser:qnxuser</SLM:user>
+    <SLM:ability>pathspace,nonroot,allow</SLM:ability>
     <SLM:cd>@DIR@</SLM:cd>
     <SLM:stdout iomode="a">@LOG@/rtcore.log</SLM:stdout>
     <SLM:stderr iomode="a">@LOG@/rtcore.log</SLM:stderr>

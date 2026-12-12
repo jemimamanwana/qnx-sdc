@@ -72,7 +72,10 @@ pause
 
 scene "4. kill -9 the SDC gateway (the network side) while the alarm is on"
 n=$(wc -l < "$FEED")
-$SSH 'sh ~/work/demo/bedside/run-qnx.sh kill-gateway' | sed -E 's/^[0-9:.]+ //'
+echo "   rtcore's own read-only files on QNX, before the kill:"
+$SSH 'for f in vitals alarm; do echo "\$ cat /dev/bedside/$f"; cat /dev/bedside/$f; done' | sed 's/^/   /'
+# same QNX shell: kill -9 the gateway, then read the alarm file straight away
+$SSH 'sh ~/work/demo/bedside/run-qnx.sh kill-gateway | sed -E "s/^[0-9:.]+ //"; echo "   \$ cat /dev/bedside/alarm"; printf "   "; cat /dev/bedside/alarm'
 wait_feed 'any(e.get("type")=="link" and e.get("state")=="lost" for e in ev)' "$n" 30 || fail "consumer never saw the link drop"
 echo "   dashboard: SDC LINK LOST; on QNX the local alarm carries on:"
 qnx_log rtcore 4

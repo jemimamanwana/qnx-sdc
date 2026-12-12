@@ -1,0 +1,12 @@
+1 before ACTIVE
+1 during-kill ACTIVE
+1 during-link-lost ACTIVE
+1 after ACTIVE
+2 before ACTIVE
+2 during-kill ACTIVE
+2 during-link-lost ACTIVE
+2 after ACTIVE
+3 before ACTIVE
+3 during-kill ACTIVE
+3 during-link-lost ACTIVE
+3 after ACTIVE

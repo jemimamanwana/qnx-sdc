@@ -12,6 +12,11 @@
 //   the latest snapshot with MsgSend(). The core only MsgReply()s, so if the gateway hangs or is
 //   killed (kill -9), the core never blocks and the alarm carries on.
 // - The loop runs SCHED_FIFO (unless --no-rt).
+// - A resource manager, on its own normal-priority thread, serves two read-only files (0444):
+//   /dev/bedside/vitals ("HR=.. SpO2=.. NIBP=../..") and /dev/bedside/alarm ("ACTIVE" or "OK").
+//   The RT loop publishes into one lock-free atomic, so a reader can never make it wait.
+//   Attaching a pathname needs the "pathspace" ability (SLM gives it: qnxsdc.slm.xml); rtcore drops
+//   it once attached. Without it, rtcore runs on without the files.
 // - Per the QNX licence, this program logs events only, never OS timer or IPC timing.
 //
 //   rtcore [--no-rt] [--prio 30] [--cycle 120] [--tachy-at 30] [--tachy-for 40] [--seconds 0]
@@ -27,13 +32,17 @@
 #include <pthread.h>
 #include <sched.h>
 #include <sys/dispatch.h>
+#include <sys/iofunc.h>
 #include <sys/iomsg.h>
+#include <sys/procmgr.h>
+#include <sys/stat.h>
 #include <sys/neutrino.h>
 #include <sys/slog2.h>
 #include <sys/syspage.h>
 #include <unistd.h>
 
 #include <algorithm>
+#include <atomic>
 
 #include "vitals.h"
 
@@ -140,6 +149,100 @@ struct Alarm {
     }
 };
 
+// --- /dev/bedside resource manager -------------------------------------------------------------
+// What the RT loop publishes: HR, SpO2, NIBP sys/dia and the alarm bit, packed into one 64-bit word.
+std::atomic<uint64_t> g_pub{0};
+static_assert(std::atomic<uint64_t>::is_always_lock_free, "the RT loop must never block on a reader");
+
+uint64_t pack(int hr, int spo2, int sys, int dia, bool alarm) {
+    auto u16 = [](int v) { return uint64_t(std::clamp(v, 0, 0xffff)); };
+    return u16(hr) | u16(spo2) << 16 | u16(sys) << 32 | (u16(dia) & 0x7fff) << 48 | uint64_t(alarm) << 63;
+}
+
+iofunc_attr_t g_vitals_attr, g_alarm_attr;
+
+// Our open control block: a snapshot of the file's text, taken at open, so one cat reads one sample.
+struct BedsideOcb {
+    iofunc_ocb_t hdr;  // must be first
+    char text[64];
+    int len;
+};
+
+iofunc_ocb_t *ocb_calloc(resmgr_context_t *, iofunc_attr_t *attr) {
+    auto *ocb = static_cast<BedsideOcb *>(calloc(1, sizeof(BedsideOcb)));
+    if (!ocb) return nullptr;
+    uint64_t p = g_pub.load(std::memory_order_acquire);
+    int hr = int(p & 0xffff), spo2 = int(p >> 16 & 0xffff), sys = int(p >> 32 & 0xffff), dia = int(p >> 48 & 0x7fff);
+    if (attr == &g_alarm_attr)
+        ocb->len = snprintf(ocb->text, sizeof ocb->text, "%s\n", p >> 63 ? "ACTIVE" : "OK");
+    else if (sys > 0)
+        ocb->len = snprintf(ocb->text, sizeof ocb->text, "HR=%d SpO2=%d NIBP=%d/%d\n", hr, spo2, sys, dia);
+    else
+        ocb->len = snprintf(ocb->text, sizeof ocb->text, "HR=%d SpO2=%d NIBP=--/--\n", hr, spo2);
+    return &ocb->hdr;
+}
+
+void ocb_free(iofunc_ocb_t *ocb) { free(ocb); }
+
+int io_read(resmgr_context_t *ctp, io_read_t *msg, void *vocb) {
+    auto *ocb = static_cast<BedsideOcb *>(vocb);
+    int st = iofunc_read_verify(ctp, msg, &ocb->hdr, nullptr);
+    if (st != EOK) return st;
+    if ((msg->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE) return ENOSYS;
+    off_t off = ocb->hdr.offset;
+    size_t n = off < ocb->len ? std::min<size_t>(size_t(ocb->len - off), _IO_READ_GET_NBYTES(msg)) : 0;
+    MsgReply(ctp->rcvid, ssize_t(n), ocb->text + off, n);
+    ocb->hdr.offset += off_t(n);
+    return _RESMGR_NOREPLY;
+}
+
+int io_write(resmgr_context_t *, io_write_t *, void *) { return EROFS; }
+
+dispatch_t *g_dpp;
+iofunc_funcs_t g_ocb_funcs{};
+iofunc_mount_t g_mount;
+resmgr_connect_funcs_t g_connect_funcs;
+resmgr_io_funcs_t g_io_funcs;
+
+void *bedside_thread(void *) {
+    dispatch_context_t *ctp = dispatch_context_alloc(g_dpp);
+    for (;;)
+        if (dispatch_block(ctp)) dispatch_handler(ctp);
+    return nullptr;
+}
+
+// Attach /dev/bedside/{vitals,alarm} and serve them on a SCHED_OTHER thread at priority 10.
+// Returns false (and rtcore carries on without them) if the pathname can't be attached.
+bool start_bedside_resmgr() {
+    g_dpp = dispatch_create();
+    if (!g_dpp) return false;
+    iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &g_connect_funcs, _RESMGR_IO_NFUNCS, &g_io_funcs);
+    g_io_funcs.read = io_read;
+    g_io_funcs.write = io_write;
+    g_ocb_funcs.nfuncs = _IOFUNC_NFUNCS;
+    g_ocb_funcs.ocb_calloc = ocb_calloc;
+    g_ocb_funcs.ocb_free = ocb_free;
+    g_mount.funcs = &g_ocb_funcs;
+    for (iofunc_attr_t *a : {&g_vitals_attr, &g_alarm_attr}) {
+        iofunc_attr_init(a, S_IFREG | 0444, nullptr, nullptr);
+        a->uid = getuid();
+        a->gid = getgid();
+        a->mount = &g_mount;
+    }
+    if (resmgr_attach(g_dpp, nullptr, "/dev/bedside/vitals", _FTYPE_ANY, 0, &g_connect_funcs, &g_io_funcs, &g_vitals_attr) == -1 ||
+        resmgr_attach(g_dpp, nullptr, "/dev/bedside/alarm", _FTYPE_ANY, 0, &g_connect_funcs, &g_io_funcs, &g_alarm_attr) == -1)
+        return false;
+    pthread_attr_t ta;
+    pthread_attr_init(&ta);
+    pthread_attr_setinheritsched(&ta, PTHREAD_EXPLICIT_SCHED);
+    pthread_attr_setschedpolicy(&ta, SCHED_OTHER);
+    sched_param sp{};
+    sp.sched_priority = 10;
+    pthread_attr_setschedparam(&ta, &sp);
+    pthread_t th;
+    return pthread_create(&th, &ta, bedside_thread, nullptr) == 0;
+}
+
 union Msg {
     _pulse pulse;
     VitalsRequest req;
@@ -172,8 +275,18 @@ int main(int argc, char **argv) {
     sched_param cur{};
     pthread_getschedparam(pthread_self(), &policy, &cur);
 
+    // /dev/bedside first, then the gateway's name: SLM waits for the name, so both exist by then.
+    Patient pt;
+    g_pub.store(pack(int(std::lround(pt.hr)), int(std::lround(pt.spo2)), 0, 0, false), std::memory_order_release);
+    bool bedside = start_bedside_resmgr();
+    int bedside_err = errno;
+
     name_attach_t *att = name_attach(nullptr, VITALS_NAME, 0);
     if (!att) { logf(SLOG2_ERROR, "FATAL name_attach(%s): %s", VITALS_NAME, strerror(errno)); return 1; }
+    // Least privilege: nothing else to attach, so give up the pathspace ability for good.
+    procmgr_ability(0, PROCMGR_ADN_NONROOT | PROCMGR_AOP_DENY | PROCMGR_AOP_LOCK | PROCMGR_AID_PATHSPACE, PROCMGR_AID_EOL);
+    if (bedside) logf(SLOG2_INFO, "RESMGR /dev/bedside/vitals /dev/bedside/alarm (read-only, 0444)");
+    else logf(SLOG2_WARNING, "WARN no /dev/bedside: %s (needs the pathspace ability; continuing)", strerror(bedside_err));
 
     int self_coid = ConnectAttach(0, 0, att->chid, _NTO_SIDE_CHANNEL, 0);
     sigevent ev{};
@@ -193,7 +306,6 @@ int main(int argc, char **argv) {
     const double cps = double(SYSPAGE_ENTRY(qtime)->cycles_per_sec);
     const double dt = period_ns / 1e9;
     const uint32_t per_sec = uint32_t(std::max(1L, std::lround(1.0 / dt)));
-    Patient pt;
     Alarm alarm;
     VitalsSnapshot snap{};
     snap.version = VITALS_VERSION;
@@ -236,6 +348,8 @@ int main(int argc, char **argv) {
             snap.alarm_on = alarm.on;
             snap.alarm_t_ms = alarm.since_ms;
             memcpy(snap.alarm_text, alarm.text, sizeof snap.alarm_text);
+            g_pub.store(pack(int(std::lround(pt.hr)), int(std::lround(pt.spo2)), int(pt.nibp_sys), int(pt.nibp_dia), alarm.on),
+                        std::memory_order_release);  // one atomic store: never waits on /dev/bedside readers
 
             if (gw_polling && double(cc - last_req_cc) / cps > 1.0) {
                 gw_polling = false;

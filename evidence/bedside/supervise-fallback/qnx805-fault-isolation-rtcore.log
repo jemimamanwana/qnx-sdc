@@ -1,6 +1,7 @@
-rtcore UP name=qnxsdc-vitals policy=FIFO prio=30 period=100000us cycle=600s tachy=[20,320)s pid=16379934
+rtcore WARN no /dev/bedside: Operation not permitted (needs the pathspace ability; continuing)
+rtcore UP name=qnxsdc-vitals policy=FIFO prio=30 period=100000us cycle=600s tachy=[20,320)s pid=20746270
 rtcore tick hr=72 spo2=98 gateway=silent
-rtcore GATEWAY POLLING pid=16424976
+rtcore GATEWAY POLLING pid=20791312
 rtcore tick hr=73 spo2=98 gateway=polling
 rtcore tick hr=73 spo2=98 gateway=polling
 rtcore tick hr=73 spo2=98 gateway=polling
@@ -32,7 +33,7 @@ rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
 rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
-rtcore GATEWAY POLLING again pid=16642064
+rtcore GATEWAY POLLING again pid=20934672
 rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
@@ -44,7 +45,7 @@ rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
 rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
 rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
-rtcore GATEWAY POLLING again pid=16773136
+rtcore GATEWAY POLLING again pid=21106704
 rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
@@ -53,10 +54,10 @@ rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
 rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
-rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
-rtcore GATEWAY POLLING again pid=16850960
-rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore GATEWAY POLLING again pid=21278736
 rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
@@ -65,3 +66,6 @@ rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
 rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
