@@ -46,13 +46,14 @@ PY
 }
 qnx_log() { $SSH "tail -n $2 ~/work/logs/$1.log" | sed -E 's/^[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3} //'; }
 
-scene "1. QNX 8.0.5: build the real-time core and start it with the supervised SDC gateway"
+scene "1. QNX 8.0.5: build the real-time core; QNX's System Launch and Monitor starts it, then the SDC gateway"
 $SSH 'uname -a' || fail "can't reach the guest at $QNX_IP (scripts/run-quickstart.sh?)"
 $SSH 'mkdir -p ~/work/demo/bedside'
 scp -q $O "$HERE/qnx_compat.py" qnxuser@$QNX_IP:work/demo/
-scp -q $O "$HERE"/bedside/{rtcore.cpp,vitals.h,gateway.py,supervise.py,mdib.xml,run-qnx.sh} qnxuser@$QNX_IP:work/demo/bedside/
+scp -q $O "$HERE"/bedside/{rtcore.cpp,vitals.h,gateway.py,supervise.py,qnxsdc.slm.xml,mdib.xml,run-qnx.sh} qnxuser@$QNX_IP:work/demo/bedside/
 $SSH 'cd ~/work/demo/bedside && /usr/bin/clang++ -O2 -std=c++17 -Wall -Wextra -o rtcore rtcore.cpp -lslog2 && sh run-qnx.sh start --tachy-at 25 --tachy-for 300'
 sleep 3
+$SSH 'sh ~/work/demo/bedside/run-qnx.sh status'
 qnx_log rtcore 2
 pause
 
@@ -76,10 +77,11 @@ wait_feed 'any(e.get("type")=="link" and e.get("state")=="lost" for e in ev)' "$
 echo "   dashboard: SDC LINK LOST; on QNX the local alarm carries on:"
 qnx_log rtcore 4
 
-scene "5. Supervisor restarts the gateway; the consumer reconnects by itself"
+scene "5. SLM restarts the gateway (repair: restart); the consumer reconnects by itself"
 wait_feed 'any(e.get("type")=="link" and e.get("state")=="connected" for e in ev) and any(e.get("type")=="alarm" and e.get("state")=="on" for e in ev)' "$n" 60 \
     || fail "no reconnect with the alarm on"
-qnx_log gateway 40 | grep -E 'supervise|PROVIDER_UP' | tail -3 | cut -c1-110
+$SSH '[ -f /tmp/qnxsdc/slm.pid ] && tail -n 1 ~/work/logs/slm.log && sh ~/work/demo/bedside/run-qnx.sh status' || true
+qnx_log gateway 40 | grep -E 'supervise|START|PROVIDER_UP' | tail -2 | cut -c1-110
 qnx_log rtcore 40 | grep -E 'GATEWAY' | tail -2
 echo "   dashboard: connected again, alarm still on"
 pause

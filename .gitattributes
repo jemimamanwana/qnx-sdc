@@ -1,0 +1,6 @@
+# How GitHub's language bar counts files (linguist). Only logs and pages are excluded:
+# every script and source file still counts as code.
+evidence/** linguist-documentation
+docs/index.html linguist-documentation
+# Built from docs/codelab.md by scripts/build-codelab-page.py
+docs/codelab/index.html linguist-generated linguist-documentation

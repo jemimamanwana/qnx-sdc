@@ -4,7 +4,7 @@ version = 1
 
 [[annotations]]
 path = ["README.md", "WORKLOG.md", "THIRD_PARTY_NOTICES.md", "REUSE.toml", "docs/**", "evidence/**",
-        "upstream.lock", ".gitignore", "ports/ifaddr/README.md"]
+        "upstream.lock", ".gitignore", ".gitattributes", "ports/ifaddr/README.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Jemima Manwana"
 SPDX-License-Identifier = "GPL-3.0-or-later"

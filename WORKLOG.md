@@ -219,3 +219,12 @@ Results: multicast 10/10 each way; build chain rc=0, 9 packages, lxml 2030 tests
 - Linux, libxml2 2.15.3 built `--with-legacy` + lxml 6.2.1: no crash, valgrind clean, but the error reads `The XML document '(null)' ...`.
 - QNX gdb: SIGSEGV in `strlen` under `vsnprintf`. `xmlSchematronParse()` passes a NULL `ctxt->URL` to `%s` (two places, still in master). glibc prints `(null)`; QNX's libc doesn't.
 - Reported upstream with a two-line patch: https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1247. Commented on qnx-ports/aports#979.
+
+## 2026-12-13: QNX System Launch and Monitor (SLM) instead of supervise.py
+
+- `slm` is in the Quick Start image (`/proc/boot/slm`; the system runs its own on `/dev/slm-init`). qnxuser's sudo needs no password here (the `abuild` group's rule).
+- `demo/bedside/qnxsdc.slm.xml`: `rtcore` (waitfor `/dev/name/local/qnxsdc-vitals`, repair none), then `gateway` (depends on rtcore, repair restart). Both run as qnxuser (`SLM:user`). `run-qnx.sh` fills in paths and runs a second slm of our own: `sudo slm -n /dev/slm-qnxsdc -R 10/min`. SLM's default of 2 recoveries/min would refuse the third kill of the fault test.
+- Gotchas: SLM reopens a component's stdout on every restart, so the logs use `iomode="a"` (with `w` each restart truncated gateway.log); `run-qnx.sh` empties them at start. SIGTERM to our slm stops both components. Its messages (`Component 'gateway' (pid N) terminated by uncaught signal 9`) carry no timestamp, so `fault-report.py` matches them by the killed pid.
+- `fault-report.py` gained a whole-run check: the RT core's pid before the first kill equals its pid after the last.
+- Results on the guest (2 GB RAM): `fault-test.sh 3` under SLM 30/30 + RT core unchanged, `RESULT PASS` (`evidence/bedside/`); the same with `SUPERVISOR=python` (`evidence/bedside/supervise-fallback/`); `demo.sh --auto` `DEMO PASS`.
+- `.gitattributes`: evidence logs and the Pages HTML count as documentation for GitHub's language bar; scripts and sources are unchanged.

@@ -7,7 +7,10 @@ Research and demo use only. Not for clinical use.
 The log timestamps are only used to put events in order. Per the QNX licence, the report prints
 no OS timer or IPC timing: only what happened, as counts and pass/fail.
 
-    python3 fault-report.py <dir with kills.txt rtcore.log gateway.log consumer.jsonl>
+    python3 fault-report.py <dir with kills.txt rtcore.log gateway.log consumer.jsonl [slm.log rtcore-pids.txt]>
+
+With slm.log in the directory, the gateway was restarted by QNX's System Launch and Monitor
+(qnxsdc.slm.xml); without it, by the fallback supervise.py.
 """
 
 from __future__ import annotations
@@ -45,15 +48,20 @@ def main() -> int:
     gw = parse_log(d / 'gateway.log')
     cons = [json.loads(line) for line in (d / 'consumer.jsonl').read_text().splitlines() if line.startswith('{')]
     cons = [e for e in cons if 'mono' in e]
+    slm_log = d / 'slm.log'
+    slm = slm_log.read_text() if slm_log.exists() else None
+    pids = d / 'rtcore-pids.txt'
+    rt_pids = dict(line.split() for line in pids.read_text().splitlines() if line.strip()) if pids.exists() else {}
     kills = []
     for line in (d / 'kills.txt').read_text().splitlines():
         r, mono, rest = line.split(' ', 2)
         m = TS.match(rest)
         kills.append((int(r), float(mono), secs(*m.groups()[:4]), re.search(r'pid (\d+)', rest).group(1)))
 
+    who = 'SLM' if slm is not None else 'supervisor'
     checks = [
-        ('supervisor saw the gateway exit (SIGKILL)', 'exit'),
-        ('supervisor started a new gateway', 'spawn'),
+        (f'{who} saw the gateway exit (SIGKILL)', 'exit'),
+        (f'{who} started a new gateway', 'spawn'),
         ('new gateway publishing on SDC again', 'up'),
         ('RT core noticed the silent gateway, kept running', 'silent'),
         ('RT core served the new gateway', 'polling'),
@@ -66,11 +74,17 @@ def main() -> int:
     results = []
     print('Fault isolation: kill -9 of the SDC gateway while the tachycardia alarm is on')
     print('QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM) -> WSL2 Ubuntu consumer, same bridge')
+    print('Gateway restarted by: ' + ('QNX System Launch and Monitor (slm, qnxsdc.slm.xml)' if slm is not None
+                                       else 'supervise.py (fallback)'))
     print('Per the QNX licence, no OS timer or IPC timing is reported, only pass/fail.\n')
     for i, (r, mono, t_kill, pid) in enumerate(kills):
         t_next = kills[i + 1][2] if i + 1 < len(kills) else float('inf')
-        exit_ = first(gw, t_kill, lambda e: e[1] == 'supervise' and f'EXIT pid={pid}' in e[2])
-        spawn = first(gw, t_kill, lambda e: e[1] == 'supervise' and 'SPAWN' in e[2])
+        if slm is not None:  # SLM's own messages carry no timestamp: match the killed pid instead
+            exit_ = re.search(rf"Component 'gateway' \(pid {pid}\) terminated by uncaught signal 9\b", slm)
+            spawn = first(gw, t_kill, lambda e: e[1] == 'gateway' and re.match(r'START pid=(?!%s\b)\d+' % pid, e[2]))
+        else:
+            exit_ = first(gw, t_kill, lambda e: e[1] == 'supervise' and f'EXIT pid={pid}' in e[2])
+            spawn = first(gw, t_kill, lambda e: e[1] == 'supervise' and 'SPAWN' in e[2])
         up = first(gw, t_kill, lambda e: e[1] == 'gateway' and 'PROVIDER_UP' in e[2])
         silent = first(rt, t_kill, lambda e: 'GATEWAY SILENT' in e[2])
         polling = first(rt, t_kill, lambda e: 'GATEWAY POLLING again' in e[2])
@@ -100,7 +114,10 @@ def main() -> int:
     print(f'\n=== summary over {len(results)} kills')
     for label, key in checks:
         print(f'  {sum(x[key] for x in results)}/{len(results)}  {label}')
-    passed = bool(results) and all(all(x.values()) for x in results)
+    rt_same = bool(rt_pids) and rt_pids.get('before') == rt_pids.get('after')
+    if rt_pids:
+        print(f'  {"PASS" if rt_same else "FAIL"}  RT core: the same process before the first kill and after the last')
+    passed = bool(results) and all(all(x.values()) for x in results) and (rt_same or not rt_pids)
     print('\nRESULT', 'PASS' if passed else 'FAIL',
           f'({len(results)}/{len(results)} kills recovered; the local alarm never stopped or skipped a beat)'
           if passed else '')

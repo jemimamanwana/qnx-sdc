@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Fault-isolation test, run from WSL. Research and demo use only. Not for clinical use.
 #
-# 1. deploy + build on QNX, start the RT core (tachycardia from t=20 s) and the supervised gateway,
+# 1. deploy + build on QNX, start the RT core (tachycardia from t=20 s) and the SDC gateway under
+#    QNX's System Launch and Monitor (qnxsdc.slm.xml: restart the gateway on failure),
 # 2. start the WSL consumer with its WebSocket feed,
 # 3. once the consumer shows the alarm, kill -9 the gateway ROUNDS times, waiting for a full
 #    recovery (link connected + alarm on again) each time,
@@ -11,6 +12,7 @@
 # Per the QNX licence, the logs saved to evidence/ have their timestamps and timing fields removed.
 #
 #   bash demo/bedside/fault-test.sh [ROUNDS=3]
+#   SUPERVISOR=python OUT=/tmp/x bash demo/bedside/fault-test.sh 3   # fallback: supervise.py, no SLM
 set -e
 ROUNDS=${1:-3}
 QNX_IP=${QNX_IP:-192.168.77.114}
@@ -24,8 +26,8 @@ WORK=${WORK:-$HERE/../../_src/fault-work}; rm -rf "$WORK"; mkdir -p "$WORK"
 
 $SSH 'mkdir -p ~/work/demo/bedside'
 scp -q $O "$HERE/../qnx_compat.py" qnxuser@$QNX_IP:work/demo/
-scp -q $O "$HERE"/{rtcore.cpp,vitals.h,gateway.py,supervise.py,mdib.xml,run-qnx.sh} qnxuser@$QNX_IP:work/demo/bedside/
-$SSH 'cd ~/work/demo/bedside && /usr/bin/clang++ -O2 -std=c++17 -Wall -Wextra -o rtcore rtcore.cpp -lslog2 && sh run-qnx.sh start --cycle 600 --tachy-at 20 --tachy-for 300'
+scp -q $O "$HERE"/{rtcore.cpp,vitals.h,gateway.py,supervise.py,qnxsdc.slm.xml,mdib.xml,run-qnx.sh} qnxuser@$QNX_IP:work/demo/bedside/
+$SSH 'cd ~/work/demo/bedside && /usr/bin/clang++ -O2 -std=c++17 -Wall -Wextra -o rtcore rtcore.cpp -lslog2 && SUPERVISOR='"${SUPERVISOR:-slm}"' sh run-qnx.sh start --cycle 600 --tachy-at 20 --tachy-for 300'
 
 "$PY" "$HERE/consumer_ws.py" --ip 192.168.77.1 > "$WORK/consumer.jsonl" 2>"$WORK/consumer.err" &
 CPID=$!
@@ -50,6 +52,8 @@ RECOVERED='any(e.get("type")=="link" and e.get("state")=="lost" for e in ev) and
 echo "waiting for the consumer to see the tachycardia alarm..."
 wait_for "$ALARM_ON" 0 90
 sleep 5
+RTPID='pidin -F "%a %N" | awk '"'"'$2 == "rtcore" {print $1}'"'"
+echo "before $($SSH "$RTPID")" > "$WORK/rtcore-pids.txt"
 : > "$WORK/kills.txt"
 for r in $(seq 1 "$ROUNDS"); do
     n=$(wc -l < "$WORK/consumer.jsonl")
@@ -64,6 +68,11 @@ sleep 2
 kill $CPID 2>/dev/null || true
 $SSH 'cat ~/work/logs/rtcore.log' > "$WORK/rtcore.log"
 $SSH 'cat ~/work/logs/gateway.log' > "$WORK/gateway.log"
+echo "after $($SSH "$RTPID")" >> "$WORK/rtcore-pids.txt"
+if $SSH 'test -f /tmp/qnxsdc/slm.pid'; then
+    { $SSH 'cat ~/work/logs/slm.log'; echo '--- slmctl listall -v, before stop:'
+      $SSH 'sh ~/work/demo/bedside/run-qnx.sh status'; } > "$WORK/slm.log"
+fi
 $SSH 'sh ~/work/demo/bedside/run-qnx.sh stop' >/dev/null
 python3 "$HERE/fault-report.py" "$WORK" | sed "s/$(hostname)/host/g" | tee "$OUT/qnx805-fault-isolation.log"
 RESULT=${PIPESTATUS[0]}   # fault-report.py: 0 = PASS, 1 = FAIL
@@ -81,4 +90,5 @@ for line in open(sys.argv[1]):
             e.pop(k, None)
         print(json.dumps(e))
 EOF2
+[ -f "$WORK/slm.log" ] && sed "s/$(hostname)/host/g" "$WORK/slm.log" > "$OUT/qnx805-fault-isolation-slm.log"
 exit "$RESULT"
