@@ -26,7 +26,7 @@ How we use each component:
 
 | Component | Licence | What for | How | Files |
 |---|---|---|---|---|
-| [ifaddr](https://github.com/ifaddr/ifaddr) master `e1a1534` (Stefan C. Mueller) | MIT | sdc11073 uses it to find network adapters; on QNX it found no IP addresses | **patch**, MIT like ifaddr; sent upstream as [ifaddr/ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116) | `ports/ifaddr/patches/` |
+| [ifaddr](https://github.com/ifaddr/ifaddr) master `e1a1534` (Stefan C. Mueller) | MIT | sdc11073 uses it to find network adapters; on QNX it found no IP addresses | **patch**, MIT like ifaddr; merged upstream as [ifaddr/ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116) (f85bc7f), not yet released | `ports/ifaddr/patches/` |
 | [CPython](https://github.com/python/cpython) 3.14.0 (Python Software Foundation) | PSF-2.0 | asyncio fallback when `sysconf('SC_IOV_MAX')` returns -1 | **patch**, PSF-2.0 like CPython; reported as [python/cpython#163474](https://github.com/python/cpython/issues/163474) (fixed upstream by [python/cpython#163487](https://github.com/python/cpython/pull/163487)), packaged in [qnx-ports/aports#981](https://github.com/qnx-ports/aports/pull/981) | `ports/python3/` |
 | [ifaddr](https://github.com/ifaddr/ifaddr) 0.2.0 release (Stefan C. Mueller) | MIT | the same fix for the 0.2.0 release, for an aports package (`sockaddr` layout only; 0.2.0 has no `IFF_MULTICAST` code) | **patch**, MIT like ifaddr | `ports/aports/extra/python3-ifaddr/qnx-sockaddr-layout.patch` |
 | [sdc11073](https://github.com/Draegerwerk/sdc11073) 3.0.0 (Drägerwerk) | MIT | build with hatchling, since `uv_build` isn't packaged for QNX | **patch** to `pyproject.toml` only, MIT like sdc11073 | `ports/aports/extra/python3-sdc11073/hatchling-build.patch` |

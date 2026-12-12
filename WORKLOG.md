@@ -237,3 +237,8 @@ Results: multicast 10/10 each way; build chain rc=0, 9 packages, lxml 2030 tests
 - `resmgr_attach` of a pathname needs `PROCMGR_AID_PATHSPACE`; as plain qnxuser it fails with EPERM (rtcore logs `WARN no /dev/bedside` and runs on). SLM grants it with `<SLM:ability>pathspace,nonroot,allow</SLM:ability>` (the `on -A` syntax); rtcore drops it with `procmgr_ability(... DENY|LOCK|PATHSPACE ...)` after `name_attach`.
 - Order: `/dev/bedside` first, then `name_attach`, so SLM's existing `waitfor` on `/dev/name/local/qnxsdc-vitals` still gates the gateway and implies both files exist.
 - `fault-test.sh` reads `/dev/bedside/alarm` before each kill, straight after it (same QNX shell), when the consumer sees the link drop, and after recovery. Under SLM: 12/12 `ACTIVE`, 33/33 checks, `RESULT PASS` (`evidence/bedside/`). `demo.sh` scene 4 shows the files before the kill and the alarm file right after it; `--auto` passes.
+
+## 2026-12-13: ifaddr#116 merged; README consistency pass
+
+- Asked on ifaddr#116 for the first-time-contributor CI run to be approved; maintainer @jstasiak merged it (f85bc7f). Not in a release yet (latest 0.2.0), so the aports recipe keeps its one-line patch for now.
+- README: a "For judges" section (film slot, no-install links, criteria-to-files table, exact rerun commands). Fixed: the stale upstream date and ifaddr status, the CPython wording (one fix is by others, not us), chrony's licence (GPL-2.0-or-later, as in THIRD_PARTY_NOTICES), the redaction wording, and the history scan (re-run: 196 blobs, no ELF, image, SDP or key files).

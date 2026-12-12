@@ -2,18 +2,64 @@
 
 The operating room's interoperability standard, running on the OS inside the operating room's devices.
 
+**▶ Film (3 min):** *link coming soon.* &nbsp;·&nbsp; **[Project site](https://jemimamanwana.github.io/qnx-sdc/)** &nbsp;·&nbsp; **[Codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/)** &nbsp;·&nbsp; **[For judges](#for-judges)**
+
 > **Research and demo use only. Not for clinical use.** (sdc11073 and lxml carry the same caveat.)
 
 **Status (2026-12-13):** the bedside monitor runs end to end.
 - A real-time core on QNX 8.0.5 (SCHED_FIFO, timer pulses, slog2) owns the vitals and the tachycardia alarm.
 - The core also serves its state as read-only files, `/dev/bedside/vitals` and `/dev/bedside/alarm` (a QNX resource manager), so anyone on the device can `cat` it without the network.
-- A separate SDC gateway process publishes them with an unmodified Dräger `sdc11073` provider.
+- A separate SDC gateway process publishes the vitals and the alarm with an unmodified Dräger `sdc11073` provider.
 - A consumer on Linux feeds a web dashboard over WebSocket.
 - QNX's System Launch and Monitor (SLM) starts the real-time core, then the gateway, and restarts the gateway if it dies. If the gateway is `kill -9`ed, the local alarm doesn't miss a beat, SLM restarts the gateway, and the consumer reconnects by itself: 3/3 kills recovered (`evidence/bedside/`).
 
 Try it yourself: **[the codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/)** ([Markdown](docs/codelab.md)) goes from a fresh QNX SDP install to this demo in about 90 minutes.
 
 **Per the QNX licence, this repo publishes no QNX timer or IPC timing.** Results are counts and pass/fail.
+
+## For judges
+
+Everything below links straight to the file. Nothing needs installing to read it.
+
+**Look, no install**
+- **The film** (3 min): *link coming soon*. It shows the same six scenes as `demo/demo.sh`.
+- **[The project site](https://jemimamanwana.github.io/qnx-sdc/):** what it is, the architecture, and the results.
+- **[`evidence/`](evidence/):** the logs from QNX 8.0.5 behind every claim. Start with [`evidence/bedside/qnx805-fault-isolation.log`](evidence/bedside/qnx805-fault-isolation.log).
+- **[The codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/):** every step we took, with the output you should see at each checkpoint.
+
+**The judging criteria, mapped to files**
+
+| Criterion | Where to look | What it shows |
+|---|---|---|
+| Technological implementation | [`demo/bedside/rtcore.cpp`](demo/bedside/rtcore.cpp), [`demo/bedside/qnxsdc.slm.xml`](demo/bedside/qnxsdc.slm.xml), [`ports/aports/`](ports/aports/), [QNX evidence](#qnx-evidence) | A C++ real-time core that uses QNX itself: message passing, timer pulses, `SCHED_FIFO`, slog2, a resource manager (`/dev/bedside`) and SLM. lxml, ifaddr and sdc11073 are packaged with qnx-ports' `abuild`, natively on QNX 8.0.5: 2030 lxml tests pass. The fault test passes 33/33 |
+| Design | [`demo/demo.sh`](demo/demo.sh), [`demo/dashboard/index.html`](demo/dashboard/index.html), [`demo/bedside/run-qnx.sh`](demo/bedside/run-qnx.sh), [the codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/) | A complete product path: one command starts the device (`run-qnx.sh start`), a live dashboard runs on another machine, a six-scene demo ends with `DEMO PASS`, and a 90-minute codelab goes from a fresh install to this demo |
+| Potential impact | [Why QNX for this](#why-qnx-for-this), [upstream contributions](#upstream-contributions) | IEEE 11073 SDC is the open standard for connecting devices in the operating room and at the bedside. QNX runs inside such devices. Here, the alarm keeps working while the network side is killed. Everything QNX was missing went upstream, so others can `apk add` it |
+| Innovation & AI creativity | [Why QNX for this](#why-qnx-for-this), [`demo/bedside/rtcore.cpp`](demo/bedside/rtcore.cpp) | The first run of Dräger's SDC stack on QNX that we know of. The real-time and network parts are separate processes, and the alarm is a file you can `cat`. We used an AI coding assistant; every upstream PR says so, and every result here was built and tested on the QNX guest |
+
+**Rerun everything.** With the setup from the [codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/) (steps 1–8) in place and the guest booted, two commands from WSL repeat the QNX results:
+```
+bash scripts/guest-clock.sh              # once per guest boot
+bash demo/demo.sh --auto                 # the six scenes; ends with DEMO PASS
+bash demo/bedside/fault-test.sh 3        # 3 × kill -9 under SLM; ends with RESULT PASS, writes evidence/bedside/
+```
+From nothing, these are the codelab's commands in order (each step's checkpoint is in the codelab):
+```
+sudo bash scripts/host-setup.sh                         # WSL: packages, bridge br-qnx (multicast)
+mkdir -p target/quickstart && cp -a --sparse=always ~/qnx800/images/qemu/qemu/. target/quickstart/
+bash scripts/run-quickstart.sh                          # boots QNX 8.0.5; prints the guest's address
+export QNX_IP=192.168.77.114
+bash scripts/qnx-buildhost-setup.sh $QNX_IP             # SSH key, abuild on the guest
+Q() { ssh -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 qnxuser@$QNX_IP ". ~/work/build-env.sh; $*"; }
+scp -r -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 ports/aports/extra/python3-lxml qnxuser@$QNX_IP:work/aports/extra/
+scp -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 ports/aports/build-chain.sh ports/aports/install-runtime.sh qnxuser@$QNX_IP:work/
+Q 'sh ~/work/build-chain.sh all'                        # lxml + the aiohttp chain, natively (about 30 min)
+scp -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 ports/ifaddr/patches/*.patch qnxuser@$QNX_IP:work/ifaddr.patch
+Q 'cd ~/work && git clone -q https://github.com/ifaddr/ifaddr.git ifaddr-master && cd ifaddr-master && git checkout -q e1a1534 && git apply ~/work/ifaddr.patch && sh ~/work/install-runtime.sh ~/work/ifaddr-master'
+bash scripts/guest-clock.sh
+python3 -m venv _src/venv-consumer && _src/venv-consumer/bin/pip install -q sdc11073==3.0.0
+Q 'echo qnxuser | sudo -S apk add -q qnx-libslog2-dev'
+bash demo/demo.sh --auto && bash demo/bedside/fault-test.sh 3
+```
 
 ## Verify in 10 minutes
 
@@ -48,18 +94,18 @@ Try it yourself: **[the codelab](https://jemimamanwana.github.io/qnx-sdc/codelab
 
 ## Upstream contributions
 
-Status checked on 12 December 2026.
+Status checked on 13 December 2026.
 
 | What | Where | Status |
 |---|---|---|
 | PR: `extra/python3-lxml` APKBUILD (lxml 6.2.1): builds on QNX 8.0.5, 2030 tests pass | qnx-ports/aports | [qnx-ports/aports#979](https://github.com/qnx-ports/aports/pull/979): open. @angterence requested changes; both are applied (`CYTHON_WITH_COVERAGE=`, no `-D_QNX_SOURCE`) and re-review is requested. A follow-up that drops `-fPIC` (branch `extra/python3-lxml-drop-fpic`, 2030 tests OK) opens once #981 is merged |
 | PR: `core/python3`: asyncio `SC_IOV_MAX` fallback + `CCSHARED="-fPIC"` (fixes #977) | qnx-ports/aports | [qnx-ports/aports#981](https://github.com/qnx-ports/aports/pull/981): open, under review. The maintainers' review agrees `CCSHARED` is the right fix for #977. The patch header references python/cpython#163474 and its upstream fix (python/cpython#163487, 3.14 backport #163544); the asyncio patch can be dropped once `python3` moves to a 3.14.x release that includes it |
-| PR: ifaddr: use the BSD `sockaddr` layout and `IFF_MULTICAST` on QNX (it found no IP addresses at all) | ifaddr | [ifaddr/ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116): open, no review yet (its CI is waiting for a maintainer to approve the run) |
+| PR: ifaddr: use the BSD `sockaddr` layout and `IFF_MULTICAST` on QNX (it found no IP addresses at all) | ifaddr | [ifaddr/ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116): **merged** by maintainer @jstasiak (f85bc7f). Not in a release yet: the latest is 0.2.0 |
 | Issue: asyncio breaks when `sysconf('SC_IOV_MAX')` returns -1 (QNX does), so every multi-buffer stream write fails | CPython | [python/cpython#163474](https://github.com/python/cpython/issues/163474): reported and diagnosed by us; **fixed upstream** in [python/cpython#163487](https://github.com/python/cpython/pull/163487) (written by @ThanhNguyxn07, merged by asyncio maintainer @asvetlov), backported to 3.14 ([#163544](https://github.com/python/cpython/pull/163544)) and 3.15 ([#163543](https://github.com/python/cpython/pull/163543)). Closed as completed |
 | Issue + PR: `configure.ac`: set `CCSHARED=-fPIC` on QNX (`Linux*\|GNU*\|QNX*)`), as the qnx-ports maintainers suggested; tested with `configure` on QNX 8.0.5 | CPython | [python/cpython#163493](https://github.com/python/cpython/issues/163493) (open), PR [python/cpython#163494](https://github.com/python/cpython/pull/163494): open, approved by @picnixz, labelled "awaiting merge" |
 | Issue: `python3` `sysconfig CCSHARED` is empty on QNX 8.0.5, so C extensions build without `-fPIC` | qnx-ports/aports | [qnx-ports/aports#977](https://github.com/qnx-ports/aports/issues/977): open, fixed by #981 |
 | Issue: Quick Start 8.0.5 lacks `getopt` and `date`, which `abuild-keygen`/`abuild-sign`/`abuild` need | qnx-ports/aports | [qnx-ports/aports#978](https://github.com/qnx-ports/aports/issues/978): open, no reply yet |
-| PR: `extra/python3-ifaddr` (ifaddr 0.2.0 + a one-line QNX patch until ifaddr#116 is released) | qnx-ports/aports | [qnx-ports/aports#988](https://github.com/qnx-ports/aports/pull/988): open. `abuild -r` OK, 1 passed, 1 skipped |
+| PR: `extra/python3-ifaddr` (ifaddr 0.2.0 + a one-line QNX patch, until a release includes ifaddr#116) | qnx-ports/aports | [qnx-ports/aports#988](https://github.com/qnx-ports/aports/pull/988): open. `abuild -r` OK, 1 passed, 1 skipped |
 | PR: `extra/python3-sdc11073` (sdc11073 3.0.0, built with hatchling) | qnx-ports/aports | [qnx-ports/aports#989](https://github.com/qnx-ports/aports/pull/989): open. Needs #988, #979 and @angterence's aiohttp PRs first. `abuild -r` OK; `check()` only imports, as the sdist has no tests. From apk alone, the smoke test passes 10/10 |
 | Issue: Schematron passes a NULL `ctxt->URL` to `%s` in two error messages. glibc prints `(null)`; QNX's libc crashes. This is the lxml test excluded in #979 | libxml2 | [GNOME/libxml2#1247](https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1247): reported, with root cause + suggested patch |
 | PR: this codelab on the QNX codelabs site | qnx/codelabs | [qnx/codelabs#138](https://github.com/qnx/codelabs/pull/138): open, no review yet |
@@ -125,7 +171,7 @@ bash demo/demo.sh                                            # or all of it, sce
 | `cat /dev/bedside/alarm` read `ACTIVE` before, during and after the kill | 3/3 |
 | RT core: the same process before the first kill and after the last | yes |
 
-`RESULT PASS`. The run under the fallback `supervise.py` passes the first 30 of these checks (`evidence/bedside/supervise-fallback/`). The saved logs keep the order of events but no timestamps: per the QNX licence, we publish no QNX timer or IPC timing.
+`RESULT PASS`. Under the fallback `supervise.py`, every check passes too, except the `/dev/bedside` one, which is reported n/a: nothing gives rtcore the pathspace ability there (`evidence/bedside/supervise-fallback/`). The saved logs keep the order of events but no timestamps: per the QNX licence, we publish no QNX timer or IPC timing.
 
 ## We depend on unmerged work by @angterence
 
@@ -159,16 +205,16 @@ A bedside monitor has one job that must never stop (alarm on a dangerous heart r
 - **Priorities.** The core runs `SCHED_FIFO` at priority 30, above every normal process (10), with no root needed. With message-passing priority inheritance, the core handles a low-priority gateway's request at the gateway's priority, so the network side can't borrow the alarm's priority.
 - **System Launch and Monitor.** QNX's own SLM starts the components in order and restarts the gateway when it dies (`demo/bedside/qnxsdc.slm.xml`). The core is set to `<SLM:repair>none</SLM:repair>` on purpose: if it ever died, that should be visible, not hidden by a quiet restart. Evidence: SLM logged each `kill -9` (`terminated by uncaught signal 9`) and restarted the gateway 3/3 times; each new gateway published on SDC again, the Linux consumer reconnected by itself with the alarm still on, and the core's process never changed. `supervise.py` stays as a documented fallback.
 - **Resource managers.** In QNX, a file is just a server that answers messages. A few dozen lines of `iofunc` code make the core's alarm state a file that any process, or a nurse at a shell, can `cat`, with Unix permissions (`0444`). Evidence: 12/12 reads said `ACTIVE`, before, during and after every `kill -9` of the gateway.
-- **POSIX and a native toolchain.** Dräger's `sdc11073` runs unmodified on QNX 8.0; what it needed (lxml, ifaddr, two CPython fixes) we built natively with qnx-ports' `abuild` and sent upstream.
+- **POSIX and a native toolchain.** Dräger's `sdc11073` runs unmodified on QNX 8.0; what it needed we built natively with qnx-ports' `abuild` and reported or sent upstream: lxml, ifaddr and sdc11073 packages, the ifaddr fix (merged), and two CPython issues. One is fixed upstream by others; the other is our PR, approved.
 
 ## License compliance
 
-- **QNX licence (4.6(i)):** per the QNX licence and the organisers' guidance, this repo publishes no QNX timer or IPC timing: only counts, pass/fail and settings (such as the 100 ms timer period and priority 30). Raw logs have timing values replaced by `[redacted]`.
+- **QNX licence (4.6(i)):** per the QNX licence and the organisers' guidance, this repo publishes no QNX timer or IPC timing: only counts, pass/fail and settings (such as the 100 ms timer period and priority 30). In the logs, timing values are replaced by `[redacted]` or removed.
 - **Our code** is GPL-3.0-or-later (`LICENSE`). Every file carries an SPDX header, or is covered by `REUSE.toml`, and `reuse lint` passes (REUSE 3.3). Files adapted from sdc11073 stay MIT, with Dräger's notice at the top. Our patches keep their upstream's licence: MIT for ifaddr, PSF-2.0 for CPython. The full list, with what we copy, adapt, patch or only depend on, is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - **GPL-3.0 compatibility:** every library our code imports is under a GPL-3.0-compatible licence: MIT, BSD-3-Clause, X11, ZPL-2.0, ElementTree, Apache-2.0 or PSF-2.0.
 - **chrony (GPL-2.0-or-later) and BusyBox (GPL-2.0-only)** are only installed or used on the QNX guest, from QNX's own package repo or image. We don't distribute them, and our code doesn't link them.
 - **@angterence's pull requests** are referenced and pinned by commit in `ports/aports/build-chain.sh`, not copied into this repo.
-- **QNX:** a non-commercial project, built under the QNX Everywhere licence (QNX SDP 8.0 and the 8.0.5 Quick Start image). **This repo contains no QNX SDP files, images or binaries.** We verified this on 2026-12-11 by scanning the tree and all 57 blobs in the git history: no ELF files, no `.ifs`, `.vmdk` or other image files, and no SDP headers or licence keys. Only paths are mentioned in docs and scripts.
+- **QNX:** a non-commercial project, built under the QNX Everywhere licence (QNX SDP 8.0 and the 8.0.5 Quick Start image). **This repo contains no QNX SDP files, images or binaries.** We verified this on 2026-12-13 by scanning the tree and all 196 blobs in the git history: no ELF files, no `.ifs`, `.vmdk` or other image files, and no SDP headers or licence keys. Only paths are mentioned in docs and scripts.
 
 **Trademarks.** QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG & Co. KGaA. IEEE 11073 is a standard of the IEEE. This project is not affiliated with or endorsed by them.
 
@@ -176,7 +222,7 @@ A bedside monitor has one job that must never stop (alarm on a dangerous heart r
 
 - [Dräger sdc11073](https://github.com/Draegerwerk/sdc11073) (MIT): the SDC stack on both ends. `demo/smoke/` is adapted from its tutorial, and `mdib.xml` is the tutorial's file; `demo/bedside/mdib.xml` follows its structure.
 - `demo/dashboard/index.html`: the web dashboard, by Jemima Manwana.
-- [chrony](https://chrony-project.org/) (GPL-2.0), from the QNX 8.0.5 package repo, keeps the guest clock right.
+- [chrony](https://chrony-project.org/) (GPL-2.0-or-later), from the QNX 8.0.5 package repo, keeps the guest clock right.
 - [lxml](https://lxml.de/) (BSD-3-Clause), [libxml2](https://gitlab.gnome.org/GNOME/libxml2) (MIT), [libxslt](https://gitlab.gnome.org/GNOME/libxslt) (X11), [ifaddr](https://github.com/ifaddr/ifaddr) (MIT), [aiohttp](https://github.com/aio-libs/aiohttp) (Apache-2.0).
 - [qnx-ports/aports](https://github.com/qnx-ports/aports): APKBUILD conventions, and the packages above.
 - This repository: GPL-3.0-or-later (`LICENSE`); third-party details in `THIRD_PARTY_NOTICES.md`.
