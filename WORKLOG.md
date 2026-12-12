@@ -207,3 +207,9 @@ Ran `docs/codelab.md` steps 1–10 on a fresh copy of the Quick Start image (2 G
 - `run-quickstart.sh` waits up to ~5 min (the first boot is slower) and prints the address when the guest is already running.
 - Step 6's checkpoint text now matches what `install-runtime.sh` prints.
 Results: multicast 10/10 each way; build chain rc=0, 9 packages, lxml 2030 tests OK; smoke test `RESULT PASS reports=10`; fault test 3/3, `RESULT PASS`; `demo.sh --auto` `DEMO PASS`.
+
+## 2026-12-12 (night): aports follow-ups prepared (not opened)
+
+- python3-lxml without `-fPIC` (follow-up to #979, for after #981 merges, as the maintainers suggested): `abuild -r` with python3-3.14.0-r6: rc=0, the extensions compile with `-fPIC` from `CCSHARED`, 2030 tests OK (`evidence/aports/`).
+- New recipes `python3-ifaddr` 0.2.0 (one-line QNX `sockaddr` patch until ifaddr#116 is released) and `python3-sdc11073` 3.0.0 (built with hatchling; `uv_build` isn't packaged for QNX). `abuild -r`: rc=0 for both; ifaddr's tests 1 passed, 1 skipped; sdc11073's sdist has no tests, so `check()` imports the provider, consumer and discovery modules. sdc11073 depends on @angterence's unmerged aiohttp PRs.
+- With only apk packages (no venv): `get_adapters()` finds `vtnet0`, and the SDC smoke test passes, `RESULT PASS reports=10`, `qnx_compat=[]` (`evidence/aports/qnx805-sdc11073-apk-smoke.log`).

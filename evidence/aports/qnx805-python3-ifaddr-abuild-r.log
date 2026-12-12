@@ -1,0 +1,132 @@
+>>> python3-ifaddr: Building extra/python3-ifaddr 0.2.0-r0 (using abuild 3.16.0_p2-r0) started Sat, 12 Dec 2026 18:59:50 +0000
+>>> python3-ifaddr: Validating /data/home/qnxuser/work/aports/extra/python3-ifaddr/APKBUILD...
+>>> python3-ifaddr: Analyzing dependencies...
+>>> python3-ifaddr: Installing for build: build-base python3 python3-gpep517 python3-setuptools python3-wheel python3-pytest
+(1/9) Installing python3-installer (0.7.0-r1)
+(2/9) Installing python3-gpep517 (19-r2)
+(3/9) Installing python3-iniconfig (2.3.0-r0)
+(4/9) Installing python3-pluggy (1.6.0-r0)
+(5/9) Installing python3-py (1.11.0-r0)
+(6/9) Installing python3-pygments (2.19.2-r0)
+(7/9) Installing python3-pytest (8.4.2-r0)
+(8/9) Installing .makedepends-python3-ifaddr (20261212.185951)
+(9/9) Installing python3-pygments-doc (2.19.2-r0)
+Executing busybox-1.36.1_p0-r1.trigger
+Executing man-db-2.13.1-r0.trigger
+OK: 3688.7 MiB in 663 packages
+>>> python3-ifaddr: Cleaning up srcdir
+>>> python3-ifaddr: Cleaning up pkgdir
+>>> python3-ifaddr: Cleaning up tmpdir
+>>> python3-ifaddr: Fetching https://files.pythonhosted.org/packages/source/i/ifaddr/ifaddr-0.2.0.tar.gz
+/var/cache/distfiles/ifaddr-0.2.0.tar.gz: OK
+/data/home/qnxuser/work/aports/extra/python3-ifaddr/qnx-sockaddr-layout.patch: OK
+>>> python3-ifaddr: Fetching https://files.pythonhosted.org/packages/source/i/ifaddr/ifaddr-0.2.0.tar.gz
+/var/cache/distfiles/ifaddr-0.2.0.tar.gz: OK
+/data/home/qnxuser/work/aports/extra/python3-ifaddr/qnx-sockaddr-layout.patch: OK
+>>> python3-ifaddr: Unpacking /var/cache/distfiles/ifaddr-0.2.0.tar.gz...
+>>> python3-ifaddr: qnx-sockaddr-layout.patch
+patching ifaddr/_shared.py
+gpep517 INFO Building wheel via backend setuptools.build_meta:__legacy__
+/usr/lib/python3.14/site-packages/setuptools/dist.py:759: SetuptoolsDeprecationWarning: License classifiers are deprecated.
+!!
+
+        ********************************************************************************
+        Please consider removing the following classifiers in favor of a SPDX license expression:
+
+        License :: OSI Approved :: MIT License
+
+        See https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license for details.
+        ********************************************************************************
+
+!!
+  self._finalize_license_expression()
+root INFO running bdist_wheel
+root INFO running build
+root INFO running build_py
+root INFO creating build/lib/ifaddr
+root INFO copying ifaddr/__init__.py -> build/lib/ifaddr
+root INFO copying ifaddr/_posix.py -> build/lib/ifaddr
+root INFO copying ifaddr/_win32.py -> build/lib/ifaddr
+root INFO copying ifaddr/netifaces.py -> build/lib/ifaddr
+root INFO copying ifaddr/test_ifaddr.py -> build/lib/ifaddr
+root INFO copying ifaddr/_shared.py -> build/lib/ifaddr
+root INFO copying ifaddr/py.typed -> build/lib/ifaddr
+root INFO installing to build/bdist.qnx-8.0.0-x86pc/wheel
+root INFO running install
+root INFO running install_lib
+root INFO creating build/bdist.qnx-8.0.0-x86pc/wheel
+root INFO creating build/bdist.qnx-8.0.0-x86pc/wheel/ifaddr
+root INFO copying build/lib/ifaddr/__init__.py -> build/bdist.qnx-8.0.0-x86pc/wheel/./ifaddr
+root INFO copying build/lib/ifaddr/_posix.py -> build/bdist.qnx-8.0.0-x86pc/wheel/./ifaddr
+root INFO copying build/lib/ifaddr/_win32.py -> build/bdist.qnx-8.0.0-x86pc/wheel/./ifaddr
+root INFO copying build/lib/ifaddr/netifaces.py -> build/bdist.qnx-8.0.0-x86pc/wheel/./ifaddr
+root INFO copying build/lib/ifaddr/test_ifaddr.py -> build/bdist.qnx-8.0.0-x86pc/wheel/./ifaddr
+root INFO copying build/lib/ifaddr/_shared.py -> build/bdist.qnx-8.0.0-x86pc/wheel/./ifaddr
+root INFO copying build/lib/ifaddr/py.typed -> build/bdist.qnx-8.0.0-x86pc/wheel/./ifaddr
+root INFO running install_egg_info
+root INFO running egg_info
+root INFO writing ifaddr.egg-info/PKG-INFO
+root INFO writing dependency_links to ifaddr.egg-info/dependency_links.txt
+root INFO writing top-level names to ifaddr.egg-info/top_level.txt
+root INFO reading manifest file 'ifaddr.egg-info/SOURCES.txt'
+root INFO reading manifest template 'MANIFEST.in'
+root INFO adding license file 'LICENSE.txt'
+root INFO writing manifest file 'ifaddr.egg-info/SOURCES.txt'
+root INFO Copying ifaddr.egg-info to build/bdist.qnx-8.0.0-x86pc/wheel/./ifaddr-0.2.0-py3.14.egg-info
+root INFO running install_scripts
+root INFO creating build/bdist.qnx-8.0.0-x86pc/wheel/ifaddr-0.2.0.dist-info/WHEEL
+wheel INFO creating '/data/home/qnxuser/work/aports/extra/python3-ifaddr/src/ifaddr-0.2.0/.dist/.tmp-k4eoau97/ifaddr-0.2.0-py3-none-any.whl' and adding 'build/bdist.qnx-8.0.0-x86pc/wheel' to it
+wheel INFO adding 'ifaddr/__init__.py'
+wheel INFO adding 'ifaddr/_posix.py'
+wheel INFO adding 'ifaddr/_shared.py'
+wheel INFO adding 'ifaddr/_win32.py'
+wheel INFO adding 'ifaddr/netifaces.py'
+wheel INFO adding 'ifaddr/py.typed'
+wheel INFO adding 'ifaddr/test_ifaddr.py'
+wheel INFO adding 'ifaddr-0.2.0.dist-info/licenses/LICENSE.txt'
+wheel INFO adding 'ifaddr-0.2.0.dist-info/METADATA'
+wheel INFO adding 'ifaddr-0.2.0.dist-info/WHEEL'
+wheel INFO adding 'ifaddr-0.2.0.dist-info/top_level.txt'
+wheel INFO adding 'ifaddr-0.2.0.dist-info/RECORD'
+root INFO removing build/bdist.qnx-8.0.0-x86pc/wheel
+gpep517 INFO The backend produced .dist/ifaddr-0.2.0-py3-none-any.whl
+ifaddr-0.2.0-py3-none-any.whl
+============================= test session starts ==============================
+platform qnx8 -- Python 3.14.0, pytest-8.4.2, pluggy-1.6.0
+rootdir: /data/home/qnxuser/work/aports/extra/python3-ifaddr/src/ifaddr-0.2.0
+configfile: pyproject.toml
+collected 2 items
+
+lib/python3.14/site-packages/ifaddr/test_ifaddr.py .s                    [100%]
+
+========================= 1 passed, 1 skipped in [redacted] =========================
+>>> python3-ifaddr: Entering fakeroot...
+>>> python3-ifaddr*: Running postcheck for python3-ifaddr
+>>> python3-ifaddr*: Preparing package python3-ifaddr...
+>>> python3-ifaddr*: Tracing dependencies...
+	python3
+	python3~3.14
+>>> python3-ifaddr*: Package size: 70.8 KB
+>>> python3-ifaddr*: Compressing data...
+tar: XATTR support is not available
+>>> python3-ifaddr*: Create checksum...
+>>> python3-ifaddr*: Create python3-ifaddr-0.2.0-r0.apk
+>>> python3-ifaddr: Build complete at Sat, 12 Dec 2026 19:00:23 +0000 elapsed time [redacted]
+>>> python3-ifaddr: Cleaning up srcdir
+>>> python3-ifaddr: Cleaning up pkgdir
+>>> python3-ifaddr: Cleaning up tmpdir
+>>> python3-ifaddr: Uninstalling dependencies...
+(1/9) Purging .makedepends-python3-ifaddr (20261212.185951)
+(2/9) Purging python3-gpep517 (19-r2)
+(3/9) Purging python3-installer (0.7.0-r1)
+(4/9) Purging python3-pytest (8.4.2-r0)
+(5/9) Purging python3-iniconfig (2.3.0-r0)
+(6/9) Purging python3-pluggy (1.6.0-r0)
+(7/9) Purging python3-py (1.11.0-r0)
+(8/9) Purging python3-pygments-doc (2.19.2-r0)
+(9/9) Purging python3-pygments (2.19.2-r0)
+Executing busybox-1.36.1_p0-r1.trigger
+Executing man-db-2.13.1-r0.trigger
+OK: 3669.7 MiB in 654 packages
+>>> python3-ifaddr: Updating the extra/x86_64 repository index...
+>>> python3-ifaddr: Signing the index...

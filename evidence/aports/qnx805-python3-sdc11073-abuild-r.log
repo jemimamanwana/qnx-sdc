@@ -1,0 +1,63 @@
+>>> python3-sdc11073: Building extra/python3-sdc11073 3.0.0-r0 (using abuild 3.16.0_p2-r0) started Sat, 12 Dec 2026 19:00:35 +0000
+>>> python3-sdc11073: Validating /data/home/qnxuser/work/aports/extra/python3-sdc11073/APKBUILD...
+>>> python3-sdc11073: Analyzing dependencies...
+>>> python3-sdc11073: Installing for build: build-base python3 python3-aiohttp python3-ifaddr python3-lxml python3-gpep517 python3-hatchling
+(1/9) Installing python3-ifaddr (0.2.0-r0)
+(2/9) Installing python3-installer (0.7.0-r1)
+(3/9) Installing python3-gpep517 (19-r2)
+(4/9) Installing python3-editables (0.5-r0)
+(5/9) Installing python3-pathspec (0.12.1-r0)
+(6/9) Installing python3-pluggy (1.6.0-r0)
+(7/9) Installing python3-trove-classifiers (2025.9.11.17-r0)
+(8/9) Installing python3-hatchling (1.31.0-r0)
+(9/9) Installing .makedepends-python3-sdc11073 (20261212.190037)
+Executing busybox-1.36.1_p0-r1.trigger
+OK: 3672.3 MiB in 663 packages
+>>> python3-sdc11073: Cleaning up srcdir
+>>> python3-sdc11073: Cleaning up pkgdir
+>>> python3-sdc11073: Cleaning up tmpdir
+>>> python3-sdc11073: Fetching https://files.pythonhosted.org/packages/source/s/sdc11073/sdc11073-3.0.0.tar.gz
+/var/cache/distfiles/sdc11073-3.0.0.tar.gz: OK
+/data/home/qnxuser/work/aports/extra/python3-sdc11073/hatchling-build.patch: OK
+>>> python3-sdc11073: Fetching https://files.pythonhosted.org/packages/source/s/sdc11073/sdc11073-3.0.0.tar.gz
+/var/cache/distfiles/sdc11073-3.0.0.tar.gz: OK
+/data/home/qnxuser/work/aports/extra/python3-sdc11073/hatchling-build.patch: OK
+>>> python3-sdc11073: Unpacking /var/cache/distfiles/sdc11073-3.0.0.tar.gz...
+>>> python3-sdc11073: hatchling-build.patch
+patching pyproject.toml
+gpep517 INFO Building wheel via backend hatchling.build
+gpep517 INFO The backend produced .dist/sdc11073-3.0.0-py3-none-any.whl
+sdc11073-3.0.0-py3-none-any.whl
+import OK
+>>> python3-sdc11073: Entering fakeroot...
+>>> python3-sdc11073*: Running postcheck for python3-sdc11073
+>>> python3-sdc11073*: Preparing package python3-sdc11073...
+>>> python3-sdc11073*: Tracing dependencies...
+	python3
+	python3-aiohttp
+	python3-ifaddr
+	python3-lxml
+	python3~3.14
+>>> python3-sdc11073*: Package size: 4.2 MB
+>>> python3-sdc11073*: Compressing data...
+tar: XATTR support is not available
+>>> python3-sdc11073*: Create checksum...
+>>> python3-sdc11073*: Create python3-sdc11073-3.0.0-r0.apk
+>>> python3-sdc11073: Build complete at Sat, 12 Dec 2026 19:00:54 +0000 elapsed time [redacted]
+>>> python3-sdc11073: Cleaning up srcdir
+>>> python3-sdc11073: Cleaning up pkgdir
+>>> python3-sdc11073: Cleaning up tmpdir
+>>> python3-sdc11073: Uninstalling dependencies...
+(1/9) Purging .makedepends-python3-sdc11073 (20261212.190037)
+(2/9) Purging python3-ifaddr (0.2.0-r0)
+(3/9) Purging python3-gpep517 (19-r2)
+(4/9) Purging python3-installer (0.7.0-r1)
+(5/9) Purging python3-hatchling (1.31.0-r0)
+(6/9) Purging python3-editables (0.5-r0)
+(7/9) Purging python3-pathspec (0.12.1-r0)
+(8/9) Purging python3-pluggy (1.6.0-r0)
+(9/9) Purging python3-trove-classifiers (2025.9.11.17-r0)
+Executing busybox-1.36.1_p0-r1.trigger
+OK: 3669.7 MiB in 654 packages
+>>> python3-sdc11073: Updating the extra/x86_64 repository index...
+>>> python3-sdc11073: Signing the index...

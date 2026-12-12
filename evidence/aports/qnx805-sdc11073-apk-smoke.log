@@ -1,0 +1,25 @@
+# python3-sdc11073 + python3-ifaddr from apk (no venv), system python3-3.14.0-r6, on QNX 8.0.5
+## adapters seen by sdc11073.network.get_adapters()
+[lo0: 127.0.0.1/8 (lo0), vtnet0: 192.168.77.114/24 (vtnet0)]
+## WSL consumer (demo/smoke/consumer.py)
+DISCOVERED epr=urn:uuid:ed8a1952-af5f-5521-bc6e-d0c0b29e808e xaddrs=['http://192.168.77.114:41583/ed8a1952af5f5521bc6ed0c0b29e808e']
+MATCH
+CONNECTED mdib_version=8 device=ThisDeviceType([('FriendlyName', SubElementListProperty datatype LocalizedStringType in subelement {http://docs.oasis-open.org/ws-dd/ns/dpws/2009/01}FriendlyName), ('FirmwareVersion', NodeStringProperty in sub-element {http://docs.oasis-open.org/ws-dd/ns/dpws/2009/01}FirmwareVersion), ('SerialNumber', NodeStringProperty in sub-element {http://docs.oasis-open.org/ws-dd/ns/dpws/2009/01}SerialNumber)])
+REPORT #1 {'numeric.ch1.vmd0': Decimal('7'), 'numeric.ch0.vmd0': Decimal('7'), 'numeric.ch0.vmd1': Decimal('7')}
+REPORT #2 {'numeric.ch1.vmd0': Decimal('8'), 'numeric.ch0.vmd0': Decimal('8'), 'numeric.ch0.vmd1': Decimal('8')}
+REPORT #3 {'numeric.ch1.vmd0': Decimal('9'), 'numeric.ch0.vmd0': Decimal('9'), 'numeric.ch0.vmd1': Decimal('9')}
+REPORT #4 {'numeric.ch1.vmd0': Decimal('10'), 'numeric.ch0.vmd0': Decimal('10'), 'numeric.ch0.vmd1': Decimal('10')}
+REPORT #5 {'numeric.ch1.vmd0': Decimal('11'), 'numeric.ch0.vmd0': Decimal('11'), 'numeric.ch0.vmd1': Decimal('11')}
+REPORT #6 {'numeric.ch1.vmd0': Decimal('12'), 'numeric.ch0.vmd0': Decimal('12'), 'numeric.ch0.vmd1': Decimal('12')}
+REPORT #7 {'numeric.ch1.vmd0': Decimal('13'), 'numeric.ch0.vmd0': Decimal('13'), 'numeric.ch0.vmd1': Decimal('13')}
+REPORT #8 {'numeric.ch1.vmd0': Decimal('14'), 'numeric.ch0.vmd0': Decimal('14'), 'numeric.ch0.vmd1': Decimal('14')}
+REPORT #9 {'numeric.ch1.vmd0': Decimal('15'), 'numeric.ch0.vmd0': Decimal('15'), 'numeric.ch0.vmd1': Decimal('15')}
+REPORT #10 {'numeric.ch1.vmd0': Decimal('16'), 'numeric.ch0.vmd0': Decimal('16'), 'numeric.ch0.vmd1': Decimal('16')}
+RESULT PASS reports=10
+## QNX provider (system python3, packages from apk)
+python3-aiohttp-3.14.5-r0
+python3-ifaddr-0.2.0-r0
+python3-lxml-6.2.1-r0
+python3-sdc11073-3.0.0-r0
+PROVIDER_UP epr=urn:uuid:ed8a1952-af5f-5521-bc6e-d0c0b29e808e adapter=vtnet0 metrics=3 qnx_compat=[]
+PROVIDER_DOWN updates=44

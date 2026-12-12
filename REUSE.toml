@@ -29,3 +29,23 @@ path = "ports/aports/extra/python3-lxml/APKBUILD"
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["Alpine Linux py3-lxml contributors (Francesco Colista, Jakub Jirutka)", "2026 Jemima Manwana"]
 SPDX-License-Identifier = "LicenseRef-aports-recipe"
+
+# Our package recipes for qnx-ports/aports (written for this project).
+[[annotations]]
+path = ["ports/aports/extra/python3-ifaddr/APKBUILD", "ports/aports/extra/python3-sdc11073/APKBUILD"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Jemima Manwana"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Patches keep their upstream's licence: ifaddr (Stefan C. Mueller) and sdc11073 (Draegerwerk), both MIT.
+[[annotations]]
+path = "ports/aports/extra/python3-ifaddr/qnx-sockaddr-layout.patch"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Stefan C. Mueller", "2026 Jemima Manwana"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "ports/aports/extra/python3-sdc11073/hatchling-build.patch"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["Draegerwerk AG & Co. KGaA", "2026 Jemima Manwana"]
+SPDX-License-Identifier = "MIT"

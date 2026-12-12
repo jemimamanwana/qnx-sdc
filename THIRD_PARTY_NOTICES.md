@@ -28,6 +28,8 @@ How we use each component:
 |---|---|---|---|---|
 | [ifaddr](https://github.com/ifaddr/ifaddr) master `e1a1534` (Stefan C. Mueller) | MIT | sdc11073 uses it to find network adapters; on QNX it found no IP addresses | **patch**, MIT like ifaddr; sent upstream as [ifaddr/ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116) | `ports/ifaddr/patches/` |
 | [CPython](https://github.com/python/cpython) 3.14.0 (Python Software Foundation) | PSF-2.0 | asyncio fallback when `sysconf('SC_IOV_MAX')` returns -1 | **patch**, PSF-2.0 like CPython; reported as [python/cpython#163474](https://github.com/python/cpython/issues/163474) (fixed upstream by [python/cpython#163487](https://github.com/python/cpython/pull/163487)), packaged in [qnx-ports/aports#981](https://github.com/qnx-ports/aports/pull/981) | `ports/python3/` |
+| [ifaddr](https://github.com/ifaddr/ifaddr) 0.2.0 release (Stefan C. Mueller) | MIT | the same fix for the 0.2.0 release, for an aports package (`sockaddr` layout only; 0.2.0 has no `IFF_MULTICAST` code) | **patch**, MIT like ifaddr | `ports/aports/extra/python3-ifaddr/qnx-sockaddr-layout.patch` |
+| [sdc11073](https://github.com/Draegerwerk/sdc11073) 3.0.0 (Drägerwerk) | MIT | build with hatchling, since `uv_build` isn't packaged for QNX | **patch** to `pyproject.toml` only, MIT like sdc11073 | `ports/aports/extra/python3-sdc11073/hatchling-build.patch` |
 
 ## Build recipes
 
@@ -35,6 +37,7 @@ How we use each component:
 |---|---|---|---|---|
 | Alpine Linux `py3-lxml` APKBUILD (Francesco Colista, Jakub Jirutka) | not stated by alpinelinux/aports or qnx-ports/aports; see `LICENSES/LicenseRef-aports-recipe.txt` | Base for our QNX recipe for lxml | **recipe** derived from Alpine's, credited in its header; sent upstream as [qnx-ports/aports#979](https://github.com/qnx-ports/aports/pull/979) | `ports/aports/extra/python3-lxml/APKBUILD` |
 | @angterence's open qnx-ports/aports PRs [#957](https://github.com/qnx-ports/aports/pull/957), [#956](https://github.com/qnx-ports/aports/pull/956), [#949](https://github.com/qnx-ports/aports/pull/949), [#966](https://github.com/qnx-ports/aports/pull/966), [#962](https://github.com/qnx-ports/aports/pull/962), [#963](https://github.com/qnx-ports/aports/pull/963), [#954](https://github.com/qnx-ports/aports/pull/954), [#953](https://github.com/qnx-ports/aports/pull/953) | as their recipes | Recipes for the aiohttp stack | **referenced and pinned by commit, not copied**: `ports/aports/build-chain.sh` fetches them at build time and applies two small documented `sed` fixes | `ports/aports/build-chain.sh` |
+| Our recipes for `python3-ifaddr` and `python3-sdc11073` | GPL-3.0-or-later (ours) | QNX packages, so `apk add python3-sdc11073` gives a working SDC stack | **recipe**, written for this project in qnx-ports' conventions | `ports/aports/extra/python3-ifaddr/`, `ports/aports/extra/python3-sdc11073/` |
 
 ## Runtime and build dependencies (nothing of theirs in this repo)
 
