@@ -29,7 +29,7 @@ $SSH 'cd ~/work/demo/bedside && /usr/bin/clang++ -O2 -std=c++17 -Wall -Wextra -o
 
 "$PY" "$HERE/consumer_ws.py" --ip 192.168.77.1 > "$WORK/consumer.jsonl" 2>"$WORK/consumer.err" &
 CPID=$!
-trap "kill $CPID 2>/dev/null" EXIT
+trap "kill $CPID 2>/dev/null || true" EXIT   # the consumer may already be gone
 
 wait_for() {  # wait_for <python-expr over the list of consumer events after line N> <N> <timeout>
     local expr=$1 from=$2 deadline=$((SECONDS + $3))
@@ -66,6 +66,7 @@ $SSH 'cat ~/work/logs/rtcore.log' > "$WORK/rtcore.log"
 $SSH 'cat ~/work/logs/gateway.log' > "$WORK/gateway.log"
 $SSH 'sh ~/work/demo/bedside/run-qnx.sh stop' >/dev/null
 python3 "$HERE/fault-report.py" "$WORK" | sed "s/$(hostname)/host/g" | tee "$OUT/qnx805-fault-isolation.log"
+RESULT=${PIPESTATUS[0]}   # fault-report.py: 0 = PASS, 1 = FAIL
 # Saved logs keep the order of events only: no timestamps or durations.
 for f in rtcore.log gateway.log; do
     sed -E "s/$(hostname)/host/g; s/^[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3} //; s/^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:,]+ - //; s/ (startup|imports)=[0-9.]+s//g" \
@@ -80,3 +81,4 @@ for line in open(sys.argv[1]):
             e.pop(k, None)
         print(json.dumps(e))
 EOF2
+exit "$RESULT"

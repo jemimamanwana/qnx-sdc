@@ -37,6 +37,21 @@ Try it yourself: **[the codelab](docs/codelab.md)** goes from a fresh QNX SDP in
 
 Until #981 is merged, `demo/qnx_compat.py` applies the `SC_IOV_MAX` fallback at runtime. With the patched python3 it does nothing (`qnx_compat=[]` in the logs).
 
+## QNX evidence
+
+Every result below was produced on QNX 8.0.5 (Quick Start image, QEMU x86_64) and logged in `evidence/`. Per the QNX licence, results are counts and pass/fail only.
+
+| What we show | Evidence | Result |
+|---|---|---|
+| WS-Discovery multicast (239.255.255.250:3702) works both ways between QNX and Linux | `evidence/network/multicast-qnx805.log` | 10/10 received each way |
+| `python3-lxml` 6.2.1 builds natively with qnx-ports' `abuild` and passes its test suite | `evidence/lxml/qnx805-abuild-r-after-review.log` | build OK; 2030 tests, OK |
+| The one lxml test that crashes on QNX: deprecated non-ISO Schematron with an empty schema | `evidence/lxml/qnx805-abuild-r-first-run-segv.log` | SIGSEGV at test 1796/2036; excluded in `check()`, `lxml.isoschematron` still tested |
+| lxml tests run directly, outside `abuild` | `evidence/lxml/qnx805-lxml-tests-noschematron.log` | 2030 tests, OK |
+| `ifaddr` with our QNX patch finds the guest's addresses (unpatched: none) | `evidence/ifaddr/qnx805-ifaddr-patched.log` | `vtnet0` 192.168.77.114 found; upstream tests 2 passed, 1 skipped |
+| `python3` r6 (#981) builds; lxml then builds without its own `-fPIC`; the SDC provider needs no runtime workaround | `evidence/python3/qnx805-python3-r6-build-and-checks.log` | `abuild` rc=0; `qnx_compat=[]` |
+| Dräger `sdc11073` provider on QNX, consumer on Linux: discovery, GetMdib, WS-Eventing subscription | `evidence/sdc/qnx805-smoke-e2e.log` | 10/10 reports, `RESULT PASS` |
+| Bedside monitor: `kill -9` of the SDC gateway while the alarm is on | `evidence/bedside/qnx805-fault-isolation.log` | 3/3 kills recovered, 30/30 checks, `RESULT PASS` |
+
 ## Bedside monitor demo
 
 ```
@@ -59,6 +74,7 @@ bash scripts/guest-clock.sh                                  # once per boot: ch
 ssh qnxuser@192.168.77.114 'sh ~/work/demo/bedside/run-qnx.sh start'
 _src/venv-consumer/bin/python demo/bedside/consumer_ws.py    # then open http://localhost:8765/?ws=ws://localhost:8765
 bash demo/bedside/fault-test.sh 3                            # the kill -9 test, writes evidence/bedside/
+bash demo/demo.sh                                            # or all of it, scene by scene (--auto: no pauses)
 ```
 
 **Fault isolation** (`evidence/bedside/qnx805-fault-isolation.log`): 3 × `kill -9` of the gateway while the alarm was on, run on the guest with 2 GB RAM.

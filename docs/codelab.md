@@ -218,6 +218,8 @@ bash demo/bedside/fault-test.sh 3
 
 ✅ **Checkpoint:** every check says `PASS` and the run ends with `RESULT PASS (3/3 kills recovered; the local alarm never stopped or skipped a beat)`, as in `evidence/bedside/qnx805-fault-isolation.log`. The report gives pass/fail only: per the QNX licence, this repo publishes no QNX timer or IPC timing.
 
+> **The whole demo in one command.** `bash demo/demo.sh` runs steps 9 and 10 scene by scene and waits for Enter between scenes, which is handy for recording. `--auto` runs it straight through and ends with `DEMO PASS`.
+
 ## Clean up
 
 ```bash
