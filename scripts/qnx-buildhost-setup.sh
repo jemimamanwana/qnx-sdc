@@ -6,7 +6,7 @@
 #   scripts/qnx-buildhost-setup.sh [guest-ip]
 #
 # What it does on the guest (user qnxuser, default password qnxuser per QNX docs):
-#  1. installs our project SSH key for qnxuser
+#  1. creates the project SSH key (~/.ssh/qnxsdc_ed25519) if needed and installs it for qnxuser
 #  2. links busybox `date` and `getopt` into ~/bin: abuild calls `date`, abuild-sign and
 #     abuild-keygen call util-linux-style `getopt`; the image ships neither as a command
 #  3. creates an abuild signing key with openssl (abuild-keygen needs getopt) and trusts it in apk
@@ -14,11 +14,12 @@
 #  5. writes ~/work/build-env.sh with a PATH that includes /usr/bin (non-login ssh only has
 #     /proc/boot:/system/bin)
 set -euo pipefail
-IP=${1:-$(awk '/52:54:00:51:5d:c0/{print $3}' /var/lib/misc/dnsmasq.leases | tail -1)}
+IP=${1:-$(awk '$2=="52:54:00:51:5d:c0"' /var/lib/misc/dnsmasq.leases | sort -n | tail -1 | awk '{print $3}')}
 [ -n "$IP" ] || { echo "guest IP unknown; pass it as \$1"; exit 1; }
 H=qnxuser@$IP
 O=(-o UserKnownHostsFile=$HOME/.ssh/qnxsdc_known_hosts -o StrictHostKeyChecking=accept-new)
 KEY=$HOME/.ssh/qnxsdc_ed25519
+[ -f "$KEY" ] || { mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh" && ssh-keygen -q -t ed25519 -N "" -C qnx-sdc -f "$KEY"; }
 
 if ! ssh "${O[@]}" -i "$KEY" -o BatchMode=yes "$H" true 2>/dev/null; then
   AP=$(mktemp); printf '#!/bin/sh\necho qnxuser\n' > "$AP"; chmod 700 "$AP"

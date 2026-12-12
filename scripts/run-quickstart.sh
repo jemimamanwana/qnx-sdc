@@ -18,8 +18,10 @@ setsid nohup qemu-system-x86_64 -name quickstart -smp 4 --enable-kvm --cpu host 
   -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
   -display none -serial file:"$PWD/serial.log" -pidfile "$PWD/qemu.pid" \
   </dev/null >qemu.out 2>&1 &
-for i in $(seq 1 60); do
-  IP=$(awk -v m=$MAC '$2==m{print $3}' /var/lib/misc/dnsmasq.leases 2>/dev/null | tail -1)
+# The first boot of a fresh image takes longer (first-start checks), so wait up to ~5 min.
+# A fresh image gets a new lease for the same MAC: take the newest (latest expiry), not the last line.
+for i in $(seq 1 150); do
+  IP=$(awk -v m=$MAC '$2==m' /var/lib/misc/dnsmasq.leases 2>/dev/null | sort -n | tail -1 | awk '{print $3}')
   [ -n "$IP" ] && ping -c1 -W1 "$IP" >/dev/null 2>&1 && { echo "quickstart up at $IP"; exit 0; }
   sleep 2
 done
