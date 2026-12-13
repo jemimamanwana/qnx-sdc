@@ -72,6 +72,8 @@ footer{border-top:1px solid var(--rule);margin-top:2.5rem;padding:1.5rem 0 3rem;
   <h1>A standard medical-device network on QNX 8.0</h1>
   <p class="lede">Dräger's open-source IEEE 11073 SDC stack, running on QNX. The bedside alarm lives in its own real-time process, so it keeps going when the network side crashes.</p>
   <p class="caveat">Research and demo use only. Not for clinical use.</p>
+  <p>Networked alarm paths fail: FDA recalls show central stations missing bedside alarms (<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=107347">Philips IntelliVue 2012, Z-1134-2012</a>), alarms not reaching remote monitoring (<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=218630">Vital Sync 2026, Z-1557-2026</a>), and central stations stuck rebooting (<a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=216227">GE Carescape 2025, Z-0213-2026</a>). On QNX, the bedside alarm doesn't fail with them.</p>
+  <p><strong>Same crash: one process 6–7/10 ticks · QNX split 10/10.</strong></p>
 </div></header>
 
 <div class="col"><ul class="legend" aria-hidden="true"><li class="a">Alarm on QNX</li><li>SDC link</li><li class="k">kill -9 of the gateway</li></ul></div>
@@ -131,6 +133,10 @@ bash demo/demo.sh</pre>
       <tr><td>Alarm kept going during each kill, none missed</td><td class="s pass">3/3</td></tr>
       <tr><td><code>cat /dev/bedside/alarm</code> before, during and after each kill</td><td class="s pass">12/12 ACTIVE</td></tr>
       <tr><td>Real-time core never restarted: same process throughout</td><td class="s pass">Yes</td></tr>
+      <tr><td>The same <code>kill -9</code> with the alarm in the SDC provider's process (same alarm logic, same SLM restart): alarm ticks in the next 10</td><td class="s">6–7/10 (split: 10/10)</td></tr>
+      <tr><td>Chaos: 30 random faults on the gateway (<code>kill -9</code>, <code>SIGSEGV</code>, <code>SIGSTOP</code> then <code>SIGCONT</code>), no alarm tick missed</td><td class="s pass">30/30</td></tr>
+      <tr><td>The chaos checks fail on doctored logs</td><td class="s pass">7/7 caught</td></tr>
+      <tr><td>A client running as another user sends to the core: refused (<code>EPERM</code>), alarm unaffected. Same-user clients are still served.</td><td class="s pass">200/200 refused</td></tr>
       <tr><td>sdc11073 provider on QNX to a consumer on Linux</td><td class="s pass">10/10 reports</td></tr>
       <tr><td>WS-Discovery multicast, both directions</td><td class="s pass">10/10 each way</td></tr>
       <tr><td>lxml 6.2.1 built natively with <code>abuild</code></td><td class="s pass">2030 tests OK</td></tr>
@@ -167,7 +173,7 @@ bash demo/demo.sh</pre>
 
 <footer><div class="col">
   <p>qnx-sdc by Jemima Manwana, GPL-3.0-or-later. Research and demo use only, not for clinical use.</p>
-  <p>QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG &amp; Co. KGaA. IEEE 11073 is a standard of the IEEE. This project is not affiliated with or endorsed by them.</p>
+  <p>QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG &amp; Co. KGaA. IEEE 11073 is a standard of the IEEE. Philips, GE and Vital Sync are trademarks of their owners, named only to cite public FDA recall records. This project is not affiliated with or endorsed by them.</p>
 </div></footer>
 </body>
 </html>

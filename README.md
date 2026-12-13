@@ -8,12 +8,17 @@ Upstream: ifaddr fix **merged** ([ifaddr#116](https://github.com/ifaddr/ifaddr/p
 
 > **Research and demo use only. Not for clinical use.** (sdc11073 and lxml carry the same caveat.)
 
+Networked alarm paths fail: FDA recalls show central stations missing bedside alarms ([Philips IntelliVue 2012, Z-1134-2012](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=107347)), alarms not reaching remote monitoring ([Vital Sync 2026, Z-1557-2026](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=218630)), and central stations stuck rebooting ([GE Carescape 2025, Z-0213-2026](https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfRES/res.cfm?id=216227)). On QNX, the bedside alarm doesn't fail with them.
+
+**Same crash: one process 6–7/10 ticks · QNX split 10/10.** Kill the process that runs the SDC provider while the alarm is on. With the alarm in that same process, even with SLM restarting it, 3–4 of the next 10 alarm ticks are lost. With the QNX split, none are ([baseline](evidence/baseline/qnx805-baseline.log): 3 kills each, the same alarm logic and the same SLM restart on both sides).
+
 **Status (2026-12-13):** the bedside monitor runs end to end.
 - A real-time core on QNX 8.0.5 (SCHED_FIFO, timer pulses, slog2) owns the vitals and the tachycardia alarm.
 - The core also serves its state as read-only files, `/dev/bedside/vitals` and `/dev/bedside/alarm` (a QNX resource manager), so anyone on the device can `cat` it without the network.
 - A separate SDC gateway process publishes the vitals and the alarm with an unmodified Dräger `sdc11073` provider.
 - A consumer on Linux feeds a web dashboard over WebSocket.
 - QNX's System Launch and Monitor (SLM) starts the real-time core, then the gateway, and restarts the gateway if it dies. If the gateway is `kill -9`ed, the local alarm doesn't miss a beat, SLM restarts the gateway, and the consumer reconnects by itself: 3/3 kills recovered (`evidence/bedside/`).
+- Beyond `kill -9`: a seeded chaos test throws 30 faults at the gateway (`kill -9`, `SIGSEGV`, `SIGSTOP` then `SIGCONT`) and the alarm misses no tick. The core refuses messages from any user but the gateway's (`ConnectClientInfo`): a client running as another user gets `EPERM`.
 
 Try it yourself: **[the codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/)** ([Markdown](docs/codelab.md)) goes from a fresh QNX SDP install to this demo in about 90 minutes.
 
@@ -33,16 +38,19 @@ Everything below links straight to the file. Nothing needs installing to read it
 
 | Criterion | Where to look | What it shows |
 |---|---|---|
-| Technological implementation | [`demo/bedside/rtcore.cpp`](demo/bedside/rtcore.cpp), [`demo/bedside/qnxsdc.slm.xml`](demo/bedside/qnxsdc.slm.xml), [`ports/aports/`](ports/aports/), [QNX evidence](#qnx-evidence) | A C++ real-time core that uses QNX itself: message passing, timer pulses, `SCHED_FIFO`, slog2, a resource manager (`/dev/bedside`) and SLM. lxml, ifaddr and sdc11073 are packaged with qnx-ports' `abuild`, natively on QNX 8.0.5: 2030 lxml tests pass. The fault test passes 33/33 |
+| Technological implementation | [`demo/bedside/rtcore.cpp`](demo/bedside/rtcore.cpp), [`demo/bedside/qnxsdc.slm.xml`](demo/bedside/qnxsdc.slm.xml), [`ports/aports/`](ports/aports/), [QNX evidence](#qnx-evidence) | A C++ real-time core that uses QNX itself: message passing, timer pulses, `SCHED_FIFO`, slog2, a resource manager (`/dev/bedside`), a per-message sender check (`ConnectClientInfo`) and SLM. lxml, ifaddr and sdc11073 are packaged with qnx-ports' `abuild`, natively on QNX 8.0.5: 2030 lxml tests pass. The fault test passes 33/33; the 30-fault chaos test passes, and the checks catch 7/7 doctored logs |
 | Design | [`demo/demo.sh`](demo/demo.sh), [`demo/dashboard/index.html`](demo/dashboard/index.html), [`demo/bedside/run-qnx.sh`](demo/bedside/run-qnx.sh), [the codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/) | A complete product path: one command starts the device (`run-qnx.sh start`), a live dashboard runs on another machine, a six-scene demo ends with `DEMO PASS`, and a 90-minute codelab goes from a fresh install to this demo |
-| Potential impact | [Why QNX for this](#why-qnx-for-this), [upstream contributions](#upstream-contributions) | IEEE 11073 SDC is the open standard for connecting devices in the operating room and at the bedside. QNX runs inside such devices. Here, the alarm keeps working while the network side is killed. Everything QNX was missing went upstream, so others can `apk add` it |
-| Innovation & AI creativity | [Why QNX for this](#why-qnx-for-this), [`demo/bedside/rtcore.cpp`](demo/bedside/rtcore.cpp) | The first run of Dräger's SDC stack on QNX that we know of. Mixed criticality enforced by the OS: the safety path (`rtcore`) and the network stack (gateway) are separate processes, so the alarm survives the network side being killed (33/33). The alarm is a file a nurse can `cat` (`/dev/bedside/alarm`). Built with an AI coding assistant, disclosed in every upstream PR; every result was built and tested on the QNX guest |
+| Potential impact | [Why QNX for this](#why-qnx-for-this), [upstream contributions](#upstream-contributions) | Networked alarm paths fail in the field (the three FDA recalls at the top). IEEE 11073 SDC is the open standard for connecting devices in the operating room and at the bedside. QNX runs inside such devices. Here, the alarm keeps working while the network side is killed. Everything QNX was missing went upstream, so others can `apk add` it |
+| Innovation & AI creativity | [Why QNX for this](#why-qnx-for-this), [`demo/bedside/rtcore.cpp`](demo/bedside/rtcore.cpp) | The first run of Dräger's SDC stack on QNX that we know of. Mixed criticality enforced by the OS: the safety path (`rtcore`) and the network stack (gateway) are separate processes, so the alarm survives the network side being killed (33/33). After the same crash, one process keeps 6–7/10 alarm ticks; the QNX split keeps 10/10. The alarm is a file a nurse can `cat` (`/dev/bedside/alarm`). Built with an AI coding assistant, disclosed in every upstream PR; every result was built and tested on the QNX guest |
 
-**Rerun everything.** With the setup from the [codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/) (steps 1–8) in place and the guest booted, two commands from WSL repeat the QNX results:
+**Rerun everything.** With the setup from the [codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/) (steps 1–8) in place and the guest booted, these commands from WSL repeat the QNX results:
 ```
 bash scripts/guest-clock.sh              # once per guest boot
 bash demo/demo.sh --auto                 # the six scenes; ends with DEMO PASS
 bash demo/bedside/fault-test.sh 3        # 3 × kill -9 under SLM; ends with RESULT PASS, writes evidence/bedside/
+bash demo/bedside/chaos-test.sh 30       # 30 seeded faults: kill -9, SEGV, SIGSTOP/SIGCONT; then the doctored-log check
+bash demo/bedside/rogue-test.sh          # a client as another user is refused; the alarm carries on
+bash demo/baseline/baseline-test.sh 3    # the same crash with the alarm in one process; writes evidence/baseline/
 ```
 From nothing, these are the codelab's commands in order (each step's checkpoint is in the codelab):
 ```
@@ -66,18 +74,19 @@ bash demo/demo.sh --auto && bash demo/bedside/fault-test.sh 3
 ## Verify in 10 minutes
 
 1. **[Watch the demo](https://youtu.be/ankeIlB9QKM)** (3 min). `bash demo/demo.sh` runs the same six scenes on your machine.
-2. **Read the fault test** (2 min): [`evidence/bedside/qnx805-fault-isolation.log`](evidence/bedside/qnx805-fault-isolation.log). It records 3 × `kill -9` of the SDC gateway while the alarm is on: 33/33 checks `PASS`, including `cat /dev/bedside/alarm` reading `ACTIVE` before, during and after every kill, and the RT core still the same process at the end. The individual reads are in [`qnx805-fault-isolation-dev-bedside-alarm.txt`](evidence/bedside/qnx805-fault-isolation-dev-bedside-alarm.txt), and SLM's own record of the 3 kills is in [`qnx805-fault-isolation-slm.log`](evidence/bedside/qnx805-fault-isolation-slm.log).
+2. **Read the fault test** (2 min): [`evidence/bedside/qnx805-fault-isolation.log`](evidence/bedside/qnx805-fault-isolation.log). It records 3 × `kill -9` of the SDC gateway while the alarm is on: 33/33 checks `PASS`, including `cat /dev/bedside/alarm` reading `ACTIVE` before, during and after every kill, and the RT core still the same process at the end. The individual reads are in [`qnx805-fault-isolation-dev-bedside-alarm.txt`](evidence/bedside/qnx805-fault-isolation-dev-bedside-alarm.txt), and SLM's own record of the 3 kills is in [`qnx805-fault-isolation-slm.log`](evidence/bedside/qnx805-fault-isolation-slm.log). Then the [baseline](evidence/baseline/qnx805-baseline.log) (the same crash, alarm in one process: 6–7/10 ticks; split: 10/10), the [chaos test](evidence/bedside/qnx805-chaos.log) (30 faults) with its [doctored-log check](evidence/bedside/qnx805-chaos-doctored.log), and the [sender check](evidence/bedside/qnx805-rogue-client.log).
 3. **Read the key lines** (3 min) of [`demo/bedside/rtcore.cpp`](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp):
-   - [L268–273](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L268-L273): `SCHED_FIFO`, priority 30, no root needed
-   - [L284](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L284): `name_attach("qnxsdc-vitals")`, the channel the gateway connects to
-   - [L291–295](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L291-L295): a kernel timer that sends a pulse every 100 ms
-   - [L321](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L321): one `MsgReceive()` loop for both timer pulses and gateway requests
-   - [L354–357](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L354-L357): `GATEWAY SILENT`, where the core notices a dead gateway and carries on
-   - [L360](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L360): `ALARM ACTIVE`, the local alarm, once a second
-   - [L371](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L371): `MsgReply`, which never blocks on the client
-   - [L216–244](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L216-L244): the resource manager. `resmgr_attach` creates `/dev/bedside/vitals` and `/dev/bedside/alarm`, mode `0444`, served on their own priority-10 thread
-   - [L154–155](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L154-L155) and [L351](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L351): the RT loop publishes to those files with one lock-free atomic store, so a reader can never make it wait
-   - [L287](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L287): the pathspace ability is dropped once everything is attached
+   - [L273–278](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L273-L278): `SCHED_FIFO`, priority 30, no root needed
+   - [L289](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L289): `name_attach("qnxsdc-vitals")`, the channel the gateway connects to
+   - [L296–300](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L296-L300): a kernel timer that sends a pulse every 100 ms
+   - [L329](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L329): one `MsgReceive()` loop for both timer pulses and gateway requests
+   - [L362–365](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L362-L365): `GATEWAY SILENT`, where the core notices a dead gateway and carries on
+   - [L368](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L368): `ALARM ACTIVE`, the local alarm, once a second
+   - [L393](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L393): `MsgReply`, which never blocks on the client
+   - [L375–387](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L375-L387): the sender check. `ConnectClientInfo()` on every message; a sender that isn't the gateway's user gets `EPERM`
+   - [L221–249](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L221-L249): the resource manager. `resmgr_attach` creates `/dev/bedside/vitals` and `/dev/bedside/alarm`, mode `0444`, served on their own priority-10 thread
+   - [L159–160](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L159-L160) and [L359](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L359): the RT loop publishes to those files with one lock-free atomic store, so a reader can never make it wait
+   - [L292](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L292): the pathspace ability is dropped once everything is attached
 
    Then [`qnxsdc.slm.xml`](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/qnxsdc.slm.xml):
    - [L42](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/qnxsdc.slm.xml#L42) restarts the gateway.
@@ -131,6 +140,10 @@ Every result below was produced on QNX 8.0.5 (Quick Start image, QEMU x86_64) an
 | Bedside monitor: `kill -9` of the SDC gateway while the alarm is on; QNX SLM restarts it | `evidence/bedside/qnx805-fault-isolation.log`, `…-slm.log` | 3/3 kills recovered, 33/33 checks, RT core never restarted, `RESULT PASS` |
 | rtcore's resource manager: `cat /dev/bedside/alarm` before, during and after each `kill -9` | `evidence/bedside/qnx805-fault-isolation-dev-bedside-alarm.txt` | 12/12 reads `ACTIVE` |
 | The same test with the fallback supervisor, `supervise.py` (no SLM, so no `/dev/bedside`: that check is reported n/a) | `evidence/bedside/supervise-fallback/qnx805-fault-isolation.log` | 3/3 kills recovered, 30/30 checks, `RESULT PASS` |
+| Baseline: the same `kill -9` with the alarm and the SDC provider in one process (`demo/baseline/monolith.py`: the same alarm logic, the same SLM restart) vs the QNX split | `evidence/baseline/qnx805-baseline.log` | of the next 10 alarm ticks after each kill: one process 6–7/10, QNX split 10/10 (3 kills each) |
+| Chaos: 30 seeded faults on the gateway (7 × `kill -9`, 13 × `SIGSEGV`, 10 × `SIGSTOP` held, then `SIGCONT`) | `evidence/bedside/qnx805-chaos.log` | 30/30 recovered; every alarm tick present; `/dev/bedside/alarm` `ACTIVE` at every read; every hold really stopped (`pidin`); RT core never restarted; gateway publishing again at the end; `RESULT PASS` |
+| The chaos checks can fail: the same report on doctored copies of the logs | `evidence/bedside/qnx805-chaos-doctored.log` | 7/7 doctored copies caught (`FAIL`) |
+| Sender check: a client running as another user (`user1`) sends to the RT core while the alarm is on | `evidence/bedside/qnx805-rogue-client.log` | 200/200 refused (`EPERM`), no tick missed, `RESULT PASS`; the same client as `qnxuser` is served (the limitation) |
 
 ## Bedside monitor demo
 
@@ -144,7 +157,7 @@ QNX 8.0.5 (QEMU)                                                 WSL2 Ubuntu
                                          └─────────────────────┘
 ```
 
-- `demo/bedside/rtcore.cpp` owns the (simulated) vitals and the alarm: HR > 120/min for ≥ 2 s. It only ever replies to the gateway, so a hung or dead gateway can't block it.
+- `demo/bedside/rtcore.cpp` owns the (simulated) vitals and the alarm: HR > 120/min for ≥ 2 s. It only ever replies to the gateway, so a hung or dead gateway can't block it. It serves only the gateway's user: each message's sender is checked with `ConnectClientInfo()`, and anyone else gets `EPERM`.
 - rtcore is also a small **resource manager**: `/dev/bedside/vitals` (`HR=137 SpO2=96 NIBP=120/79`) and `/dev/bedside/alarm` (`ACTIVE` or `OK`), read-only, mode `0444`. They are served by their own thread at normal priority. The RT loop publishes to them with one lock-free atomic store, so a slow reader can't hold it up. Attaching a pathname needs the `pathspace` ability, which SLM gives this non-root process (`<SLM:ability>`). rtcore drops it as soon as it has attached. Started without it, as under `supervise.py`, rtcore logs a warning and runs on without the files.
 - `demo/bedside/gateway.py` reads snapshots over QNX message passing (`name_open` + `MsgSend` via ctypes) and publishes HR, SpO2, NIBP and the alarm in an SDC MDIB (`mdib.xml`).
 - `demo/bedside/qnxsdc.slm.xml` is the QNX System Launch and Monitor config. SLM starts `rtcore`, waits for its channel `/dev/name/local/qnxsdc-vitals`, then starts the gateway, and restarts the gateway whenever it dies (`<SLM:repair>restart</SLM:repair>`). `run-qnx.sh` runs our own `slm` instance through sudo, with `-n /dev/slm-qnxsdc -R 10/min`; both components run as `qnxuser`. `-R 10/min` raises SLM's default of 2 restarts a minute, because the fault test kills the gateway 3 times. **Fallback:** `SUPERVISOR=python sh run-qnx.sh start` uses `demo/bedside/supervise.py` instead, all as `qnxuser`. `run-qnx.sh` also falls back by itself, and says so, if `slm` is missing or sudo asks for a password.
@@ -175,6 +188,12 @@ bash demo/demo.sh                                            # or all of it, sce
 
 `RESULT PASS`. Under the fallback `supervise.py`, every check passes too, except the `/dev/bedside` one, which is reported n/a: nothing gives rtcore the pathspace ability there (`evidence/bedside/supervise-fallback/`). The saved logs keep the order of events but no timestamps: per the QNX licence, we publish no QNX timer or IPC timing.
 
+**Chaos test** (`evidence/bedside/qnx805-chaos.log`): 30 faults on the gateway from a seeded plan: `kill -9`, `SIGSEGV`, and `SIGSTOP` held, then `SIGCONT`. Checks: every once-a-second alarm tick present, `/dev/bedside/alarm` `ACTIVE` at every read, rtcore the same process throughout, each fault recovered, and the gateway publishing on SDC again at the end. During each hold, `pidin` must show the gateway really stopped (threads `STOPPED`, none `RUNNING` or `READY`; threads blocked in the kernel keep that state until they unblock). SLM restarts on death, not on a hang: a held gateway stays hung until `SIGCONT`, and its SDC output stops meanwhile. rtcore is unaffected, because `MsgReply()` never waits on the client. To show the checks can fail, the same report runs on 7 doctored copies of the logs (a tick deleted, a read changed to `OK`, a held thread shown `READY`, and so on): all 7 `FAIL` (`qnx805-chaos-doctored.log`).
+
+**Sender check** (`evidence/bedside/qnx805-rogue-client.log`): a client running as `user1` (uid 1001) opens the core's channel and sends 200 requests while the alarm is on: all 200 get `EPERM`, rtcore logs one `REFUSED` line, and the alarm, `/dev/bedside/alarm` and the gateway carry on. The same client run as `qnxuser` is served: rtcore and the gateway share that uid, so the check keeps other users out but can't tell two `qnxuser` processes apart.
+
+**Baseline** (`evidence/baseline/qnx805-baseline.log`): `demo/baseline/monolith.py` runs rtcore's alarm logic (copied line for line, with the rtcore line numbers in its comments) and the same `sdc11073` provider in one Python process, under SLM with the same restart. We kill it, and in a second run the split gateway, 3 times each, only while the alarm is on, at the same fixed point. Of the 10 alarm ticks that should follow each kill: one process 6–7/10, QNX split 10/10. On a restart the simulated patient carries on where it was, which is the fair choice for the monolith: it raises the alarm again as soon as it has seen 2 s of high heart rate. Without a restart, a dead process can't tick at all.
+
 ## We depend on unmerged work by @angterence
 
 The aiohttp stack that `sdc11073` needs is not in the QNX 8.0.5 package repo yet. We build it from **@angterence's open, unmerged pull requests** to qnx-ports/aports, pinned to their head commits (`ports/aports/build-chain.sh`). Thank you!
@@ -202,10 +221,11 @@ We skip their `check()` steps, because their test dependencies are in further un
 
 A bedside monitor has one job that must never stop (alarm on a dangerous heart rate) and one that is allowed to fail (talk to the network). QNX lets us keep those apart with the OS itself, not with care in one big program:
 
-- **Process isolation.** The alarm (`rtcore`, C++) and the SDC gateway (Python, `sdc11073`, lxml, aiohttp) are separate processes with separate address spaces. A crash anywhere in the large network stack can't corrupt the alarm's memory. Evidence: 3/3 `kill -9`s of the gateway, and the local alarm never stopped or skipped a beat.
+- **Process isolation.** The alarm (`rtcore`, C++) and the SDC gateway (Python, `sdc11073`, lxml, aiohttp) are separate processes with separate address spaces. A crash anywhere in the large network stack can't corrupt the alarm's memory. Evidence: 3/3 `kill -9`s of the gateway, and the local alarm never stopped or skipped a beat. The baseline puts the same alarm logic in the same process as the SDC provider: after the same `kill -9`, 6–7 of the next 10 ticks came, against 10 with the split.
+- **Sender identity from the kernel.** On every message, `ConnectClientInfo()` tells the core who sent it, with credentials the kernel vouches for; anyone but the gateway's user gets `EPERM`. **Limitation:** rtcore and the gateway both run as `qnxuser`, so this keeps other users out but can't tell two `qnxuser` processes apart. Evidence: a client running as `user1` sent 200 messages, all refused, and the alarm missed no tick; the same client as `qnxuser` was served.
 - **Message passing that can't stall the server.** The gateway asks for data with `MsgSend`; the core answers with `MsgReply`, which never waits on the client. If the client dies mid-call, the kernel cleans up and the reply just fails. Evidence: the core logged `GATEWAY SILENT` on every kill and kept running.
 - **Priorities.** The core runs `SCHED_FIFO` at priority 30, above every normal process (10), with no root needed. With message-passing priority inheritance, the core handles a low-priority gateway's request at the gateway's priority, so the network side can't borrow the alarm's priority.
-- **System Launch and Monitor.** QNX's own SLM starts the components in order and restarts the gateway when it dies (`demo/bedside/qnxsdc.slm.xml`). The core is set to `<SLM:repair>none</SLM:repair>` on purpose: if it ever died, that should be visible, not hidden by a quiet restart. Evidence: SLM logged each `kill -9` (`terminated by uncaught signal 9`) and restarted the gateway 3/3 times; each new gateway published on SDC again, the Linux consumer reconnected by itself with the alarm still on, and the core's process never changed. `supervise.py` stays as a documented fallback.
+- **System Launch and Monitor.** QNX's own SLM starts the components in order and restarts the gateway when it dies (`demo/bedside/qnxsdc.slm.xml`). The core is set to `<SLM:repair>none</SLM:repair>` on purpose: if it ever died, that should be visible, not hidden by a quiet restart. Evidence: SLM logged each `kill -9` (`terminated by uncaught signal 9`) and restarted the gateway 3/3 times; each new gateway published on SDC again, the Linux consumer reconnected by itself with the alarm still on, and the core's process never changed. `supervise.py` stays as a documented fallback. SLM restarts on death, not on a hang: in the chaos test, a `SIGSTOP`ped gateway stayed hung until `SIGCONT` and SLM restarted nothing, while the core, which only `MsgReply()`s, carried on (10/10 holds, no tick missed).
 - **Resource managers.** In QNX, a file is just a server that answers messages. A few dozen lines of `iofunc` code make the core's alarm state a file that any process, or a nurse at a shell, can `cat`, with Unix permissions (`0444`). Evidence: 12/12 reads said `ACTIVE`, before, during and after every `kill -9` of the gateway.
 - **POSIX and a native toolchain.** Dräger's `sdc11073` runs unmodified on QNX 8.0; what it needed we built natively with qnx-ports' `abuild` and reported or sent upstream: lxml, ifaddr and sdc11073 packages, the ifaddr fix (merged), and two CPython issues. One is fixed upstream by others; the other is our PR, approved.
 
@@ -218,7 +238,7 @@ A bedside monitor has one job that must never stop (alarm on a dangerous heart r
 - **@angterence's pull requests** are referenced and pinned by commit in `ports/aports/build-chain.sh`, not copied into this repo.
 - **QNX:** a non-commercial project, built under the QNX Everywhere licence (QNX SDP 8.0 and the 8.0.5 Quick Start image). **This repo contains no QNX SDP files, images or binaries.** We verified this on 2026-12-13 by scanning the tree and all 196 blobs in the git history: no ELF files, no `.ifs`, `.vmdk` or other image files, and no SDP headers or licence keys. Only paths are mentioned in docs and scripts.
 
-**Trademarks.** QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG & Co. KGaA. IEEE 11073 is a standard of the IEEE. This project is not affiliated with or endorsed by them.
+**Trademarks.** QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG & Co. KGaA. IEEE 11073 is a standard of the IEEE. Philips, GE and Vital Sync are trademarks of their owners, named only to cite public FDA recall records. This project is not affiliated with or endorsed by them.
 
 ## Credits and licences
 
