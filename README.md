@@ -2,7 +2,7 @@
 
 The operating room's interoperability standard, running on the OS inside the operating room's devices.
 
-**▶ Film (3 min):** *link coming soon.* &nbsp;·&nbsp; **[Project site](https://jemimamanwana.github.io/qnx-sdc/)** &nbsp;·&nbsp; **[Codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/)** &nbsp;·&nbsp; **[For judges](#for-judges)**
+**[▶ Film (3 min)](https://youtu.be/ankeIlB9QKM)** &nbsp;·&nbsp; **[Project site](https://jemimamanwana.github.io/qnx-sdc/)** &nbsp;·&nbsp; **[Codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/)** &nbsp;·&nbsp; **[For judges](#for-judges)**
 
 > **Research and demo use only. Not for clinical use.** (sdc11073 and lxml carry the same caveat.)
 
@@ -22,7 +22,7 @@ Try it yourself: **[the codelab](https://jemimamanwana.github.io/qnx-sdc/codelab
 Everything below links straight to the file. Nothing needs installing to read it.
 
 **Look, no install**
-- **The film** (3 min): *link coming soon*. It shows the same six scenes as `demo/demo.sh`.
+- **[The film](https://youtu.be/ankeIlB9QKM)** (3 min). It shows the same six scenes as `demo/demo.sh`.
 - **[The project site](https://jemimamanwana.github.io/qnx-sdc/):** what it is, the architecture, and the results.
 - **[`evidence/`](evidence/):** the logs from QNX 8.0.5 behind every claim. Start with [`evidence/bedside/qnx805-fault-isolation.log`](evidence/bedside/qnx805-fault-isolation.log).
 - **[The codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/):** every step we took, with the output you should see at each checkpoint.
@@ -63,7 +63,7 @@ bash demo/demo.sh --auto && bash demo/bedside/fault-test.sh 3
 
 ## Verify in 10 minutes
 
-1. **Watch the demo** (3 min). *Video: link coming soon.* Until then, `bash demo/demo.sh` runs the same six scenes on your machine.
+1. **[Watch the demo](https://youtu.be/ankeIlB9QKM)** (3 min). `bash demo/demo.sh` runs the same six scenes on your machine.
 2. **Read the fault test** (2 min): [`evidence/bedside/qnx805-fault-isolation.log`](evidence/bedside/qnx805-fault-isolation.log). It records 3 × `kill -9` of the SDC gateway while the alarm is on: 33/33 checks `PASS`, including `cat /dev/bedside/alarm` reading `ACTIVE` before, during and after every kill, and the RT core still the same process at the end. The individual reads are in [`qnx805-fault-isolation-dev-bedside-alarm.txt`](evidence/bedside/qnx805-fault-isolation-dev-bedside-alarm.txt), and SLM's own record of the 3 kills is in [`qnx805-fault-isolation-slm.log`](evidence/bedside/qnx805-fault-isolation-slm.log).
 3. **Read the key lines** (3 min) of [`demo/bedside/rtcore.cpp`](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp):
    - [L268–273](https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/bedside/rtcore.cpp#L268-L273): `SCHED_FIFO`, priority 30, no root needed
