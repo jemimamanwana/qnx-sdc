@@ -1,6 +1,6 @@
-slm: Component 'gateway' (pid 18272289) terminated by uncaught signal 9
-slm: Component 'gateway' (pid 18509853) terminated by uncaught signal 9
-slm: Component 'gateway' (pid 18714647) terminated by uncaught signal 9
+slm: Component 'gateway' (pid 7909407) terminated by uncaught signal 9
+slm: Component 'gateway' (pid 8151068) terminated by uncaught signal 9
+slm: Component 'gateway' (pid 8347676) terminated by uncaught signal 9
 --- slmctl listall -v, before stop:
-rtcore   /data/home/qnxuser/work/demo/bedside/rtcore   ACTIVE    INITIALIZED  18251807
-gateway  /data/home/qnxuser/work/venv-sdc/bin/python3  ACTIVE    INITIALIZED  18919440
+rtcore   /data/home/qnxuser/work/demo/bedside/rtcore   ACTIVE    INITIALIZED  7888929
+gateway  /data/home/qnxuser/work/venv-sdc/bin/python3  ACTIVE    INITIALIZED  8552476

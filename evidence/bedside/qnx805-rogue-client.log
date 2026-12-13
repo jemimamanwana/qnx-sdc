@@ -1,0 +1,17 @@
+Sender check: a client as a different user sends to the RT core while the alarm is on
+QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM); rtcore and the gateway run as qnxuser (uid 1000) under SLM
+Per the QNX licence, no OS timer or IPC timing is reported, only pass/fail.
+
+  PASS  a client as uid 1001 (not qnxuser) reached the core's channel (name_open ok)
+  PASS  all 200 of its MsgSends refused with EPERM, none served
+  PASS  rtcore logged REFUSED for it, once (uid 1001)
+  PASS  local ALARM ACTIVE line every second, none missed
+  PASS  local alarm never switched off
+  PASS  the gateway was still served (no GATEWAY SILENT)
+  PASS  cat /dev/bedside/alarm read ACTIVE before, during and after
+  PASS  RT core: the same process before and after
+
+  Limitation, shown on purpose: the same client run as qnxuser was served (5/5 accepted). rtcore and the gateway share a uid, so the check keeps
+  out other users only; it can't tell two qnxuser processes apart.
+
+RESULT PASS

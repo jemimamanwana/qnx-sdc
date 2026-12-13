@@ -1,14 +1,14 @@
-gateway START pid=18272289
+gateway START pid=7909407
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
 gateway ALARM OFF published (-)
 gateway ALARM ON  published (HR 134 > 120 for 2 s)
-gateway START pid=18509853
+gateway START pid=8151068
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
-gateway ALARM ON  published (HR 138 > 120 for 2 s)
-gateway START pid=18714647
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+gateway START pid=8347676
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
-gateway ALARM ON  published (HR 138 > 120 for 2 s)
-gateway START pid=18919440
+gateway ALARM ON  published (HR 137 > 120 for 2 s)
+gateway START pid=8552476
 gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
-gateway ALARM ON  published (HR 138 > 120 for 2 s)
-sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=52821, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 52821)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:52821/82e2a284c9cc423aa68d94b9afa25f58/subscr1 ident=[], my identifier=68f0b82f27104f28986fc5899eb9bf7a, expires=14.56, filter=['DescriptionModificationReport', 'WaveformStream', 'EpisodicMetricReport', 'EpisodicComponentReport', 'SystemErrorReport', 'EpisodicContextReport', 'EpisodicAlertReport', 'EpisodicOperationalStateReport'])
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ServerDisconnectedError('Server disconnected'): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:56551/47f8eba39ae14bdc9b57eae82e05d73b/subscr1 ident=[], my identifier=aa6ee1dab1da4825ad06a28a3d734e0e, expires=14.57, filter=['EpisodicMetricReport', 'SystemErrorReport', 'EpisodicComponentReport', 'EpisodicContextReport', 'DescriptionModificationReport', 'EpisodicAlertReport', 'WaveformStream', 'EpisodicOperationalStateReport'])

@@ -12,6 +12,9 @@
 //   the latest snapshot with MsgSend(). The core only MsgReply()s, so if the gateway hangs or is
 //   killed (kill -9), the core never blocks and the alarm carries on.
 // - The loop runs SCHED_FIFO (unless --no-rt).
+// - Sender check: each message's sender is looked up with ConnectClientInfo(); only the gateway's
+//   user (--gateway-uid, default: rtcore's own uid) is served, anyone else gets EPERM. Under SLM both
+//   run as qnxuser, so this keeps OTHER users out; it can't tell two qnxuser processes apart.
 // - A resource manager, on its own normal-priority thread, serves two read-only files (0444):
 //   /dev/bedside/vitals ("HR=.. SpO2=.. NIBP=../..") and /dev/bedside/alarm ("ACTIVE" or "OK").
 //   The RT loop publishes into one lock-free atomic, so a reader can never make it wait.
@@ -20,7 +23,7 @@
 // - Per the QNX licence, this program logs events only, never OS timer or IPC timing.
 //
 //   rtcore [--no-rt] [--prio 30] [--cycle 120] [--tachy-at 30] [--tachy-for 40] [--seconds 0]
-//          [--period-us 100000]
+//          [--period-us 100000] [--gateway-uid N]
 
 #include <cerrno>
 #include <cmath>
@@ -81,6 +84,7 @@ struct Options {
     int prio = 30;
     double cycle = 120, tachy_at = 30, tachy_for = 40, seconds = 0;
     long period_us = 100000;
+    long gateway_uid = -1;  // -1: rtcore's own uid
 };
 
 Options parse(int argc, char **argv) {
@@ -97,7 +101,8 @@ Options parse(int argc, char **argv) {
         else if (!strcmp(argv[i], "--tachy-for")) o.tachy_for = next();
         else if (!strcmp(argv[i], "--seconds")) o.seconds = next();
         else if (!strcmp(argv[i], "--period-us")) o.period_us = long(next());
-        else { fprintf(stderr, "usage: rtcore [--no-rt] [--prio N] [--cycle S] [--tachy-at S] [--tachy-for S] [--seconds S] [--period-us N]\n"); exit(2); }
+        else if (!strcmp(argv[i], "--gateway-uid")) o.gateway_uid = long(next());
+        else { fprintf(stderr, "usage: rtcore [--no-rt] [--prio N] [--cycle S] [--tachy-at S] [--tachy-for S] [--seconds S] [--period-us N] [--gateway-uid N]\n"); exit(2); }
     }
     return o;
 }
@@ -299,9 +304,10 @@ int main(int argc, char **argv) {
     its.it_value.tv_nsec = its.it_interval.tv_nsec = period_ns % 1000000000L;
     timer_settime(tid, 0, &its, nullptr);
 
-    logf(SLOG2_INFO, "UP name=%s policy=%s prio=%d period=%ldus cycle=%gs tachy=[%g,%g)s pid=%d",
+    const uid_t gw_uid = opt.gateway_uid >= 0 ? uid_t(opt.gateway_uid) : getuid();
+    logf(SLOG2_INFO, "UP name=%s policy=%s prio=%d period=%ldus cycle=%gs tachy=[%g,%g)s pid=%d gateway_uid=%d",
          VITALS_NAME, policy == SCHED_FIFO ? "FIFO" : "OTHER", cur.sched_priority, opt.period_us, opt.cycle,
-         opt.tachy_at, opt.tachy_at + opt.tachy_for, getpid());
+         opt.tachy_at, opt.tachy_at + opt.tachy_for, getpid(), int(gw_uid));
 
     const double cps = double(SYSPAGE_ENTRY(qtime)->cycles_per_sec);
     const double dt = period_ns / 1e9;
@@ -314,6 +320,8 @@ int main(int argc, char **argv) {
     // QNX 8, so we can't count connections). "silent" = no request for 1 s.
     bool gw_polling = false;
     uint64_t last_req_cc = 0;
+    unsigned refused = 0;
+    pid_t last_refused_pid = 0;
 
     for (;;) {
         Msg msg;
@@ -361,6 +369,20 @@ int main(int argc, char **argv) {
                 else logf(SLOG2_INFO, "tick hr=%d spo2=%d gateway=%s", int(std::lround(pt.hr)), int(std::lround(pt.spo2)), gw);
             }
             if (opt.seconds > 0 && t >= opt.seconds) break;
+            continue;
+        }
+
+        // Sender check: only the gateway's user may talk to the core; anyone else gets EPERM.
+        _client_info ci{};
+        bool known = ConnectClientInfo(info.scoid, &ci, 0) != -1;
+        if (!known || ci.cred.euid != gw_uid) {
+            ++refused;
+            if (info.pid != last_refused_pid) {  // one line per offending process, not per message
+                logf(SLOG2_WARNING, "REFUSED pid=%d uid=%d: only uid %d may talk to the core (refused %u)",
+                     info.pid, known ? int(ci.cred.euid) : -1, int(gw_uid), refused);
+                last_refused_pid = info.pid;
+            }
+            MsgError(rcvid, EPERM);
             continue;
         }
 
