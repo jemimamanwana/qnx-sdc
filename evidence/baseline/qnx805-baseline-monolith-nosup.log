@@ -1,0 +1,58 @@
+monolith START pid=22507550 resume=no
+monolith PROVIDER_UP epr=urn:uuid:24633518-96fd-5631-876e-767d9ef6ae99 adapter=vtnet0 qnx_compat=[]
+monolith ALARM OFF published (-)
+monolith tick hr=72 spo2=98
+monolith tick hr=73 spo2=98
+monolith tick hr=73 spo2=98
+monolith tick hr=73 spo2=98
+monolith tick hr=72 spo2=98
+monolith tick hr=71 spo2=98
+monolith tick hr=71 spo2=98
+monolith tick hr=72 spo2=98
+monolith tick hr=73 spo2=98
+monolith tick hr=73 spo2=98
+monolith tick hr=73 spo2=98
+monolith tick hr=71 spo2=98
+monolith tick hr=71 spo2=98
+monolith tick hr=71 spo2=98
+monolith tick hr=72 spo2=97
+monolith tick hr=73 spo2=97
+monolith tick hr=73 spo2=97
+monolith tick hr=73 spo2=97
+monolith tick hr=71 spo2=97
+monolith tick hr=75 spo2=97
+monolith tick hr=105 spo2=96
+monolith tick hr=122 spo2=96
+monolith tick hr=131 spo2=96
+monolith ALARM ON  tachycardia: HR 134 > 120 for 2 s
+monolith ALARM ON  published (HR 135 > 120 for 2 s)
+monolith ALARM ACTIVE HR 135 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 136 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 136 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 136 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 137 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 138 > 120 for 2 s (same process as the SDC provider)
+monolith START pid=22650910 resume=yes
+monolith PROVIDER_UP epr=urn:uuid:24633518-96fd-5631-876e-767d9ef6ae99 adapter=vtnet0 qnx_compat=[]
+monolith ALARM OFF published (-)
+monolith tick hr=137 spo2=94
+monolith ALARM ON  tachycardia: HR 138 > 120 for 2 s
+monolith ALARM ACTIVE HR 138 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ON  published (HR 139 > 120 for 2 s)
+monolith ALARM ACTIVE HR 139 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 139 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 138 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 137 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 137 > 120 for 2 s (same process as the SDC provider)
+monolith START pid=22794270 resume=yes
+monolith PROVIDER_UP epr=urn:uuid:24633518-96fd-5631-876e-767d9ef6ae99 adapter=vtnet0 qnx_compat=[]
+monolith ALARM OFF published (-)
+monolith tick hr=136 spo2=94
+monolith ALARM ON  tachycardia: HR 136 > 120 for 2 s
+monolith ALARM ACTIVE HR 136 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ON  published (HR 137 > 120 for 2 s)
+monolith ALARM ACTIVE HR 137 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 139 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 139 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 139 > 120 for 2 s (same process as the SDC provider)
+monolith ALARM ACTIVE HR 138 > 120 for 2 s (same process as the SDC provider)

@@ -1,7 +1,7 @@
 Baseline: the same crash, one process vs the QNX split
 QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM). Both run the same alarm logic (HR > 120/min
 for 2 s, one ALARM ACTIVE tick a second) and the same unmodified sdc11073 provider.
-Each kill: only while the alarm is on, at the same fixed point in both runs.
+Each kill: only while the alarm is on, at the same fixed point in every run.
 Counted: of the 10 once-a-second ALARM ticks that should follow the kill, how many were logged.
 Per the QNX licence, no OS timer or IPC timing is reported, only counts.
 
@@ -17,7 +17,14 @@ Per the QNX licence, no OS timer or IPC timing is reported, only counts.
   kill 3: 10/10 ticks
   total: 30/30
 
-=== Same crash: one process 19/30 ticks · QNX split 30/30 ticks (3 and 3 kills)
-    per kill: one process 6–7/10 · QNX split 10/10
+--- One process, no supervisor: alarm silent until restarted by hand: kill -9 of that process, nothing restarts it
+  kill 1: 0/10 ticks
+  kill 2: 0/10 ticks
+  kill 3: 0/10 ticks
+  total: 0/30
+
+=== Same crash, same restart rule: one process missed 11 of 30 alarm ticks; the QNX split missed 0.
+    per kill, ticks logged: one process 6, 7, 6 · QNX split 10, 10, 10 (of 10 each)
+    no supervisor (alarm silent until restarted by hand): missed 30 of 30; per kill 0, 0, 0
 
 RESULT PASS (the split never missed a tick; the one-process count is reported as measured)

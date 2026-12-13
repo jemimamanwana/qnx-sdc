@@ -62,11 +62,14 @@ def main() -> int:
          'kill -9 of that process'),
         ('split', 'QNX split (rtcore + SDC gateway, gateway restarted by SLM)', 'rtcore.log',
          'kill -9 of the gateway process'),
+        ('nosup', 'One process, no supervisor: alarm silent until restarted by hand', 'monolith-nosup.log',
+         'kill -9 of that process, nothing restarts it'),
     ]
+    sides = [x for x in sides if x[0] != 'nosup' or (d / 'kills-nosup.txt').exists()]
     print('Baseline: the same crash, one process vs the QNX split')
     print('QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM). Both run the same alarm logic (HR > 120/min')
     print('for 2 s, one ALARM ACTIVE tick a second) and the same unmodified sdc11073 provider.')
-    print('Each kill: only while the alarm is on, at the same fixed point in both runs.')
+    print('Each kill: only while the alarm is on, at the same fixed point in every run.')
     print(f'Counted: of the {SLOTS} once-a-second ALARM ticks that should follow the kill, how many were logged.')
     print('Per the QNX licence, no OS timer or IPC timing is reported, only counts.\n')
     totals, ok = {}, True
@@ -84,10 +87,14 @@ def main() -> int:
         totals[tag] = (got, SLOTS * len(ks), len(ks), per)
         print(f'  total: {got}/{SLOTS * len(ks)}\n')
     m, s = totals['mono'], totals['split']
-    print(f'=== Same crash: one process {m[0]}/{m[1]} ticks · QNX split {s[0]}/{s[1]} ticks '
-          f'({m[2]} and {s[2]} kills)')
-    rng = lambda v: f'{min(v)}–{max(v)}' if v and min(v) != max(v) else (str(v[0]) if v else '-')
-    print(f'    per kill: one process {rng(m[3])}/{SLOTS} · QNX split {rng(s[3])}/{SLOTS}')
+    print(f'=== Same crash, same restart rule: one process missed {m[1] - m[0]} of {m[1]} alarm ticks; '
+          f'the QNX split missed {s[1] - s[0]}.')
+    print(f'    per kill, ticks logged: one process {", ".join(map(str, m[3]))} · '
+          f'QNX split {", ".join(map(str, s[3]))} (of {SLOTS} each)')
+    if 'nosup' in totals:
+        n = totals['nosup']
+        print(f'    no supervisor (alarm silent until restarted by hand): missed {n[1] - n[0]} of {n[1]}; '
+              f'per kill {", ".join(map(str, n[3]))}')
     passed = ok and s[2] > 0 and m[2] > 0 and s[0] == s[1]
     print('\nRESULT', 'PASS' if passed else 'FAIL',
           '(the split never missed a tick; the one-process count is reported as measured)' if passed else '')
