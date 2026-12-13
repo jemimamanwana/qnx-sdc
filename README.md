@@ -2,6 +2,8 @@
 
 The operating room's interoperability standard, running on the OS inside the operating room's devices.
 
+Upstream: ifaddr fix **merged** ([ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116)) · CPython bug **fixed from our report**, backported to 3.14 and 3.15 ([cpython#163474](https://github.com/python/cpython/issues/163474)) · CPython PR **approved** ([cpython#163494](https://github.com/python/cpython/pull/163494)) · [5 more PRs and 4 issues open](#upstream-contributions)
+
 **[▶ Film (3 min)](https://youtu.be/ankeIlB9QKM)** &nbsp;·&nbsp; **[Project site](https://jemimamanwana.github.io/qnx-sdc/)** &nbsp;·&nbsp; **[Codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/)** &nbsp;·&nbsp; **[For judges](#for-judges)**
 
 > **Research and demo use only. Not for clinical use.** (sdc11073 and lxml carry the same caveat.)
@@ -34,7 +36,7 @@ Everything below links straight to the file. Nothing needs installing to read it
 | Technological implementation | [`demo/bedside/rtcore.cpp`](demo/bedside/rtcore.cpp), [`demo/bedside/qnxsdc.slm.xml`](demo/bedside/qnxsdc.slm.xml), [`ports/aports/`](ports/aports/), [QNX evidence](#qnx-evidence) | A C++ real-time core that uses QNX itself: message passing, timer pulses, `SCHED_FIFO`, slog2, a resource manager (`/dev/bedside`) and SLM. lxml, ifaddr and sdc11073 are packaged with qnx-ports' `abuild`, natively on QNX 8.0.5: 2030 lxml tests pass. The fault test passes 33/33 |
 | Design | [`demo/demo.sh`](demo/demo.sh), [`demo/dashboard/index.html`](demo/dashboard/index.html), [`demo/bedside/run-qnx.sh`](demo/bedside/run-qnx.sh), [the codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/) | A complete product path: one command starts the device (`run-qnx.sh start`), a live dashboard runs on another machine, a six-scene demo ends with `DEMO PASS`, and a 90-minute codelab goes from a fresh install to this demo |
 | Potential impact | [Why QNX for this](#why-qnx-for-this), [upstream contributions](#upstream-contributions) | IEEE 11073 SDC is the open standard for connecting devices in the operating room and at the bedside. QNX runs inside such devices. Here, the alarm keeps working while the network side is killed. Everything QNX was missing went upstream, so others can `apk add` it |
-| Innovation & AI creativity | [Why QNX for this](#why-qnx-for-this), [`demo/bedside/rtcore.cpp`](demo/bedside/rtcore.cpp) | The first run of Dräger's SDC stack on QNX that we know of. The real-time and network parts are separate processes, and the alarm is a file you can `cat`. We used an AI coding assistant; every upstream PR says so, and every result here was built and tested on the QNX guest |
+| Innovation & AI creativity | [Why QNX for this](#why-qnx-for-this), [`demo/bedside/rtcore.cpp`](demo/bedside/rtcore.cpp) | The first run of Dräger's SDC stack on QNX that we know of. Mixed criticality enforced by the OS: the safety path (`rtcore`) and the network stack (gateway) are separate processes, so the alarm survives the network side being killed (33/33). The alarm is a file a nurse can `cat` (`/dev/bedside/alarm`). Built with an AI coding assistant, disclosed in every upstream PR; every result was built and tested on the QNX guest |
 
 **Rerun everything.** With the setup from the [codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/) (steps 1–8) in place and the guest booted, two commands from WSL repeat the QNX results:
 ```
@@ -57,7 +59,7 @@ scp -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 por
 Q 'cd ~/work && git clone -q https://github.com/ifaddr/ifaddr.git ifaddr-master && cd ifaddr-master && git checkout -q e1a1534 && git apply ~/work/ifaddr.patch && sh ~/work/install-runtime.sh ~/work/ifaddr-master'
 bash scripts/guest-clock.sh
 python3 -m venv _src/venv-consumer && _src/venv-consumer/bin/pip install -q sdc11073==3.0.0
-Q 'echo qnxuser | sudo -S apk add -q qnx-libslog2-dev'
+Q 'sudo apk add -q qnx-libslog2-dev'
 bash demo/demo.sh --auto && bash demo/bedside/fault-test.sh 3
 ```
 

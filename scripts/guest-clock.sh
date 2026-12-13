@@ -14,7 +14,7 @@ QNX_IP=${QNX_IP:-192.168.77.114}
 SSH="ssh -o UserKnownHostsFile=$HOME/.ssh/qnxsdc_known_hosts -i $HOME/.ssh/qnxsdc_ed25519 -o BatchMode=yes qnxuser@$QNX_IP"
 
 $SSH 'set -e
-P() { echo qnxuser | sudo -S -p "" "$@"; }   # Quick Start default password (documented demo image only)
+P() { sudo "$@"; }   # passwordless on the Quick Start image: qnxuser is in the abuild group (/etc/sudoers.d/01-abuild)
 command -v chronyd >/dev/null || P /usr/bin/apk add -q chrony
 # /run is not writable on this image, so keep chrony state in /tmp; no command socket needed.
 printf "%s\n" "pool pool.ntp.org iburst maxpoll 6" "makestep 0.05 -1" "maxslewrate 83000" \
@@ -27,4 +27,4 @@ else
 fi'
 echo "waiting 20 s for the first NTP step..."
 sleep 20
-$SSH 'echo qnxuser | sudo -S -p "" grep -E "Selected source|stepped" /tmp/chronyd.log | tail -3'
+$SSH 'sudo grep -E "Selected source|stepped" /tmp/chronyd.log | tail -3'

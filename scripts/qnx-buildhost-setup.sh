@@ -39,8 +39,8 @@ if ! grep -qs PACKAGER_PRIVKEY ~/.abuild/abuild.conf; then
   openssl rsa -in $K -pubout -out $K.pub 2>/dev/null
   printf "PACKAGER_PRIVKEY=\"%s\"\nPACKAGER=\"Jemima Manwana <172027668+jemimamanwana@users.noreply.github.com>\"\n" $K > ~/.abuild/abuild.conf
 fi
-echo qnxuser | sudo -S cp $K.pub /etc/apk/keys/ 2>/dev/null
-echo qnxuser | sudo -S apk update 2>/dev/null | tail -1
+sudo cp $K.pub /etc/apk/keys/ 2>/dev/null
+sudo apk update 2>/dev/null | tail -1
 cd ~/work
 [ -d aports ] || git clone -q --depth 1 -b edge https://github.com/qnx-ports/aports.git
 git -C aports log -1 --format="aports %h %ci"

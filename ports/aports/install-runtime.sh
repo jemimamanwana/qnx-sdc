@@ -13,7 +13,7 @@ IFADDR_SRC=${1:-$HOME/work/ifaddr-master}
 REPO=$HOME/packages/extra
 PKGS="python3-lxml python3-multidict python3-propcache python3-frozenlist python3-aiosignal
       python3-aiohappyeyeballs python3-yarl python3-aiohttp"
-echo qnxuser | sudo -S apk add --repository "$REPO" $PKGS 2>&1 | tail -3
+sudo apk add --repository "$REPO" $PKGS 2>&1 | tail -3
 
 V=$HOME/work/venv-sdc
 python3 -m venv --system-site-packages "$V"

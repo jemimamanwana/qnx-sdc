@@ -1,0 +1,13 @@
+qnx-sdc: IEEE 11073 SDC on QNX 8.0
+
+Dräger's open-source SDC stack, the operating room's device-interoperability standard, running on QNX 8.0.5. A real-time C++ core owns a bedside monitor's alarm; the SDC network gateway is a separate process. Kill the gateway and the alarm keeps going while QNX's System Launch and Monitor restarts it.
+
+Code: https://github.com/jemimamanwana/qnx-sdc
+Project site: https://jemimamanwana.github.io/qnx-sdc/
+Codelab: https://jemimamanwana.github.io/qnx-sdc/codelab/
+
+Upstream: ifaddr fix merged (ifaddr#116) · CPython bug fixed from our report, backported to 3.14 and 3.15 (cpython#163474) · CPython PR approved (cpython#163494) · 5 more PRs and 4 issues open
+
+Research and demo use only. Not for clinical use.
+
+QNX is a trademark of BlackBerry Limited. Dräger is a trademark of Drägerwerk AG & Co. KGaA. IEEE 11073 is a standard of the IEEE. This project is not affiliated with or endorsed by them.
