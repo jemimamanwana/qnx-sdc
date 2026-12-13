@@ -1,0 +1,12 @@
+Chaos test, doctored inputs: each copy of the real logs has one thing broken, and must FAIL.
+
+  FAIL (caught)          one ALARM ACTIVE line deleted from the middle of rtcore.log
+  FAIL (caught)          one /dev/bedside/alarm read changed from ACTIVE to OK
+  FAIL (caught)          one held gateway: a thread shown READY instead of STOPPED
+  FAIL (caught)          one held gateway: no thread STOPPED at the end of the hold (never really stopped)
+  FAIL (caught)          rtcore's pid after the run changed (as if it had restarted)
+  FAIL (caught)          SLM's line for one gateway death deleted
+  FAIL (caught)          the consumer's events after the last fault deleted (not publishing)
+
+7/7 doctored copies caught
+RESULT PASS

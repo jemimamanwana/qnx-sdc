@@ -1,0 +1,74 @@
+gateway START pid=15155233
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM OFF published (-)
+gateway ALARM ON  published (HR 134 > 120 for 2 s)
+gateway START pid=15454235
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+gateway START pid=15593499
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 138 > 120 for 2 s)
+gateway START pid=15728667
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 137 > 120 for 2 s)
+gateway START pid=15863835
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+gateway START pid=16003099
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 138 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=48005, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 48005)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:48005/383e1720d57d444181757e8619ffabe1/subscr1 ident=[], my identifier=13f4c573bdc64acaab12adddff2b6db6, expires=7.58, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+gateway START pid=16261147
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 137 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=46173, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 46173)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:46173/78974f463656471b9a0fcec87b893d11/subscr1 ident=[], my identifier=1c32e6bce1d7471c8805a619108b2718, expires=10.33, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+gateway START pid=16519195
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+gateway START pid=16654363
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 137 > 120 for 2 s)
+gateway START pid=16797723
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 138 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=49707, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 49707)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:49707/95e97e95903c4201a59bab5986d45ea5/subscr1 ident=[], my identifier=7014dd40337b4f889e14182908a363f9, expires=7.43, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=54409, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 54409)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:54409/65c5381e2fea443a80de2c6adc011785/subscr1 ident=[], my identifier=478f23f8aa784cecba36ecc49320ff4c, expires=9.47, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=53543, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 53543)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:53543/3a8816cf6b594e68b7cdb39d303292ae/subscr1 ident=[], my identifier=e2bb8b55ae344e0ba0a1452d3451665a, expires=7.96, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+gateway START pid=17285147
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=60823, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 60823)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:60823/53971741e0ab40bcb6e953ce42982bc2/subscr1 ident=[], my identifier=be196a1fc70f45f9a7d6587326bd1636, expires=8.42, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+gateway START pid=17547291
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+gateway START pid=17686555
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 137 > 120 for 2 s)
+gateway START pid=17817628
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=39559, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 39559)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:39559/6ea5445966b5409b8fe07477368f34ba/subscr1 ident=[], my identifier=ca5bf1ad96b549c7ba31eae85bc71617, expires=8.61, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+gateway START pid=18083867
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 138 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=34059, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 34059)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:34059/ec35d6a50f7547d29d05b2562c6b4410/subscr1 ident=[], my identifier=fa1c0daf07c04ae98ec907aed9899963, expires=9.37, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+gateway START pid=18341915
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 137 > 120 for 2 s)
+gateway START pid=18485275
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+gateway START pid=18624539
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 137 > 120 for 2 s)
+gateway START pid=18759707
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 138 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=39261, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 39261)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:39261/c749d245c4fb4e67a216851bad38e4d6/subscr1 ident=[], my identifier=c162488b6a8443a0a9d11c94992d941b, expires=8.91, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+gateway START pid=19013659
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+sdc.device.subscrMgr - WARNING - could not send notification report http://standards.ieee.org/downloads/11073/11073-20701-2018/StateEventService/EpisodicMetricReport warning= ClientConnectorError(ConnectionKey(host='192.168.77.1', port=45283, is_ssl=False, ssl=True, proxy=None, proxy_auth=None, proxy_headers_hash=None, server_hostname=None), ConnectionRefusedError(261, "Connect call failed ('192.168.77.1', 45283)")): BicepsSubscriptionAsync(notify_to=http://192.168.77.1:45283/6666e02411954932bc8b8f9fc8a79ac5/subscr1 ident=[], my identifier=1d3ebb930b3541faa130ab521bc50ecb, expires=9.98, filter=['EpisodicComponentReport', 'WaveformStream', 'SystemErrorReport', 'DescriptionModificationReport', 'EpisodicOperationalStateReport', 'EpisodicAlertReport', 'EpisodicMetricReport', 'EpisodicContextReport'])
+gateway START pid=19267611
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 137 > 120 for 2 s)

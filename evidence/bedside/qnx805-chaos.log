@@ -1,0 +1,67 @@
+Chaos test: 30 random faults on the SDC gateway while the tachycardia alarm is on
+QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM); gateway under QNX SLM (repair: restart)
+Per the QNX licence, no OS timer or IPC timing is reported, only counts and pass/fail.
+Note: SLM restarts a gateway that dies, not one that hangs. A held (SIGSTOPped) gateway stays
+hung until SIGCONT, and its SDC output stops meanwhile; rtcore is unaffected, because it only
+MsgReply()s, which never waits on the client.
+
+  fault  1 kill -SEGV                   PASS
+  fault  2 kill -SEGV                   PASS
+  fault  3 kill -SEGV                   PASS
+  fault  4 kill -SEGV                   PASS
+  fault  5 kill -SEGV                   PASS
+  fault  6 SIGSTOP, held, then SIGCONT  PASS
+  fault  7 kill -SEGV                   PASS
+  fault  8 SIGSTOP, held, then SIGCONT  PASS
+  fault  9 kill -9                      PASS
+  fault 10 kill -SEGV                   PASS
+  fault 11 kill -9                      PASS
+  fault 12 SIGSTOP, held, then SIGCONT  PASS
+  fault 13 SIGSTOP, held, then SIGCONT  PASS
+  fault 14 SIGSTOP, held, then SIGCONT  PASS
+  fault 15 kill -SEGV                   PASS
+  fault 16 SIGSTOP, held, then SIGCONT  PASS
+  fault 17 kill -SEGV                   PASS
+  fault 18 kill -9                      PASS
+  fault 19 kill -SEGV                   PASS
+  fault 20 SIGSTOP, held, then SIGCONT  PASS
+  fault 21 kill -SEGV                   PASS
+  fault 22 SIGSTOP, held, then SIGCONT  PASS
+  fault 23 kill -9                      PASS
+  fault 24 kill -SEGV                   PASS
+  fault 25 kill -9                      PASS
+  fault 26 kill -9                      PASS
+  fault 27 SIGSTOP, held, then SIGCONT  PASS
+  fault 28 kill -SEGV                   PASS
+  fault 29 SIGSTOP, held, then SIGCONT  PASS
+  fault 30 kill -9                      PASS
+
+=== per kind
+  kill -9: 7 faults
+    7/7  fault injected (the gateway process existed)
+    7/7  gateway serving the RT core again afterwards
+    7/7  cat /dev/bedside/alarm read ACTIVE at every read
+    7/7  SLM saw the gateway die by that signal
+    7/7  SLM started a new gateway
+  kill -SEGV: 13 faults
+    13/13  fault injected (the gateway process existed)
+    13/13  gateway serving the RT core again afterwards
+    13/13  cat /dev/bedside/alarm read ACTIVE at every read
+    13/13  SLM saw the gateway die by that signal
+    13/13  SLM started a new gateway
+  SIGSTOP, held, then SIGCONT: 10 faults
+    10/10  fault injected (the gateway process existed)
+    10/10  gateway serving the RT core again afterwards
+    10/10  cat /dev/bedside/alarm read ACTIVE at every read
+    10/10  while held, pidin showed the gateway stopped (threads STOPPED, none RUNNING or READY)
+    10/10  RT core noticed the silent gateway and kept running
+    10/10  after SIGCONT the same gateway carried on (no restart for a hang)
+    10/10  SLM did not report the held gateway as dead (it saw no death, so it restarted nothing)
+
+=== whole run
+  PASS  every once-a-second local ALARM ACTIVE tick present, none missed (164/164)
+  PASS  local alarm never switched off
+  PASS  RT core: the same process before the first fault and after the last
+  PASS  at the end, the gateway was publishing on SDC again (Linux consumer: link up, HR, alarm on)
+
+RESULT PASS

@@ -1,0 +1,23 @@
+slm: Component 'gateway' (pid 15155233) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 15454235) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 15593499) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 15728667) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 15863835) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 16003099) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 16261147) terminated by uncaught signal 9
+slm: Component 'gateway' (pid 16519195) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 16654363) terminated by uncaught signal 9
+slm: Component 'gateway' (pid 16797723) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 17285147) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 17547291) terminated by uncaught signal 9
+slm: Component 'gateway' (pid 17686555) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 17817628) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 18083867) terminated by uncaught signal 9
+slm: Component 'gateway' (pid 18341915) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 18485275) terminated by uncaught signal 9
+slm: Component 'gateway' (pid 18624539) terminated by uncaught signal 9
+slm: Component 'gateway' (pid 18759707) terminated by uncaught signal 11
+slm: Component 'gateway' (pid 19013659) terminated by uncaught signal 9
+--- slmctl listall -v, before stop:
+rtcore   /data/home/qnxuser/work/demo/bedside/rtcore   ACTIVE    INITIALIZED  15134751
+gateway  /data/home/qnxuser/work/venv-sdc/bin/python3  ACTIVE    INITIALIZED  19267611

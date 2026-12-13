@@ -1,0 +1,271 @@
+rtcore RESMGR /dev/bedside/vitals /dev/bedside/alarm (read-only, 0444)
+rtcore UP name=qnxsdc-vitals policy=FIFO prio=30 period=100000us cycle=3600s tachy=[20,3020)s pid=15134751 gateway_uid=1000
+rtcore tick hr=72 spo2=98 gateway=silent
+rtcore tick hr=73 spo2=98 gateway=silent
+rtcore GATEWAY POLLING pid=15155233
+rtcore tick hr=73 spo2=98 gateway=polling
+rtcore tick hr=73 spo2=98 gateway=polling
+rtcore tick hr=72 spo2=98 gateway=polling
+rtcore tick hr=71 spo2=98 gateway=polling
+rtcore tick hr=71 spo2=98 gateway=polling
+rtcore tick hr=72 spo2=98 gateway=polling
+rtcore tick hr=73 spo2=98 gateway=polling
+rtcore tick hr=73 spo2=98 gateway=polling
+rtcore tick hr=73 spo2=98 gateway=polling
+rtcore tick hr=71 spo2=98 gateway=polling
+rtcore tick hr=71 spo2=98 gateway=polling
+rtcore tick hr=71 spo2=98 gateway=polling
+rtcore tick hr=72 spo2=97 gateway=polling
+rtcore tick hr=73 spo2=97 gateway=polling
+rtcore tick hr=73 spo2=97 gateway=polling
+rtcore tick hr=73 spo2=97 gateway=polling
+rtcore tick hr=71 spo2=97 gateway=polling
+rtcore tick hr=75 spo2=97 gateway=polling
+rtcore tick hr=105 spo2=96 gateway=polling
+rtcore tick hr=122 spo2=96 gateway=polling
+rtcore tick hr=131 spo2=96 gateway=polling
+rtcore ALARM ON  tachycardia: HR 134 > 120 for 2 s
+rtcore ALARM ACTIVE HR 135 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 136 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 136 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 136 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=15454235
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=15593499
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=15728667
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=15863835
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16003099
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16003099
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16261147
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16261147
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16519195
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16654363
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16797723
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16797723
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16797723
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=16797723
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=17285147
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=17285147
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=17547291
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=17686555
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=17817628
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=17817628
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=18083867
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=18083867
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=18341915
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=18485275
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=18624539
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=18759707
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=18759707
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=19013659
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=19013659
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore GATEWAY SILENT (no request for 1.0 s); local alarm unaffected
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway silent)
+rtcore GATEWAY POLLING again pid=19267611
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 137 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 138 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
+rtcore ALARM ACTIVE HR 139 > 120 for 2 s (gateway polling)
