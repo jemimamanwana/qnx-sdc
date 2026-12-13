@@ -1,0 +1,13 @@
+gateway START pid=20029471
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM OFF published (-)
+gateway ALARM ON  published (HR 134 > 120 for 2 s)
+gateway START pid=20246555
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 139 > 120 for 2 s)
+gateway START pid=20385819
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 137 > 120 for 2 s)
+gateway START pid=20525083
+gateway PROVIDER_UP epr=urn:uuid:de3fc8ba-1f22-5a8e-8cb9-cc14c6938f68 adapter=vtnet0 qnx_compat=[]
+gateway ALARM ON  published (HR 138 > 120 for 2 s)

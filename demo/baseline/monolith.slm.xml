@@ -1,0 +1,21 @@
+<!--
+SPDX-FileCopyrightText: 2026 Jemima Manwana
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Baseline for comparison only (research and demo use, not for clinical use): the monolith, alarm and
+SDC provider in one process, under the same QNX System Launch and Monitor treatment as the split
+gateway (repair "restart", run as qnxuser). baseline-test.sh fills in the @...@ values and runs it in
+its own slm instance:  sudo slm -n /dev/slm-qnxsdc-mono -R 10/min <this file, filled in>
+-->
+<SLM:system>
+  <SLM:component name="monolith">
+    <SLM:command>@PY@</SLM:command>
+    <SLM:args>monolith.py --adapter @ADAPTER@ --pidfile @RUN@/monolith.pid --t0-file @RUN@/monolith.t0 @ARGS@</SLM:args>
+    <SLM:user>qnxuser:qnxuser</SLM:user>
+    <SLM:cd>@DIR@</SLM:cd>
+    <SLM:envvar>HOME=@HOME@ PATH=/usr/local/bin:/usr/bin:/usr/sbin:/system/bin:/proc/boot</SLM:envvar>
+    <SLM:stdout iomode="a">@LOG@/monolith.log</SLM:stdout>
+    <SLM:stderr iomode="a">@LOG@/monolith.log</SLM:stderr>
+    <SLM:repair>restart</SLM:repair>
+  </SLM:component>
+</SLM:system>

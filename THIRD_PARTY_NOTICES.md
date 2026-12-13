@@ -20,7 +20,7 @@ How we use each component:
 
 | Component | Licence | What we use it for | How | Files |
 |---|---|---|---|---|
-| [sdc11073](https://github.com/Draegerwerk/sdc11073) tutorial, v3.0.0 (Drägerwerk AG & Co. KGaA) | MIT | Starting point for our SDC provider/consumer code; example MDIB | **copy**: `demo/smoke/mdib.xml` (verbatim). **adapt**: `demo/smoke/provider.py`, `demo/smoke/consumer.py`, `demo/bedside/mdib.xml` (these stay MIT). Our `demo/bedside/gateway.py` and `consumer_ws.py` contain setup code that follows the tutorial (`GPL-3.0-or-later AND MIT`). | Notice and full MIT text at the top of each file; full text below |
+| [sdc11073](https://github.com/Draegerwerk/sdc11073) tutorial, v3.0.0 (Drägerwerk AG & Co. KGaA) | MIT | Starting point for our SDC provider/consumer code; example MDIB | **copy**: `demo/smoke/mdib.xml` (verbatim). **adapt**: `demo/smoke/provider.py`, `demo/smoke/consumer.py`, `demo/bedside/mdib.xml` (these stay MIT). Our `demo/bedside/gateway.py`, `consumer_ws.py` and `demo/baseline/monolith.py` contain setup code that follows the tutorial (`GPL-3.0-or-later AND MIT`). | Notice and full MIT text at the top of each file; full text below |
 
 ## Patched (our patch in this repo, their code not)
 
@@ -72,7 +72,7 @@ with or distributed by us. The QNX libraries are system libraries of the target 
 
 ## Full text: sdc11073 licence
 
-From https://github.com/Draegerwerk/sdc11073/blob/v3.0.0/LICENSE (applies to `demo/smoke/*`, `demo/bedside/mdib.xml`, and the tutorial-derived parts of `demo/bedside/gateway.py` and `demo/bedside/consumer_ws.py`):
+From https://github.com/Draegerwerk/sdc11073/blob/v3.0.0/LICENSE (applies to `demo/smoke/*`, `demo/bedside/mdib.xml`, and the tutorial-derived parts of `demo/bedside/gateway.py`, `demo/bedside/consumer_ws.py` and `demo/baseline/monolith.py`):
 
 ```
 MIT License

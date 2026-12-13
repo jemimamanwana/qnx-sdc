@@ -1,0 +1,23 @@
+Baseline: the same crash, one process vs the QNX split
+QNX 8.0.5 x86_64 (Quick Start image, QEMU/KVM). Both run the same alarm logic (HR > 120/min
+for 2 s, one ALARM ACTIVE tick a second) and the same unmodified sdc11073 provider.
+Each kill: only while the alarm is on, at the same fixed point in both runs.
+Counted: of the 10 once-a-second ALARM ticks that should follow the kill, how many were logged.
+Per the QNX licence, no OS timer or IPC timing is reported, only counts.
+
+--- One process (alarm + SDC provider in one Python process, restarted by SLM): kill -9 of that process
+  kill 1: 6/10 ticks
+  kill 2: 7/10 ticks
+  kill 3: 6/10 ticks
+  total: 19/30
+
+--- QNX split (rtcore + SDC gateway, gateway restarted by SLM): kill -9 of the gateway process
+  kill 1: 10/10 ticks
+  kill 2: 10/10 ticks
+  kill 3: 10/10 ticks
+  total: 30/30
+
+=== Same crash: one process 19/30 ticks · QNX split 30/30 ticks (3 and 3 kills)
+    per kill: one process 6–7/10 · QNX split 10/10
+
+RESULT PASS (the split never missed a tick; the one-process count is reported as measured)
