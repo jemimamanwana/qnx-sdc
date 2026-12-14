@@ -2,7 +2,7 @@
 
 The operating room's interoperability standard, running on the OS inside the operating room's devices.
 
-Upstream: ifaddr fix **merged** ([ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116)) · CPython bug **fixed from our report**, backported to 3.14 and 3.15 ([cpython#163474](https://github.com/python/cpython/issues/163474)) · CPython PR **approved** ([cpython#163494](https://github.com/python/cpython/pull/163494)) · [5 more PRs and 4 issues open](#upstream-contributions)
+Upstream: ifaddr fix **merged** ([ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116)) · CPython bug **fixed from our report**, backported to 3.14 and 3.15 ([cpython#163474](https://github.com/python/cpython/issues/163474)) · CPython PR **merged** ([cpython#163494](https://github.com/python/cpython/pull/163494)) · [5 more PRs and 3 issues open](#upstream-contributions)
 
 **[▶ Film (3 min)](https://youtu.be/ankeIlB9QKM)** &nbsp;·&nbsp; **[Project site](https://jemimamanwana.github.io/qnx-sdc/)** &nbsp;·&nbsp; **[Codelab](https://jemimamanwana.github.io/qnx-sdc/codelab/)** &nbsp;·&nbsp; **[For judges](#for-judges)**
 
@@ -105,7 +105,7 @@ bash demo/demo.sh --auto && bash demo/bedside/fault-test.sh 3
 
 ## Upstream contributions
 
-Status checked on 13 December 2026.
+Status checked on 14 December 2026.
 
 | What | Where | Status |
 |---|---|---|
@@ -113,7 +113,7 @@ Status checked on 13 December 2026.
 | PR: `core/python3`: asyncio `SC_IOV_MAX` fallback + `CCSHARED="-fPIC"` (fixes #977) | qnx-ports/aports | [qnx-ports/aports#981](https://github.com/qnx-ports/aports/pull/981): open, under review. The maintainers' review agrees `CCSHARED` is the right fix for #977. The patch header references python/cpython#163474 and its upstream fix (python/cpython#163487, 3.14 backport #163544); the asyncio patch can be dropped once `python3` moves to a 3.14.x release that includes it |
 | PR: ifaddr: use the BSD `sockaddr` layout and `IFF_MULTICAST` on QNX (it found no IP addresses at all) | ifaddr | [ifaddr/ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116): **merged** by maintainer @jstasiak (f85bc7f). Not in a release yet: the latest is 0.2.0 |
 | Issue: asyncio breaks when `sysconf('SC_IOV_MAX')` returns -1 (QNX does), so every multi-buffer stream write fails | CPython | [python/cpython#163474](https://github.com/python/cpython/issues/163474): reported and diagnosed by us; **fixed upstream** in [python/cpython#163487](https://github.com/python/cpython/pull/163487) (written by @ThanhNguyxn07, merged by asyncio maintainer @asvetlov), backported to 3.14 ([#163544](https://github.com/python/cpython/pull/163544)) and 3.15 ([#163543](https://github.com/python/cpython/pull/163543)). Closed as completed |
-| Issue + PR: `configure.ac`: set `CCSHARED=-fPIC` on QNX (`Linux*\|GNU*\|QNX*)`), as the qnx-ports maintainers suggested; tested with `configure` on QNX 8.0.5 | CPython | [python/cpython#163493](https://github.com/python/cpython/issues/163493) (open), PR [python/cpython#163494](https://github.com/python/cpython/pull/163494): open, approved by @picnixz, labelled "awaiting merge" |
+| Issue + PR: `configure.ac`: set `CCSHARED=-fPIC` on QNX (`Linux*\|GNU*\|QNX*)`), as the qnx-ports maintainers suggested; tested with `configure` on QNX 8.0.5 | CPython | PR [python/cpython#163494](https://github.com/python/cpython/pull/163494): **merged** by core developer @itamaro (6a95314), after approval by @picnixz. Issue [python/cpython#163493](https://github.com/python/cpython/issues/163493) closed as completed |
 | Issue: `python3` `sysconfig CCSHARED` is empty on QNX 8.0.5, so C extensions build without `-fPIC` | qnx-ports/aports | [qnx-ports/aports#977](https://github.com/qnx-ports/aports/issues/977): open, fixed by #981 |
 | Issue: Quick Start 8.0.5 lacks `getopt` and `date`, which `abuild-keygen`/`abuild-sign`/`abuild` need | qnx-ports/aports | [qnx-ports/aports#978](https://github.com/qnx-ports/aports/issues/978): open, no reply yet |
 | PR: `extra/python3-ifaddr` (ifaddr 0.2.0 + a one-line QNX patch, until a release includes ifaddr#116) | qnx-ports/aports | [qnx-ports/aports#988](https://github.com/qnx-ports/aports/pull/988): open. `abuild -r` OK, 1 passed, 1 skipped |
@@ -228,7 +228,7 @@ A bedside monitor has one job that must never stop (alarm on a dangerous heart r
 - **Priorities.** The core runs `SCHED_FIFO` at priority 30, above every normal process (10), with no root needed. With message-passing priority inheritance, the core handles a low-priority gateway's request at the gateway's priority, so the network side can't borrow the alarm's priority.
 - **System Launch and Monitor.** QNX's own SLM starts the components in order and restarts the gateway when it dies (`demo/bedside/qnxsdc.slm.xml`). The core is set to `<SLM:repair>none</SLM:repair>` on purpose: if it ever died, that should be visible, not hidden by a quiet restart. Evidence: SLM logged each `kill -9` (`terminated by uncaught signal 9`) and restarted the gateway 3/3 times; each new gateway published on SDC again, the Linux consumer reconnected by itself with the alarm still on, and the core's process never changed. `supervise.py` stays as a documented fallback. SLM restarts on death, not on a hang: in the chaos test, a `SIGSTOP`ped gateway stayed hung until `SIGCONT` and SLM restarted nothing, while the core, which only `MsgReply()`s, carried on (10/10 holds, no tick missed).
 - **Resource managers.** In QNX, a file is just a server that answers messages. A few dozen lines of `iofunc` code make the core's alarm state a file that any process, or a nurse at a shell, can `cat`, with Unix permissions (`0444`). Evidence: 12/12 reads said `ACTIVE`, before, during and after every `kill -9` of the gateway.
-- **POSIX and a native toolchain.** Dräger's `sdc11073` runs unmodified on QNX 8.0; what it needed we built natively with qnx-ports' `abuild` and reported or sent upstream: lxml, ifaddr and sdc11073 packages, the ifaddr fix (merged), and two CPython issues. One is fixed upstream by others; the other is our PR, approved.
+- **POSIX and a native toolchain.** Dräger's `sdc11073` runs unmodified on QNX 8.0; what it needed we built natively with qnx-ports' `abuild` and reported or sent upstream: lxml, ifaddr and sdc11073 packages, the ifaddr fix (merged), and two CPython issues. One is fixed upstream by others; the other is our PR, merged into CPython.
 
 ## License compliance
 

@@ -92,7 +92,7 @@ Every result was produced on QNX 8.0.5 and is logged in [`evidence/`](https://gi
 
 - **ifaddr:** our QNX fix is **merged** ([ifaddr#116](https://github.com/ifaddr/ifaddr/pull/116)).
 - **CPython:** asyncio broke on QNX because `sysconf('SC_IOV_MAX')` returns -1. We reported and diagnosed it; it was **fixed from our report** and backported to 3.14 and 3.15 ([cpython#163474](https://github.com/python/cpython/issues/163474)).
-- **CPython:** our PR setting `CCSHARED=-fPIC` on QNX is **approved** ([cpython#163494](https://github.com/python/cpython/pull/163494), issue [cpython#163493](https://github.com/python/cpython/issues/163493)).
+- **CPython:** our PR setting `CCSHARED=-fPIC` on QNX is **merged into CPython** ([cpython#163494](https://github.com/python/cpython/pull/163494), issue [cpython#163493](https://github.com/python/cpython/issues/163493)).
 - **qnx-ports/aports:** packages for lxml, ifaddr and sdc11073, and a python3 fix (PRs #979, #981, #988, #989, open), plus two issues (#977, #978).
 - **libxml2:** the root cause of the one lxml test that crashes on QNX, with a suggested patch ([libxml2#1247](https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1247)).
 - **qnx/codelabs:** this codelab ([qnx/codelabs#138](https://github.com/qnx/codelabs/pull/138), open).
@@ -132,7 +132,7 @@ We built this with an AI coding assistant. Every upstream PR says so, and every 
 
 - https://github.com/ifaddr/ifaddr/pull/116 (merged)
 - https://github.com/python/cpython/issues/163474 (fixed upstream in https://github.com/python/cpython/pull/163487, backports https://github.com/python/cpython/pull/163544 and https://github.com/python/cpython/pull/163543)
-- https://github.com/python/cpython/pull/163494 (approved)
+- https://github.com/python/cpython/pull/163494 (merged)
 - https://github.com/python/cpython/issues/163493
 - https://github.com/qnx-ports/aports/pull/979
 - https://github.com/qnx-ports/aports/pull/981
