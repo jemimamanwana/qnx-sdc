@@ -148,20 +148,20 @@ bash demo/demo.sh</pre>
 
 <section id="upstream">
   <h2>Sent upstream</h2>
-  <p>What QNX needed to run the stack, reported or fixed where it belongs. Status as of 13 December 2026.</p>
+  <p>What QNX needed to run the stack, reported or fixed where it belongs. Status as of 14 December 2026.</p>
   <table>
     <thead><tr><th scope="col">Change</th><th scope="col">Where</th><th scope="col">Status</th></tr></thead>
     <tbody>
       <tr><td>asyncio breaks when <code>sysconf(SC_IOV_MAX)</code> returns -1</td><td><a href="https://github.com/python/cpython/issues/163474">cpython#163474</a></td><td class="s fixed">Fixed upstream</td></tr>
       <tr><td>ifaddr: BSD <code>sockaddr</code> layout on QNX</td><td><a href="https://github.com/ifaddr/ifaddr/pull/116">ifaddr#116</a></td><td class="s fixed">Merged</td></tr>
-      <tr><td>lxml as a QNX package</td><td><a href="https://github.com/qnx-ports/aports/pull/979">aports#979</a></td><td class="s open">In review</td></tr>
-      <tr><td>python3 package: asyncio fallback, <code>CCSHARED=-fPIC</code></td><td><a href="https://github.com/qnx-ports/aports/pull/981">aports#981</a></td><td class="s open">In review</td></tr>
-      <tr><td>ifaddr as a QNX package</td><td><a href="https://github.com/qnx-ports/aports/pull/988">aports#988</a></td><td class="s open">Open</td></tr>
-      <tr><td>sdc11073 as a QNX package</td><td><a href="https://github.com/qnx-ports/aports/pull/989">aports#989</a></td><td class="s open">Open</td></tr>
+      <tr><td>lxml as a QNX package</td><td><a href="https://github.com/qnx-ports/aports/pull/979">aports#979</a></td><td class="s open">Approved, not merged yet</td></tr>
+      <tr><td>python3 package: asyncio fallback, <code>CCSHARED=-fPIC</code></td><td><a href="https://github.com/qnx-ports/aports/pull/981">aports#981</a></td><td class="s open">Closed, not merged: asyncio fix taken via <a href="https://github.com/qnx-ports/aports/pull/993">aports#993</a>; <code>CCSHARED</code> still open (<a href="https://github.com/qnx-ports/aports/issues/977">aports#977</a>)</td></tr>
+      <tr><td>ifaddr as a QNX package</td><td><a href="https://github.com/qnx-ports/aports/pull/988">aports#988</a></td><td class="s open">Approved (tested on Raspberry Pi 5), not merged yet</td></tr>
+      <tr><td>sdc11073 as a QNX package</td><td><a href="https://github.com/qnx-ports/aports/pull/989">aports#989</a></td><td class="s open">Open, awaiting review</td></tr>
       <tr><td><code>configure</code>: set <code>CCSHARED</code> on QNX</td><td><a href="https://github.com/python/cpython/pull/163494">cpython#163494</a></td><td class="s fixed">Merged</td></tr>
       <tr><td>Quick Start image lacks <code>getopt</code> and <code>date</code> for <code>abuild</code></td><td><a href="https://github.com/qnx-ports/aports/issues/978">aports#978</a></td><td class="s open">Reported</td></tr>
       <tr><td>Schematron passes NULL to <code>%s</code> (the lxml test that crashed on QNX)</td><td><a href="https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1247">libxml2#1247</a></td><td class="s open">Reported</td></tr>
-      <tr><td>This codelab on the QNX codelabs site</td><td><a href="https://github.com/qnx/codelabs/pull/138">codelabs#138</a></td><td class="s open">In review</td></tr>
+      <tr><td>This codelab on the QNX codelabs site</td><td><a href="https://github.com/qnx/codelabs/pull/138">codelabs#138</a></td><td class="s open">Open, no review yet</td></tr>
     </tbody>
   </table>
 </section>
