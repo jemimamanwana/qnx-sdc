@@ -220,7 +220,7 @@ scp -o UserKnownHostsFile=~/.ssh/qnxsdc_known_hosts -i ~/.ssh/qnxsdc_ed25519 \
 Q 'sh ~/work/build-chain.sh all'</code></pre><button class="copy" type="button">Copy</button></div>
 <p>Open <a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/ports/aports/extra/python3-lxml/APKBUILD"><code>ports/aports/extra/python3-lxml/APKBUILD</code></a> while it builds. Two lines are QNX-specific:</p>
 <ul>
-<li><code>CPPFLAGS="${CPPFLAGS} -fPIC"</code>. Python on QNX reports an empty <code>CCSHARED</code>, so C extensions get compiled without <code>-fPIC</code> and fail to link (<a href="https://github.com/qnx-ports/aports/issues/977">#977</a>; fixed for good in <a href="https://github.com/qnx-ports/aports/pull/981">#981</a>).</li>
+<li><code>CPPFLAGS="${CPPFLAGS} -fPIC"</code>. Python on QNX reports an empty <code>CCSHARED</code>, so C extensions get compiled without <code>-fPIC</code> and fail to link (<a href="https://github.com/qnx-ports/aports/issues/977">#977</a>). The fix is merged upstream in CPython (<a href="https://github.com/python/cpython/pull/163494">cpython#163494</a>); #977 stays open until qnx-ports' python3 picks it up.</li>
 <li><code>TESTOPTS="'!test_schematron'"</code>. The deprecated non-ISO Schematron API segfaults on an empty schema with libxml2 2.15.3. The cause is a libxml2 bug that glibc hides (<a href="https://gitlab.gnome.org/GNOME/libxml2/-/work_items/1247">libxml2#1247</a>). The supported <code>isoschematron</code> module is still tested.</li>
 </ul>
 <p>The aiohttp chain is built from @angterence's open PRs, pinned to their commits, with two small documented fixes (see the README).</p>
@@ -292,7 +292,7 @@ kill "$(cat target/quickstart/qemu.pid)"</code></pre><button class="copy" type="
 <tr>
 <td><code>relocation R_X86_64_PC32 … recompile with -fPIC</code></td>
 <td><code>CCSHARED</code> is empty in QNX's Python</td>
-<td>add <code>-fPIC</code> to <code>CPPFLAGS</code> (#977, #981)</td>
+<td>add <code>-fPIC</code> to <code>CPPFLAGS</code> (#977; fixed upstream in CPython by cpython#163494)</td>
 </tr>
 <tr>
 <td>sdc11073 finds no adapter addresses</td>
@@ -302,7 +302,7 @@ kill "$(cat target/quickstart/qemu.pid)"</code></pre><button class="copy" type="
 <tr>
 <td>Provider runs, but every notification fails with <code>islice()</code> ValueError</td>
 <td><code>sysconf(SC_IOV_MAX)</code> = -1</td>
-<td>python3 r6 (#981) or <a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/qnx_compat.py"><code>demo/qnx_compat.py</code></a></td>
+<td>qnx-ports' python3 3.14.11 (<a href="https://github.com/qnx-ports/aports/pull/993">aports#993</a>), which carries the upstream asyncio fix, or <a class="path" href="https://github.com/jemimamanwana/qnx-sdc/blob/main/demo/qnx_compat.py"><code>demo/qnx_compat.py</code></a></td>
 </tr>
 <tr>
 <td>Python segfaults in <code>ctypes.CDLL('libc.so')</code></td>
